@@ -110,6 +110,9 @@
 .guia-col{min-width:0;padding:var(--e-3);background:var(--fondo);border-radius:var(--r-ctrl);font-size:var(--t-sm)}
 .guia-col-titulo{margin:0 0 var(--e-1);font-weight:var(--peso-semi);color:var(--gris)}
 .guia-fila-demo{display:flex;flex-wrap:wrap;gap:var(--e-2);align-items:center;margin:var(--e-3) 0}
+/* Muestra de una acomodación de proyecto (FRM-13): dos bloques lado a lado desde tableta. */
+.guia-acomodo{display:grid;gap:0 var(--e-5)}
+.guia-acomodo > *{min-width:0}
 .guia-acciones-demo{margin-bottom:var(--e-4)}
 .guia-lista-resultados{min-height:var(--e-8);margin:0 0 var(--e-3);padding-left:var(--e-5);font-size:var(--t-sm)}
 /* Probador de validaciones */
@@ -178,6 +181,7 @@
   .guia-dos{grid-template-columns:1fr 1fr}
   .guia-ficha-cols{grid-template-columns:1fr 1fr}
   .guia-par-lados{grid-template-columns:1fr 1fr}
+  .guia-acomodo{grid-template-columns:1fr 1fr}
   .guia-probador{grid-template-columns:1fr 1fr}
   .guia-marco{height:var(--guia-marco-alto)}
 }

@@ -265,7 +265,7 @@
       </fieldset>
 
       <div data-si="contacto=si">
-        <!-- Nombre y apellidos del bloque listo «Datos de identificación», sin CURP ni fecha: este formulario no los usa. Son datos hermanos: van en una fila. -->
+        <!-- Nombre y apellidos del bloque listo «Datos de identificación», sin CURP ni fecha: este formulario no los usa. Aquí van en una fila; la acomodación de la página la decide quien arma (FRM-13). -->
         <div class="fila-3">
           <div class="campo" data-campo="nombre" data-formato="nombre" data-requerido data-sensible data-finalidad="Dirigirse a la persona al dar seguimiento." data-uso="Identificar a quien solicita.">
             <label class="etiqueta" for="nombre">Nombre(s)</label>
@@ -282,7 +282,7 @@
             <input class="control" id="apellido_materno" name="apellido_materno" type="text" maxlength="80" autocomplete="off">
           </div>
         </div>
-        <!-- Correo y teléfono no son datos hermanos (ni partes de un dato ni su confirmación): cada uno en su renglón. -->
+        <!-- Correo y teléfono, cada uno en su renglón en esta plantilla; juntos en una .fila también valen (FRM-13). -->
         <div class="campo" data-campo="correo" data-formato="correo" data-requerido data-sensible data-finalidad="Informar el avance de la solicitud." data-uso="Enviar el seguimiento.">
           <label class="etiqueta" for="correo">Correo electrónico</label>
           <input class="control" id="correo" name="correo" type="email" maxlength="120" autocomplete="email">

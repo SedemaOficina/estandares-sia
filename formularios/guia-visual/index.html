@@ -123,7 +123,7 @@
         <li><strong>Copia el núcleo</strong> (<code>codigo/css/</code>, <code>codigo/js/</code>, <code>codigo/fuentes/</code>, <code>codigo/iconos/</code>, <code>codigo/imagenes/</code>) y los módulos que te indique el árbol de arriba, en el orden que aparece. Si hay lista con búsqueda o cascadas, también <code>codigo/catalogos/</code> o el catálogo oficial.</li>
         <li><strong>Declara cada campo con atributos</strong>: <code>data-campo</code>, <code>data-formato</code>, <code>required</code> o <code>data-requerido</code>, <code>data-si</code>, <code>data-uso</code>, <code>data-finalidad</code>. Los mensajes, patrones y límites viven en <code>validaciones.config.js</code>; no los escribas en el HTML.</li>
         <li><strong>Copia la plantilla</strong> que más se parezca (por pasos o de una página), sustituye el contenido y ajusta <code>configuracion-*.js</code> (envío y, si hay mapa, su proveedor). Cambia sus rutas <code>../css/…</code>, <code>../modulos/…</code> y <code>../../vendor/…</code> a donde quedó la copia en tu proyecto.</li>
-        <li><strong>Comprueba tu formulario</strong>: <code>node herramientas/comprobar-formulario.mjs tu-formulario.html</code> (consola, red, anchos, accesibilidad, catálogos y campos) y la lista de la última sección. El servidor repite toda validación con <code>codigo/servidor/validar.mjs</code> y el esquema que genera <code>herramientas/esquema-desde-html.mjs</code>.</li>
+        <li><strong>Comprueba tu formulario</strong>: <code>node herramientas/comprobar-formulario.mjs tu-formulario.html</code> (consola, red, anchos, orden, accesibilidad, catálogos y campos) y la lista de la última sección. El servidor repite toda validación con <code>codigo/servidor/validar.mjs</code> y el esquema que genera <code>herramientas/esquema-desde-html.mjs</code>.</li>
         <li><strong>En producción, junta los archivos</strong>: <code>node herramientas/juntar.mjs tu-formulario.html carpeta</code> deja las hojas y los guiones del estándar en un archivo de cada uno, sin comentarios. Así la plantilla por pasos pasa de 43 archivos a 15 y carga en unos 4 s con 4G lenta (presupuesto: 300 KB, 20 archivos, 5 s con 4G lenta y 12 s con 3G).</li>
       </ol>
     </section>
@@ -259,7 +259,7 @@
       <h2 class="titulo-bloque" id="t-verificacion">Antes de liberar un formulario</h2>
       <p class="bajada">Lista corta para quien adopta el paquete. La lista completa, con evidencia por punto, está en <code>docs/08-verificacion-y-cierre.md</code>.</p>
       <ol class="guia-lista-verif">
-        <li><code>node herramientas/comprobar-formulario.mjs</code> en verde sobre tu formulario: consola y red limpias, sin desplazamiento horizontal, axe-core sin violaciones, 44 px, nada escrito dentro del HTML, catálogos completos y campos declarados.</li>
+        <li><code>node herramientas/comprobar-formulario.mjs</code> en verde sobre tu formulario: consola y red limpias, sin desplazamiento horizontal, lo que se ve en el orden del teclado, axe-core sin violaciones, 44 px, nada escrito dentro del HTML, catálogos completos y campos declarados.</li>
         <li>En producción, los archivos del estándar juntos (<code>herramientas/juntar.mjs</code>) y dentro del presupuesto: 300 KB, 20 archivos, 5 s con 4G lenta y 12 s con 3G.</li>
         <li>El catálogo oficial en lugar del de ejemplo: mientras diga <code>es_ficticio: true</code>, una página sin la franja de pruebas lo avisa en la consola.</li>
         <li>Todo campo declara <code>data-uso</code>; los de datos personales, <code>data-finalidad</code>; los que no deben guardarse en borrador, <code>data-sensible</code> (<code>node herramientas/auditar-campos.mjs</code> lo comprueba).</li>
@@ -296,7 +296,7 @@
   <p class="ayuda">Como aparece en tu identificación.</p>
   <input class="control" id="n_nombre" name="n_nombre" type="text" maxlength="80" autocomplete="given-name">
 </div>
-<!-- Datos hermanos en una fila (FRM-13): un dato y su confirmación. -->
+<!-- Dos campos en una fila (.fila, FRM-13): aquí, un dato y su confirmación. -->
 <div class="fila">
   <div class="campo" data-campo="n_correo" data-formato="correo" data-requerido data-sensible data-uso="Enviar el seguimiento." data-finalidad="Informar el avance.">
     <label class="etiqueta" for="n_correo">Correo electrónico</label>
@@ -319,7 +319,7 @@
     <input class="control" id="n_clave2" name="n_clave2" type="password" autocomplete="new-password">
   </div>
 </div>
-<!-- Lo que no es hermano va en su propio renglón, aunque sea corto. -->
+<!-- Cada campo en su renglón o junto a otros: lo decide quien arma (FRM-13). -->
 <div class="campo" data-campo="n_tel" data-formato="telefono" data-sensible data-uso="Aclarar dudas." data-finalidad="Llamar si la persona lo pidió.">
   <label class="etiqueta" for="n_tel">Teléfono</label>
   <p class="ayuda">Diez dígitos; se aceptan espacios y guiones.</p>
@@ -344,6 +344,29 @@
   <label class="etiqueta" for="n_desc">Describe la situación</label>
   <p class="ayuda">Con tus palabras; sin datos de otras personas.</p>
   <textarea class="control control-texto" id="n_desc" name="n_desc" rows="3" minlength="40" maxlength="300" data-legible autocomplete="off"></textarea>
+</div>
+</template>
+
+<template data-demo="acomodo">
+<!-- Una acomodación posible (FRM-13): la decide quien arma. Aquí, dos bloques lado a lado desde tableta
+     (.guia-acomodo hace las veces de la hoja del proyecto) y dos campos que no son partes de un mismo
+     dato juntos en una .fila. Lo único fijo: a 320 px nada se desplaza a los lados y lo que se ve va en
+     el orden del código, que es el del teclado. -->
+<div class="guia-acomodo">
+  <div>
+    <p class="rotulo">El árbol</p>
+    <div class="campo" data-campo="ac_especie" data-uso="Muestra de acomodación."><label class="etiqueta" for="ac_especie">Especie</label><input class="control" id="ac_especie" name="ac_especie" type="text" maxlength="80" autocomplete="off"></div>
+    <div class="campo" data-campo="ac_estado" data-uso="Muestra de acomodación."><label class="etiqueta" for="ac_estado">Cómo se ve el árbol</label><input class="control" id="ac_estado" name="ac_estado" type="text" maxlength="120" autocomplete="off"></div>
+  </div>
+  <div>
+    <p class="rotulo">El lugar</p>
+    <div class="campo" data-campo="ac_alcaldia" data-uso="Muestra de acomodación."><label class="etiqueta" for="ac_alcaldia">Alcaldía</label><input class="control" id="ac_alcaldia" name="ac_alcaldia" type="text" maxlength="60" autocomplete="off"></div>
+    <div class="campo" data-campo="ac_referencia" data-uso="Muestra de acomodación."><label class="etiqueta" for="ac_referencia">Referencia del lugar</label><input class="control" id="ac_referencia" name="ac_referencia" type="text" maxlength="120" autocomplete="off"></div>
+  </div>
+</div>
+<div class="fila">
+  <div class="campo" data-campo="ac_area" data-uso="Muestra de acomodación."><label class="etiqueta" for="ac_area">Área que reporta</label><input class="control" id="ac_area" name="ac_area" type="text" maxlength="80" autocomplete="off"></div>
+  <div class="campo" data-campo="ac_folio" data-uso="Muestra de acomodación."><label class="etiqueta" for="ac_folio">Folio interno</label><input class="control" id="ac_folio" name="ac_folio" type="text" maxlength="20" autocomplete="off"></div>
 </div>
 </template>
 
@@ -781,7 +804,7 @@
 
 <template data-demo="bloque-identificacion">
 <!-- Bloque «Datos de identificación». Antes de usarlo, cambia data-uso y data-finalidad por el uso real en tu formulario (FRM-55). Si los datos son de otra persona y no de quien llena, pon autocomplete="off" con su motivo (FRM-12).
-     La ayuda de bloque vale para todos los campos que le siguen dentro de este contenedor; cada campo dice sólo lo propio. Los datos hermanos van en una fila (FRM-13). -->
+     La ayuda de bloque vale para todos los campos que le siguen dentro de este contenedor; cada campo dice sólo lo propio. Aquí nombre y apellidos van en una fila; la acomodación de la página la decide quien arma (FRM-13). -->
 <div>
   <p class="ayuda-bloque">Escríbelos como aparecen en tu acta de nacimiento o en tu identificación oficial.</p>
   <div class="fila-3">

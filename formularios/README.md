@@ -1,4 +1,4 @@
-# Estándar de formularios web del SIA · versión 1.6.3
+# Estándar de formularios web del SIA · versión 1.6.4
 
 Paquete genérico de estilos, componentes, validaciones y reglas para construir formularios web del Sistema de Información Ambiental de la Secretaría del Medio Ambiente de la Ciudad de México. Es un **manual para quien programa**: se copia lo que el formulario necesita, se declara cada campo con atributos y se verifica con las herramientas incluidas. Funciona en teléfono y en escritorio, sin dependencias y sin pedir nada a terceros.
 
@@ -14,7 +14,7 @@ Paquete genérico de estilos, componentes, validaciones y reglas para construir 
    node codigo/servidor/validar.mjs esquema.json payload.json
    ```
 6. En producción, junta las hojas y los guiones del estándar que usa tu página en un archivo de cada uno: `node herramientas/juntar.mjs tu-formulario.html carpeta-de-salida` (te dice qué etiquetas poner). Así cabe en el presupuesto de peso y velocidad (FRM-87).
-7. Antes de liberar: `node herramientas/comprobar-formulario.mjs tu-formulario.html` (consola, red, anchos, accesibilidad, catálogos y campos) y la lista de `docs/08-verificacion-y-cierre.md`. Las dos órdenes corren desde esta carpeta, con `npm install` hecho.
+7. Antes de liberar: `node herramientas/comprobar-formulario.mjs tu-formulario.html` (consola, red, anchos, orden, accesibilidad, catálogos y campos) y la lista de `docs/08-verificacion-y-cierre.md`. Las dos órdenes corren desde esta carpeta, con `npm install` hecho.
 
 Si prefieres no elegir módulos, `dist/formkit.css` y `dist/formkit.js` traen todo en un archivo cada uno (más pesado que juntar sólo lo que usas).
 

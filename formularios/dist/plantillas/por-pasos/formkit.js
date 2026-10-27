@@ -434,7 +434,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.6.3',
+    version: '1.6.4',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {

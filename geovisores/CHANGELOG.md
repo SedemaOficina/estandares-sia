@@ -7,6 +7,7 @@
 - **Nadie se entera si formularios cambia una regla citada: ahora sí.** `herramientas/citas-formularios.mjs` guarda en `reglas/citas-formularios.json` una huella del título y el texto de cada una de las 20 reglas FRM que geovisores cita, y `verificar` falla si alguna cambió o si hay una cita nueva sin revisar. Después de revisar la cita: `node herramientas/citas-formularios.mjs --actualizar`.
 - `herramientas/servir.mjs` contesta 400 a una dirección mal escrita («/%E0%A4%A»); antes se caía (auditoría, F2-14).
 - Código muerto fuera del auditor de CSS (un primer conteo de niveles que no se usaba y una variable sin uso) (auditoría, A4-01).
+- Cita revisada: formularios 1.6.4 cambió el título de FRM-46 («La dirección se pide escrita y el mapa nunca es el único camino»; antes, «La dirección va primero…»). GEO-46 la cita por «el mapa nunca es la única vía», que sigue igual: no cambia nada en geovisores.
 
 ## 0.1.2 · 14 oct 2026 · Fichas claras, rampa de verdor, norte, opacidad y mapas base
 

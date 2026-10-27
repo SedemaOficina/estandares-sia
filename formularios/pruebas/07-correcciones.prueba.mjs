@@ -10,11 +10,16 @@
    su botón y en singular (P47, P39), los errores del servidor junto a su
    campo (P41) y la opción deshabilitada de la lista (P56). De la segunda
    tanda, sobre las plantillas: la ayuda de bloque con los datos hermanos en
-   una fila (S2-1, S2-3) y el Sí/No en línea (S2-2).
+   una fila (S2-1, S2-3) y el Sí/No en línea (S2-2). De 1.6.4: la acomodación
+   de la página es de quien arma; sólo el orden del teclado es fijo (FRM-13).
    ========================================================= */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sirve, abreNavegador, abrePagina, abrePlantilla, PERFILES, PAGINAS, pngRuido, jpegConExif } from './ayudas.mjs';
+import { execFile } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import { sirve, abreNavegador, abrePagina, abrePlantilla, PERFILES, PAGINAS, RAIZ, copiaCarpeta, pngRuido, jpegConExif } from './ayudas.mjs';
 
 let servidor, navegador;
 test.before(async () => { servidor = await sirve(); navegador = await abreNavegador(); });
@@ -729,4 +734,41 @@ test('FormKit.aviso lleva pasos y un párrafo con enlace, con su cuerpo en un di
   await p.waitForFunction(() => document.querySelector('[data-anuncios]').textContent === 'Devuelta para corregir Revisa el expediente. Abre «Mis documentos». Sube la identificación.');
   assert.deepEqual(p.registro, [], 'consola limpia');
   await p.context().close();
+});
+
+/* ----- Versión 1.6.4: la acomodación de la página es de quien arma (FRM-13) ----- */
+
+test('acomodación propia: campos que no son hermanos en un renglón y la página en dos columnas pasan; reordenar con CSS o con tabindex no (FRM-13)', async () => {
+  const sitio = mkdtempSync(resolve(tmpdir(), 'formkit-acomodo-'));
+  copiaCarpeta(resolve(RAIZ, 'codigo'), resolve(sitio, 'formkit'));
+  const pagina = (hoja, extra = '') => `<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Registro de arbolado</title>
+<link rel="stylesheet" href="formkit/css/tokens.css"><link rel="stylesheet" href="formkit/css/base.css"><link rel="stylesheet" href="formkit/css/nucleo.css"><link rel="stylesheet" href="${hoja}"></head>
+<body><main class="pagina"><form class="tarjeta" data-formkit novalidate><h1 class="titulo-paso">Registro de arbolado</h1>
+<div class="dos-columnas">
+<section><h2 class="titulo-bloque">El árbol</h2><div class="fila">
+<div class="campo" data-campo="especie" data-uso="Identificar el árbol."><label class="etiqueta" for="especie">Especie</label><input class="control" id="especie" name="especie" type="text" autocomplete="off"></div>
+<div class="campo" data-campo="estado" data-uso="Saber si necesita atención."><label class="etiqueta" for="estado">Cómo se ve el árbol</label><input class="control" id="estado" name="estado" type="text" autocomplete="off"></div>
+</div></section>
+<section><h2 class="titulo-bloque">El lugar</h2>
+<div class="campo" data-campo="referencia" data-uso="Encontrar el árbol."><label class="etiqueta" for="referencia">Referencia del lugar</label><input class="control" id="referencia" name="referencia" type="text" autocomplete="off"${extra}></div>
+</section></div>
+<div class="acciones"><button type="submit" class="btn btn-primario" data-accion="enviar">Enviar</button></div></form></main>
+<script src="proyecto.js"></script><script src="formkit/js/validaciones.config.js"></script><script src="formkit/js/iconos.js"></script><script src="formkit/js/formkit.core.js"></script></body></html>`;
+  writeFileSync(resolve(sitio, 'proyecto.js'), 'window.FORMKIT_CONFIG = {};\n');
+  /* La hoja del proyecto: dos columnas desde computadora, móvil primero (FRM-60). */
+  const columnas = '@media (min-width:1024px){.dos-columnas{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-6)}}\n';
+  writeFileSync(resolve(sitio, 'libre.css'), columnas);
+  writeFileSync(resolve(sitio, 'desordenado.css'), `${columnas}@media (min-width:1024px){.dos-columnas > :first-child{order:2}}\n`);
+  writeFileSync(resolve(sitio, 'libre.html'), pagina('libre.css'));
+  writeFileSync(resolve(sitio, 'desordenado.html'), pagina('desordenado.css', ' tabindex="3"'));
+  /* Las dos comprobaciones a la vez: cada una abre su navegador y tarda. */
+  const comprueba = (f) => new Promise((ok) => execFile(process.execPath, [resolve(RAIZ, 'herramientas/comprobar-formulario.mjs'), resolve(sitio, f)], { encoding: 'utf8' }, (e, stdout, stderr) => ok({ status: e ? e.code : 0, stdout, stderr })));
+  const [libre, desordenado] = await Promise.all([comprueba('libre.html'), comprueba('desordenado.html')]);
+
+  assert.equal(libre.status, 0, `la acomodación propia es válida:\n${libre.stdout}${libre.stderr}`);
+  assert.match(libre.stdout, /el orden que se ve es el del código/);
+
+  assert.equal(desordenado.status, 1, desordenado.stdout);
+  assert.match(desordenado.stdout, /«referencia» se ve a la izquierda de «especie», que va antes en el código \(1280 px\)/, 'dice qué bloque se movió y a qué ancho');
+  assert.match(desordenado.stdout, /tabindex="3" en «referencia»/, 'y el tabindex positivo');
 });

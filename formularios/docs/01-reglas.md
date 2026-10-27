@@ -152,15 +152,15 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 
 **Verificación.** herramientas/auditar-campos.mjs D2 y D4
 
-### FRM-13 · Un dato, un campo; campos alineados por renglón
+### FRM-13 · Un dato, un campo; dónde va cada campo lo decide quien arma
 
-**Regla.** Lo que se usa por separado se pide por separado (nombre y apellidos; calle y número). Los datos hermanos van en una fila: las partes de un mismo dato (nombre y apellidos en .fila-3; calle y número; manzana y lote), un dato y su confirmación (correo, contraseña) y un dato y el que sale de él (CURP y fecha de nacimiento), en .fila. Lo demás va en una columna, aunque sea corto. En escritorio los campos de una fila se alinean con subcuadrícula para que los controles queden a la misma altura aunque una etiqueta ocupe dos líneas; en teléfono van en una columna.
+**Regla.** Lo que se usa por separado se pide por separado (nombre y apellidos; calle y número; manzana y lote). El estándar da cada campo completo (etiqueta, ayuda, control y error); cómo se acomodan en la página (cuántas columnas, qué campos comparten renglón, el orden de los bloques, el ancho) lo decide quien arma el formulario (decisión de la Secretaría, 27 oct 2026). Para poner campos lado a lado están .fila (dos), .fila-3 (tres) y .fila-2-1 (el primero al doble), para cualquier grupo de campos: en escritorio alinean los controles con subcuadrícula aunque una etiqueta ocupe dos líneas, y en teléfono se apilan solos. Dos cosas no son de diseño sino de accesibilidad y valen en cualquier acomodación: a 320 px de ancho la página no se desplaza a los lados, y el orden en que se ven los campos es el mismo en que se leen y se recorren con el teclado (sin order, sin filas o columnas invertidas, sin tabindex positivo).
 
-**Por qué.** Un dato compuesto no se puede validar ni consultar; controles desalineados parecen descuido y confunden la lectura por filas. Los datos hermanos se leen juntos; en una sola columna, los campos cortos a todo lo ancho alargan el formulario.
+**Por qué.** Un dato compuesto no se puede validar ni consultar. La acomodación depende de cada formulario y de quien lo diseña: fijarla en el estándar dejaba todos los formularios en una sola columna. Lo que protege a la persona sí es fijo: quien usa lupa o un teléfono angosto no puede leer moviéndose a los lados (WCAG 1.4.10), y si el orden visual no es el del teclado y el lector de pantalla, quien los usa salta de un lado a otro sin saber dónde está (WCAG 1.3.2 y 2.4.3).
 
-**Nivel.** BASE · **Origen.** A FRM-22; A FRM-32; S2-3 (proyecto de acreditaciones, 16 oct 2026) · *decisión heredada*
+**Nivel.** BASE · **Origen.** A FRM-22; A FRM-32; S2-3 (proyecto de acreditaciones, 16 oct 2026); Decisión de la Secretaría (27 oct 2026): la acomodación de la página es de quien arma · *decisión heredada*
 
-**Verificación.** base.css .fila (subgrid); plantillas; guía: núcleo, bloques listos, sí y no
+**Verificación.** base.css .fila (subgrid); prueba de anchos (320 px sin desplazamiento lateral); comprobar-formulario.mjs (anchos y orden visual igual al del teclado); guía: núcleo «Acomodar los campos en la página»
 
 ### FRM-14 · Solo lectura no es deshabilitado
 
@@ -522,7 +522,7 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ## 7. Ubicación y domicilio
 
-### FRM-46 · La dirección va primero y el mapa nunca es el único camino
+### FRM-46 · La dirección se pide escrita y el mapa nunca es el único camino
 
 **Regla.** El domicilio se pide en campos (alcaldía, colonia, código postal, calle y número) y el mapa, si existe, es una ayuda adicional: siempre hay alternativa por texto o por coordenadas. El resultado de cualquier cruce se dice con palabras, no sólo con color.
 

@@ -7,7 +7,7 @@
    correcciones conocidas (cada «mutación» deshace una corrección o una regla)
    en una COPIA del paquete, corre la prueba que la protege y exige que falle.
    Las seis primeras son las que la auditoría del 19 oct 2026 encontró en verde
-   (A1-12); las demás, las del bloque 6.
+   (A1-12); las demás, las del bloque 6 y las de versiones posteriores.
 
    Antes corre las mismas pruebas sin mutar: deben pasar (si no, el resultado
    no diría nada). No toca el paquete: la copia vive en la carpeta temporal y
@@ -42,7 +42,8 @@ export const MUTACIONES = [
   { id: 'F5-01', que: 'El árbol de la guía deja de agregar el acuse', archivo: 'guia-visual/guia.js', de: 'const conAcuse = !form.elements.interna.checked || form.elements.pasos.checked;', a: 'const conAcuse = form.elements.pasos.checked;', prueba: [P08, 'F5-01'] },
   { id: 'D3-01', que: 'El catálogo de ejemplo deja de avisar en una página publicada', archivo: 'codigo/js/formkit.core.js', de: 'ficticiosAvisados.add(nombre);', a: 'ficticiosAvisados.add(nombre); return;', prueba: [P08, 'D3-01'] },
   { id: 'B9-01', que: 'Un ejemplo vuelve a llevar un guion escrito en la página', archivo: 'guia-visual/ejemplos/encuesta.html', de: '<script src="encuesta-config.js"></script>', a: '<script>window.FORMKIT_CONFIG = {};</script>\n<script src="encuesta-config.js"></script>', prueba: [P08, 'B9-01'] },
-  { id: 'paginación', que: 'La captura interna repite la primera página en la segunda', archivo: 'guia-visual/ejemplos/captura-interna.js', de: 'const pag = lista.slice((pagina - 1) * tam, pagina * tam);', a: 'const pag = lista.slice(0, tam);', prueba: [P04, 'paginación: cambia de página'] }
+  { id: 'paginación', que: 'La captura interna repite la primera página en la segunda', archivo: 'guia-visual/ejemplos/captura-interna.js', de: 'const pag = lista.slice((pagina - 1) * tam, pagina * tam);', a: 'const pag = lista.slice(0, tam);', prueba: [P04, 'paginación: cambia de página'] },
+  { id: 'FRM-13', que: 'comprobar-formulario deja de señalar un campo que el CSS movió de su orden', archivo: 'herramientas/comprobar-formulario.mjs', de: 'if (arriba || izquierda) fuera.push(', a: 'if (false) fuera.push(', prueba: [P07, 'acomodación propia'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

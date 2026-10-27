@@ -660,7 +660,7 @@ La persona pega el enlace de Google Maps del lugar y el módulo escribe sus coor
 
 **Cuándo.** Se pide la ubicación exacta de un domicilio o de un sitio y la persona puede tenerla en Google Maps (por ejemplo, la que le llegó por WhatsApp).
 
-**Cuándo no.** Como única vía para dar la ubicación: la dirección va primero (FRM-46). Tampoco para resolver enlaces cortos, que obligarían a la página a consultar a Google (FRM-77).
+**Cuándo no.** Como única vía para dar la ubicación: la dirección también se pide escrita (FRM-46). Tampoco para resolver enlaces cortos, que obligarían a la página a consultar a Google (FRM-77).
 
 **Depende de.** sólo del núcleo · **Archivos.** `codigo/modulos/enlace-mapa/enlace-mapa.js`
 

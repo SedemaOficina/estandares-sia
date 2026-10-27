@@ -1,5 +1,22 @@
 # Historial de cambios
 
+## 1.6.4 · 2026-10-27
+
+Corrección que trae la Secretaría de los proyectos que ya usan el estándar (decisión del 27 oct 2026): el estándar da los campos completos, y dónde va cada uno en la página lo decide quien arma.
+
+**FRM-13 · La acomodación es de quien arma.**
+- La regla decía que sólo los «datos hermanos» (nombre y apellidos, un dato y su confirmación) van juntos en un renglón y que «lo demás va en una columna, aunque sea corto». En los proyectos eso dejaba todos los formularios en una sola columna. Ahora cuántas columnas tiene la página, qué campos comparten renglón, el orden de los bloques y el ancho son decisión de diseño de quien arma el formulario. «Un dato, un campo» sigue igual: lo que se usa por separado se pide por separado.
+- `.fila`, `.fila-3` y `.fila-2-1` sirven para cualquier grupo de campos (en escritorio alinean los controles; en teléfono se apilan solos). Una rejilla propia va en la hoja del proyecto, escrita desde el teléfono hacia arriba.
+- Lo único fijo, porque no es diseño sino accesibilidad: a 320 px nada se desplaza a los lados, y lo que se ve va en el orden del código, que es el del teclado y el del lector de pantalla (sin `order`, filas o columnas invertidas ni `tabindex` positivo).
+- `comprobar-formulario.mjs` revisa ese orden a los cuatro anchos: dice qué campo o bloque se ve fuera de su lugar y a qué ancho, y señala el `tabindex` positivo. Sólo mira campos y bloques de campos: la barra de acciones del estándar pone a propósito el botón principal arriba en teléfono (FRM-34).
+- **FRM-46**: la dirección ya no «va primero»; se pide también escrita y el mapa nunca es la única vía. Dónde va el mapa lo decide quien arma.
+- Guía visual: ficha nueva «Acomodar los campos en la página» en el núcleo, con una acomodación de muestra (dos bloques lado a lado y dos campos que no son partes de un mismo dato en un renglón); se quitó el par «sí / no» que presentaba la columna única como error. Los comentarios de las plantillas y de los bloques listos dicen que su acomodación es un ejemplo.
+- La skill `formulario-sia` y las instrucciones del proyecto de claude.ai ya no piden una sola columna: preguntan cómo se quiere acomodar la página y, si no se dice, proponen una y la confirman.
+
+**Pruebas.** Un caso nuevo en `07-correcciones`: una página con dos bloques lado a lado y campos que no son hermanos en un renglón pasa `comprobar-formulario`; la misma página con un bloque movido por `order` y un `tabindex` positivo no pasa, y dice qué se movió y a qué ancho (con 1.6.3 pasaba). `npm run mutaciones` suma esa revisión: 17 mutaciones.
+
+**Si tu proyecto** puso campos en una sola columna sólo porque la regla lo pedía, ya puede acomodarlos como se decida. Si usa `order`, `row-reverse` o `tabindex` positivo para acomodar campos, hay que quitarlos: `comprobar-formulario` ahora lo señala.
+
 ## 1.6.3 · 2026-10-20
 
 Sexto bloque de la auditoría del 19 oct 2026: documentos, pruebas y entrega. Cada hallazgo lleva su clave del informe. Las decisiones de la Secretaría que aplica: las pruebas corren solas en GitHub y antes de guardar (10), D1 a D9 confirmadas (16), el guinda no va en avisos ni junto a un error (21) y el presupuesto de peso y velocidad con los archivos juntos en producción (22).

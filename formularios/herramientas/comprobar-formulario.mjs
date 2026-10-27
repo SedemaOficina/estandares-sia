@@ -15,7 +15,11 @@
      6. enviar vacío muestra el resumen de errores y le pasa el foco;
      7. los catálogos que carga la página: filas completas y código postal
         de 5 dígitos; si es de ejemplo (es_ficticio), se dice;
-     8. auditar-campos.mjs sobre el mismo archivo.
+     8. auditar-campos.mjs sobre el mismo archivo;
+     9. el orden que se ve es el del código (el del teclado y el lector de
+        pantalla) a los cuatro anchos: dónde va cada campo lo decide quien
+        arma (FRM-13), pero ningún campo ni bloque de campos se reordena con
+        CSS y nada lleva tabindex positivo.
 
    Necesita lo que instala npm install en esta carpeta (Playwright y axe).
    Uso: node herramientas/comprobar-formulario.mjs <pagina.html | http://…> [--raiz carpeta]
@@ -88,21 +92,47 @@ async function abre(ancho, alto = 900, movil = ancho < 760) {
   return p;
 }
 
+/* 9 · Entre hermanos que tienen campos, el que va después en el código no se ve arriba ni a la izquierda
+   del anterior (eso hacen order, row-reverse o una colocación en la rejilla); y ningún tabindex positivo.
+   Sólo campos y bloques de campos: la barra de acciones del estándar pone a propósito el botón principal
+   arriba en teléfono (FRM-34). */
+const desordenes = (p) => p.evaluate(() => {
+  const ES = '[data-campo], fieldset';
+  const nombre = (e) => { const c = e.matches(ES) ? e : e.querySelector(ES); return c ? `«${(c.dataset.campo || c.querySelector('legend')?.textContent || c.id || c.tagName).trim().slice(0, 40)}»` : `<${e.tagName.toLowerCase()}>`; };
+  const fuera = [];
+  for (const e of document.querySelectorAll('[tabindex]')) if (Number(e.getAttribute('tabindex')) > 0) fuera.push(`tabindex="${e.getAttribute('tabindex')}" en ${nombre(e.closest(ES) || e)}`);
+  for (const padre of document.body.querySelectorAll('*')) {
+    const hijos = [...padre.children].filter((h) => (h.matches(ES) || h.querySelector(ES)) && h.getClientRects().length);
+    for (let i = 1; i < hijos.length; i++) {
+      const a = hijos[i - 1].getBoundingClientRect(), b = hijos[i].getBoundingClientRect();
+      const arriba = b.bottom <= a.top + 1;
+      const izquierda = Math.abs(b.top - a.top) <= 2 && b.right <= a.left + 1;
+      if (arriba || izquierda) fuera.push(`${nombre(hijos[i])} se ve ${arriba ? 'arriba' : 'a la izquierda'} de ${nombre(hijos[i - 1])}, que va antes en el código`);
+    }
+  }
+  return fuera;
+});
+
 try {
-  /* 1, 2 y 4 · Anchos, objetivos y lo que pasa en la consola y en la red. */
+  /* 1, 2, 4 y 9 · Anchos, objetivos, orden y lo que pasa en la consola y en la red. */
   const desbordes = [];
   const pequenos = new Set();
+  const orden = new Map();
   for (const ancho of [320, 390, 768, 1280]) {
     const p = await abre(ancho);
     if (!(await p.evaluate(() => !!window.FormKit))) mal(`a ${ancho} px no cargó el estándar (FormKit no existe): revisa las rutas de los <script>`);
     const d = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (d > 0) desbordes.push(`${ancho} px (${d} px de más)`);
     for (const o of await objetivosPequenos(p)) pequenos.add(o);
+    for (const o of await desordenes(p)) orden.set(o, [...(orden.get(o) || []), ancho]);
     if (capturas) await p.screenshot({ path: join(capturas, `${basename(destino).replace(/\.html?$/, '')}-${ancho}.png`), fullPage: true });
     await p.context().close();
   }
   if (desbordes.length) mal(`la página se desborda a lo ancho en ${desbordes.join(', ')}`); else bien('sin desplazamiento horizontal a 320, 390, 768 y 1280 px');
   if (pequenos.size) mal(`objetivos de menos de 44 px (FRM-62): ${[...pequenos].slice(0, 10).join('; ')}${pequenos.size > 10 ? ' …' : ''}`); else bien('todo lo que se toca mide 44 px o más');
+  const ordenes = [...orden].map(([o, anchos]) => `${o} (${anchos.join(', ')} px)`);
+  if (ordenes.length) mal(`el orden que se ve no es el del teclado ni el del lector de pantalla (FRM-13): ${ordenes.slice(0, 6).join('; ')}${ordenes.length > 6 ? ' …' : ''}. Acomoda con el orden del código, sin order, -reverse ni tabindex positivo`);
+  else bien('el orden que se ve es el del código (el del teclado y el lector de pantalla) a los cuatro anchos');
 
   /* 3 · axe-core en teléfono y en escritorio. */
   const AXE = readFileSync(resolve(RAIZ, 'vendor/axe-core/axe.min.js'), 'utf8');
