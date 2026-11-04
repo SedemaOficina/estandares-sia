@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.6.4",
+  "version": "1.7.0",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -38,6 +38,14 @@
       },
       {
         "pieza": "Autocompletado, inputmode y enterkeyhint",
+        "nivel": "BASE"
+      },
+      {
+        "pieza": "Ajustes al escribir: mayúsculas (data-mayusculas), sólo enteros (data-enteros) y separador de miles (data-miles), repetidos en el servidor",
+        "nivel": "BASE"
+      },
+      {
+        "pieza": "Unidad visible antes o después del número (control-grupo, control-unidad-antes) con anillo de foco en el grupo",
         "nivel": "BASE"
       },
       {
@@ -80,10 +88,10 @@
     "tamano": {
       "tokens.css": 8460,
       "base.css": 6961,
-      "nucleo.css": 20003,
-      "validaciones.config.js": 52004,
+      "nucleo.css": 21007,
+      "validaciones.config.js": 52162,
       "iconos.js": 6047,
-      "formkit.core.js": 73585
+      "formkit.core.js": 76436
     }
   },
   "modulos": [
@@ -152,7 +160,7 @@
       "titulo": "Lista desplegable con búsqueda",
       "nivel": "RECOMENDADO",
       "tipo": "pregunta",
-      "proposito": "Combobox ARIA 1.2 para catálogos largos: filtra sin acentos, teclado completo, anuncia resultados; cerrado por omisión, libre con data-libre. Si el catálogo de una lista cerrada no carga, acepta lo escrito con un aviso a la vista y lo señala en meta.sin_catalogo.",
+      "proposito": "Combobox ARIA 1.2 para catálogos largos: filtra sin acentos, teclado completo, anuncia resultados; cerrado por omisión, libre con data-libre. Si el catálogo de una lista cerrada no carga, acepta lo escrito con un aviso a la vista y lo señala en meta.sin_catalogo. El catálogo se lee en cada búsqueda: uno que llega después aparece solo; FormKit.combo.recarga() lo revisa sin esperar a que se escriba.",
       "cuando": "Catálogos de 8 o más valores (alcaldías, giros, especies).",
       "cuandoNo": "Listas cortas (usa select u opciones).",
       "dependencias": [],
@@ -172,7 +180,7 @@
       },
       "tamano": {
         "css": 1466,
-        "js": 11741
+        "js": 13069
       }
     },
     {
@@ -550,7 +558,7 @@
       "titulo": "Pestañas",
       "nivel": "OPCIONAL",
       "tipo": "navegacion",
-      "proposito": "Vistas alternativas del mismo contenido con patrón ARIA tabs y teclado completo.",
+      "proposito": "Vistas alternativas del mismo contenido con patrón ARIA tabs y teclado completo. Admite un grupo dentro del panel de otro: cada uno atiende sólo sus pestañas.",
       "cuando": "Consulta interna con varias vistas.",
       "cuandoNo": "Dividir un formulario que debe llenarse completo (usa pasos).",
       "dependencias": [],
@@ -568,7 +576,7 @@
       },
       "tamano": {
         "css": 1665,
-        "js": 4725
+        "js": 5064
       }
     },
     {
@@ -937,5 +945,5 @@
       }
     }
   ],
-  "generado": "2026-10-21T05:20:28.549Z"
+  "generado": "2026-11-04T06:18:49.944Z"
 }

@@ -112,6 +112,9 @@ Toda pregunta es una **envoltura** con `data-campo` que contiene etiqueta, ayuda
 | `data-min-segun="clave"` / `data-max-segun="clave"` | Mínimo o máximo que depende de otras respuestas (ver abajo). |
 | `data-auxiliar` | Dato que calcula la página, no la persona (ver abajo). |
 | `data-sin-mostrar` | En un campo de contraseña, quita el botón «Mostrar contraseña». |
+| `data-mayusculas` | El texto se ve y se guarda en mayúsculas mientras se escribe, sin mover el cursor (nombres de empresas, oficios, nomenclaturas). El servidor repite la conversión. Distinto de CURP, RFC y folio, que además quitan espacios (módulo `identificadores`). |
+| `data-enteros` | Sólo dígitos: lo demás se descarta al escribir o pegar; teclado numérico; el servidor exige entero. Es un número aunque no lleve `data-formato`. |
+| `data-miles` | Al salir del campo, el número se ve con separador de miles (`20,000.50`); lo que viaja y se valida va sin comas. En estos campos la coma sólo separa miles: el decimal es el punto. Es un número aunque no lleve `data-formato`. |
 | `min`, `max`, `step`, `minlength`, `maxlength`, `inputmode`, `autocomplete`, `enterkeyhint` (en el control) | Límites y teclado; el esquema del servidor los lee. |
 
 En el `<form>`: `data-formkit` (arranque automático; `data-formkit="manual"` para iniciarlo desde la página), `data-borrador="clave"` y `data-borrador-version="n"` (borrador local), `action`/`method` (envío por omisión), `novalidate` lo pone el núcleo. Piezas del formulario:
@@ -136,6 +139,8 @@ Eventos: `formkit:enviado` (en el form, si no hay `alEnviar`), `formkit:paso` ({
 **Condiciones con valor vacío.** `data-si="campo="` se cumple mientras el campo esté vacío o la casilla sin marcar; el servidor lo evalúa igual, porque lo que no viene en los datos cuenta como vacío. Un campo con su propia condición dentro de uno o varios bloques `data-si` exige todas (el esquema las guarda en `condiciones`, de afuera hacia adentro; `si` es la más cercana).
 
 **Condiciones encadenadas.** Una condición que mira un campo oculto lo toma como vacío: si «¿Quieres que te contactemos?» = «No» oculta el medio de contacto, también se oculta lo que dependía del medio, aunque el medio conserve su respuesta anterior. El servidor aplica la misma regla.
+
+**Unidad visible.** `.control-grupo` junta el control con su unidad (`.control-unidad`): después del número (`m²`, `años`) o antes (`$`), escrita primero en el HTML y con `.control-unidad-antes`. El control pierde la esquina del lado donde se une y el anillo de foco rodea el grupo completo, sin encimarse en la unidad. La unidad lleva `aria-hidden="true"`: la etiqueta o la ayuda dicen la unidad con palabras.
 
 **Dato calculado por la página.** `<input type="hidden" data-campo="sin_materno" data-auxiliar>` guarda un dato que calcula el código de la página (no lo escribe la persona): cuenta en las condiciones `data-si` y en las validaciones cruzadas, pero no se valida, no entra al borrador y **no se envía**. La página escribe su valor y avisa con `campo.dispatchEvent(new Event('input', { bubbles: true }))`. El servidor no confía en él: lo vuelve a calcular con `validaPayload(…, { auxiliares: { sin_materno: (datos) => … } })` y rechaza el envío que lo traiga.
 

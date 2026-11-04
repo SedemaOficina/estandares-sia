@@ -112,15 +112,21 @@ export function validaPayload(payload, esquema, opciones = {}) {
   /* Lo que no viene en los datos cuenta como vacío, igual que en el
      navegador: una casilla sin marcar o un campo vacío no viajan, y una
      condición «campo=» (vacío) debe cumplirse con ellos. */
-  const cumple = (si) => {
-    const v = datos[si.campo] === undefined ? '' : datos[si.campo];
+  /* En una fila de un grupo repetible, la condición «grupo.#.campo=A» se lee con
+     el campo de esa misma fila («grupo.3.campo»), como en pantalla. */
+  const enFilaDe = (x, fila) => (fila !== null && fila !== undefined && x.includes('.#.') ? x.replace('.#.', `.${fila}.`) : x);
+  const cumple = (si, fila) => {
+    const campo = enFilaDe(si.campo, fila);
+    const v = datos[campo] === undefined ? '' : datos[campo];
     const lista = Array.isArray(v) ? v : [v];
-    return activo(si.campo) && lista.some((x) => si.valores.includes(x));
+    return activoN(campo) && lista.some((x) => si.valores.includes(x));
   };
   /* Un campo exige todas sus condiciones: la propia y las de sus ancestros,
      como en pantalla. (siPadre: esquemas anteriores a «condiciones».) */
-  const activoDef = (c) => (c.condiciones || [c.si, c.siPadre].filter(Boolean)).every(cumple) && modoCascada(c);
+  const activoDef = (c, fila = null) => (c.condiciones || [c.si, c.siPadre].filter(Boolean)).every((si) => cumple(si, fila)) && modoCascada(c);
   const activo = (n) => declarado(n) && activoDef(campos[n]);
+  /* Un nombre concreto: un campo declarado o la fila de un grupo repetible. */
+  const activoN = (n) => { if (declarado(n)) return activo(n); const f = filaDe(n); return !!f && activoDef(campos[f.patron], f.fila); };
   const vacio = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
   const noAdmitido = (n, c) => errores.push({ campo: n, mensaje: `Formato de dato no admitido en «${c.etiqueta}».` });
 
@@ -159,8 +165,13 @@ export function validaPayload(payload, esquema, opciones = {}) {
     if (lim.max && filas.length > lim.max) errores.push({ campo: grupo, mensaje: plantilla(M.repetibleMax, { max: lim.max, etiqueta: lim.etiqueta || grupo }) });
     if (lim.min && filas.length < lim.min) errores.push({ campo: grupo, mensaje: plantilla(M.repetibleMin, { min: lim.min, etiqueta: lim.etiqueta || grupo }) });
     for (const [patron, c] of Object.entries(campos)) {
-      if (!patron.startsWith(`${grupo}.#.`) || c.tipo === 'archivos' || c.tipo === 'auxiliar' || !activoDef(c)) continue;
-      for (const fila of filas) validaUno(patron.replace('.#.', `.${fila}.`), c);
+      if (!patron.startsWith(`${grupo}.#.`) || c.tipo === 'archivos' || c.tipo === 'auxiliar') continue;
+      for (const fila of filas) {
+        const n = patron.replace('.#.', `.${fila}.`);
+        /* Cada fila con sus propias condiciones; lo que llega de una fila cuya condición no se cumple se descarta. */
+        if (!activoDef(c, fila)) { if (!vacio(datos[n])) { delete datos[n]; senales.push(`«${n}» venía con valor aunque su condición no se cumple; se descartó.`); } continue; }
+        validaUno(n, c);
+      }
     }
   }
 
@@ -183,6 +194,9 @@ export function validaPayload(payload, esquema, opciones = {}) {
     /* Todo lo demás es un solo valor de texto: una lista o un objeto donde va texto no se acepta. */
     if (!esTexto(v)) { noAdmitido(n, c); return; }
     v = String(v);
+    /* data-miles: la coma sólo separa miles; data-mayusculas: se guarda en mayúsculas, como se ve. */
+    if (c.atributos?.miles !== undefined) v = v.replace(/,/g, '');
+    if (c.atributos?.mayusculas !== undefined) v = v.toLocaleUpperCase(cfg.idioma || 'es-MX');
     datos[n] = v;
     if (c.tipo === 'casilla' || c.tipo === 'toggle') { if (v !== 'si') errores.push({ campo: n, mensaje: 'Valor de casilla no admitido.' }); return; }
     if (c.tipo === 'opcion' || c.tipo === 'select') {
@@ -210,7 +224,7 @@ export function validaPayload(payload, esquema, opciones = {}) {
     }
     /* Texto con formato: normalizar, validar y conservar lo normalizado. Un <input data-legible>
        usa el formato «texto», como en el navegador. */
-    const f = cfg.formatos[c.formato || (c.tipo === 'textarea' || c.atributos?.legible ? 'texto' : '')];
+    const f = cfg.formatos[c.formato || (c.tipo === 'textarea' || c.atributos?.legible ? 'texto' : c.atributos?.enteros !== undefined || c.atributos?.miles !== undefined ? 'numero' : '')];
     if (f) {
       /* El largo se revisa antes de normalizar, como lo limita el navegador: un texto
          enorme no llega a la expresión del formato. */
@@ -254,7 +268,6 @@ export function validaPayload(payload, esquema, opciones = {}) {
      aplica a cada fila, con los campos de esa fila. Sin nivel en el esquema, el de
      la cruzada: la que no bloquea en el navegador (bloquea: false) es advertencia. */
   const defDe = (n) => (declarado(n) ? campos[n] : filaDe(n) ? campos[filaDe(n).patron] : null);
-  const activoN = (n) => (declarado(n) ? activo(n) : !!defDe(n) && activoDef(defDe(n)));
   for (const [n, c] of Object.entries(campos)) {
     if (!c.cruzadas) continue;
     const grupo = esPatron(n) ? n.split('.#.')[0] : null;

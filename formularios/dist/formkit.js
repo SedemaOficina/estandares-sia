@@ -316,6 +316,8 @@
         const M = cfg.mensajes;
         if (CON_MILES.test(v)) return plantilla(M.fmtNumeroMiles, { numero: v.replace(/,/g, '') });
         if (!/^-?\d+(\.\d+)?$/.test(v)) return M.fmtNumero;
+        /* data-enteros: conteos (árboles, personas, parcialidades). */
+        if (a.enteros !== undefined && !/^-?\d+$/.test(v)) return M.fmtNumeroEntero;
         const n = Number(v);
         /* El paso cuenta desde el mínimo, como en HTML; con tolerancia de redondeo para pasos decimales. */
         const paso = a.step && a.step !== 'any' ? Number(a.step) : 0;
@@ -563,7 +565,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.6.4',
+    version: '1.7.0',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -842,7 +844,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.6.4
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.7.0
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -1127,7 +1129,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (t === 'multiple') return $$('input[type="checkbox"]:checked', el).map((c) => c.value);
       if (t === 'casilla') return $('input[type="checkbox"]', el).checked ? 'si' : '';
       const c = controlPrincipal(n);
-      return c ? String(c.value).trim() : '';
+      if (!c) return '';
+      /* data-miles: la coma sólo separa miles en pantalla; el dato viaja sin ella. */
+      const v = String(c.value).trim();
+      return el.hasAttribute('data-miles') ? v.replace(/,/g, '') : v;
     }
 
     function textoDeValor(n) {
@@ -1304,11 +1309,23 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     }
     function autoAlto(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
 
+    /* data-miles: un número se ve con separador de miles al salir del campo
+       («20000.5» → «20,000.5»); lo que no es un número se deja como está para
+       que el error lo diga. */
+    function agrupaMilesEn(c) {
+      if (!c || c.tagName !== 'INPUT') return;
+      const t = cfg.recorta(c.value).replace(/[\s,]/g, '');
+      const m = /^(-?)(\d+)(\.\d+)?$/.exec(t);
+      const v = m ? m[1] + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (m[3] || '') : c.value;
+      if (v !== c.value) c.value = v;
+    }
+
     /* ----- Validación individual ----- */
     function normalizaCampo(n) {
       const el = envoltura(n);
-      const f = cfg.formatos[el.dataset.formato];
       const c = controlPrincipal(n);
+      if (el.hasAttribute('data-miles')) { agrupaMilesEn(c); return; }
+      const f = cfg.formatos[el.dataset.formato];
       if (!f || !c || c.tagName === 'SELECT' || c.type === 'file' || c.type === 'checkbox' || c.type === 'radio') return;
       const limpio = f.normaliza(c.value);
       if (limpio !== c.value) c.value = limpio;
@@ -1337,7 +1354,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (tipos.has(t) && tipos.get(t).valida) return tipos.get(t).valida(el, v, atributosDe(n)) || '';
       if (t === 'casilla' || t === 'opcion' || t === 'select') return '';
       const a = atributosDe(n);
-      const nombreFormato = el.dataset.formato || ($('textarea', el) || a.legible ? 'texto' : '');
+      /* data-enteros y data-miles son números aunque no declaren data-formato. */
+      const nombreFormato = el.dataset.formato || ($('textarea', el) || a.legible ? 'texto' : a.enteros !== undefined || a.miles !== undefined ? 'numero' : '');
       const f = cfg.formatos[nombreFormato];
       if (f) {
         const msg = f.valida(f.normaliza(v), a, cfg);
@@ -1727,7 +1745,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         else { const c = controlPrincipal(n); if (c) { c.value = v; if (c.tagName === 'SELECT') c.toggleAttribute('data-vacio', !c.value); } }
       }
       aplicaCondicionales();
-      for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); }
+      for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
       if (FormKit.ganchos.restauraBorrador) FormKit.ganchos.restauraBorrador(form, b);
       avisaBorrador('restaura', b);
       /* A la vista: que se recuperó, dónde quedó la persona (lo dicen los módulos, como el de
@@ -2007,6 +2025,32 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       revisaResumen();
     });
 
+    /* Lo que se ajusta mientras se escribe, antes de validar (fase de captura):
+         · data-mayusculas: el texto queda en mayúsculas sin mover el cursor (nombres,
+           razones sociales, oficios); el servidor repite la conversión;
+         · data-enteros: sólo dígitos; lo demás se descarta al escribir o pegar (con
+           data-miles se conserva la coma).
+       También en «change»: lo que escribe la página o elige una lista con búsqueda no lanza «input»,
+       y un número que escribe la página se ve con sus miles. */
+    const ajustaAlEscribir = (e) => {
+      const c = e.target;
+      const el = c.closest && c.closest('[data-campo]');
+      if (!el || !form.contains(el) || !c.matches('input[type="text"],input[type="search"],input:not([type]),textarea')) return;
+      let v = c.value;
+      if (el.hasAttribute('data-mayusculas')) v = v.toLocaleUpperCase(cfg.idioma || 'es-MX');
+      if (el.hasAttribute('data-enteros')) v = v.replace(el.hasAttribute('data-miles') ? /[^\d,]/g : /\D/g, '');
+      if (v !== c.value) {
+        const fin = (c.selectionEnd || 0) - (c.value.length - v.length);
+        c.value = v;
+        try { if (document.activeElement === c) c.setSelectionRange(Math.max(fin, 0), Math.max(fin, 0)); } catch (x) { /* tipos sin selección */ }
+      }
+      if (e.type === 'change' && el.hasAttribute('data-miles') && document.activeElement !== c) agrupaMilesEn(c);
+    };
+    form.addEventListener('input', ajustaAlEscribir, true);
+    form.addEventListener('change', ajustaAlEscribir, true);
+    for (const c of $$('[data-enteros] input', form)) if (!c.hasAttribute('inputmode')) c.setAttribute('inputmode', 'numeric');
+    for (const c of $$('[data-mayusculas] input,[data-mayusculas] textarea', form)) if (!c.hasAttribute('autocapitalize')) c.setAttribute('autocapitalize', 'characters');
+
     /* Diálogos y copiado los atiende su módulo. El anuncio de envío fallido se
        oculta cuando la persona cambia un dato, no cuando otro elemento recibe
        el foco: al ocultarse con el foco, el botón de abajo subía a media
@@ -2222,9 +2266,16 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    Cerrado, al salir del campo lo escrito queda como en el catálogo
    («coyoacan» → «Coyoacán»), y viaja ese nombre y, si la opción trae valor,
    su clave en payload.claves[campo].
+
+   El catálogo se lee en cada búsqueda: uno que llega después de armar el
+   campo (del servidor, de lo ya capturado) aparece al escribir, y el aviso
+   de «no cargó la lista» se quita solo. FormKit.combo.recarga() lo revisa
+   sin esperar a que la persona escriba (por ejemplo, justo al recibirlo).
    ========================================================= */
 (function () {
   'use strict';
+  /* La función que revisa el catálogo de cada lista armada, para FormKit.combo.recarga. */
+  const revisores = new Set();
   FormKit.registra('combo', {
     selector: '[data-combo]',
     tipos: {
@@ -2275,17 +2326,28 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const n = campo.dataset.campo;
         const entrada = $('input', wrap);
         const lista = $('.combo-lista', wrap);
-        const opciones = catalogo(wrap);
+        let opciones = [];
+        let nota = null;
         /* Una lista cerrada cuyo catálogo no cargó: no se puede elegir nada, así que se deja
-           escribir a mano y se dice con un aviso a la vista (decisión de la Secretaría). */
-        if (!opciones.length && !wrap.hasAttribute('data-libre')) {
-          wrap.setAttribute('data-sin-catalogo', '');
-          const nota = document.createElement('div'); nota.className = 'combo-sin-lista';
-          wrap.after(nota);
-          FormKit.aviso(nota, { tono: 'advertencia', texto: M.comboSinLista });
-          console.warn(`FormKit: el catálogo «${wrap.dataset.catalogo}» de «${n}» no cargó; la lista acepta lo escrito y el envío lo señala en meta.sin_catalogo.`);
+           escribir a mano y se dice con un aviso a la vista (decisión de la Secretaría). Si el
+           catálogo llega después, la lista vuelve a ser cerrada y el aviso se quita. */
+        function revisa() {
+          opciones = catalogo(wrap);
+          if (wrap.hasAttribute('data-libre')) return;
+          if (!opciones.length && !wrap.hasAttribute('data-sin-catalogo')) {
+            wrap.setAttribute('data-sin-catalogo', '');
+            nota = document.createElement('div'); nota.className = 'combo-sin-lista';
+            wrap.after(nota);
+            FormKit.aviso(nota, { tono: 'advertencia', texto: M.comboSinLista });
+            console.warn(`FormKit: el catálogo «${wrap.dataset.catalogo}» de «${n}» no cargó; la lista acepta lo escrito y el envío lo señala en meta.sin_catalogo.`);
+          } else if (opciones.length && wrap.hasAttribute('data-sin-catalogo')) {
+            wrap.removeAttribute('data-sin-catalogo');
+            if (nota) { nota.remove(); nota = null; }
+          }
         }
-        const libre = wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo');
+        revisa();
+        revisores.add(revisa);
+        const esLibre = () => wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo');
         lista.id = lista.id || ctx.idUnico(`lista-${n}`);
         lista.setAttribute('role', 'listbox');
         const etq = $('.etiqueta', campo);
@@ -2314,6 +2376,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           entrada.dispatchEvent(new Event('change', { bubbles: true }));
         }
         function pinta() {
+          revisa();
+          const libre = esLibre();
           const q = normalizaBusqueda(entrada.value);
           visibles = opciones.filter((o) => normalizaBusqueda(o.nombre).includes(q)).slice(0, cfg.combo.maxResultados);
           lista.textContent = '';
@@ -2359,12 +2423,16 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         /* Al salir, lo escrito queda como en el catálogo: «coyoacan» → «Coyoacán». */
         entrada.addEventListener('blur', () => {
           cierra();
-          const o = libre ? null : opcionDe(wrap, entrada.value);
+          const o = esLibre() ? null : opcionDe(wrap, entrada.value);
           if (o && entrada.value !== o.nombre) { entrada.value = o.nombre; entrada.dispatchEvent(new Event('change', { bubbles: true })); }
         });
       }
     }
   });
+
+  /* FormKit.combo.recarga(): la página avisa que cambió FORMKIT_CATALOGOS; cada lista
+     armada vuelve a leer el suyo (y quita o pone el aviso de «no cargó la lista»). */
+  FormKit.combo = { recarga() { for (const fn of revisores) { try { fn(); } catch (e) { console.warn('FormKit: no se pudo revisar un catálogo.', e); } } } };
 
   /* La etiqueta sin el asterisco ni la palabra que lo lee el lector («obligatorio» o la que diga la configuración). */
   function etiquetaDe(el) {
@@ -3659,6 +3727,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    formulario en partes que deben llenarse todas —eso son pasos—, porque lo
    que está en una pestaña no activa pasa inadvertido.
 
+   Grupos anidados: un grupo puede ir dentro del panel de otro; cada uno
+   atiende sólo sus pestañas (las de su propia lista) y sus paneles.
+
    Contrato HTML:
      <div class="pestanas" data-pestanas>
        <div class="pestanas-lista" role="tablist" aria-label="Vistas">
@@ -3681,10 +3752,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       for (const cont of $$('[data-pestanas]')) {
         if (cont.dataset.listo !== undefined) continue; /* ya iniciado por otro formulario de la página */
         cont.dataset.listo = '';
-        const tabs = $$('[role="tab"]', cont);
+        /* Sólo las pestañas propias: las de un grupo anidado en uno de sus paneles son de ése. */
+        const tabs = $$('[role="tab"]', cont).filter((t) => t.closest('[data-pestanas]') === cont);
         /* Si las pestañas no caben, el borde del lado que tiene más se desvanece: se nota que hay
            más y que la lista se desliza. */
-        const lista = cont.querySelector('[role="tablist"]');
+        const lista = tabs.length ? tabs[0].closest('[role="tablist"]') : null;
         const desborde = () => { const max = lista.scrollWidth - lista.clientWidth; lista.toggleAttribute('data-mas-antes', lista.scrollLeft > 1); lista.toggleAttribute('data-mas-despues', lista.scrollLeft < max - 1); };
         if (lista) { lista.addEventListener('scroll', desborde, { passive: true }); window.addEventListener('resize', desborde); setTimeout(desborde, 0); }
         /* anunciar: sólo cuando la persona cambia de pestaña; al cargar la página no se dice nada. */
@@ -3707,7 +3779,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         cont.addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t && tabs.includes(t)) activa(t, false); });
         cont.addEventListener('keydown', (e) => {
           const t = e.target.closest('[role="tab"]');
-          if (!t) return;
+          if (!t || !tabs.includes(t)) return;
           const i = tabs.indexOf(t);
           const mapa = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
           if (!(e.key in mapa)) return;

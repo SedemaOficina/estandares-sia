@@ -12,6 +12,10 @@
    tanda, sobre las plantillas: la ayuda de bloque con los datos hermanos en
    una fila (S2-1, S2-3) y el Sí/No en línea (S2-2). De 1.6.4: la acomodación
    de la página es de quien arma; sólo el orden del teclado es fijo (FRM-13).
+   De 1.7.0, sobre pruebas/paginas/correcciones-17.html: mayúsculas, enteros
+   y miles al escribir, unidad antes del número con el foco en el grupo,
+   pestañas anidadas, catálogo que llega después, condiciones de repetibles
+   en el servidor y comprobar-formulario --apps-script.
    ========================================================= */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -771,4 +775,128 @@ test('acomodación propia: campos que no son hermanos en un renglón y la págin
   assert.equal(desordenado.status, 1, desordenado.stdout);
   assert.match(desordenado.stdout, /«referencia» se ve a la izquierda de «especie», que va antes en el código \(1280 px\)/, 'dice qué bloque se movió y a qué ancho');
   assert.match(desordenado.stdout, /tabindex="3" en «referencia»/, 'y el tabindex positivo');
+});
+
+/* ----- Versión 1.7.0: lo que encontró el Control de compensaciones ambientales ----- */
+
+const abre17 = (perfil = PERFILES.escritorio) => abrePagina(navegador, servidor.url, 'pruebas/paginas/correcciones-17.html', { contexto: perfil.contexto });
+/* La consola, sin el aviso esperado del catálogo «promoventes», que la página carga tarde a propósito. */
+const consola17 = (p) => p.registro.filter((x) => !x.includes('«promoventes»'));
+
+test('mayúsculas, sólo enteros y separador de miles al escribir; el dato viaja limpio (data-mayusculas, data-enteros, data-miles)', async () => {
+  const p = await abre17();
+  await p.click('#razon_social');
+  await p.keyboard.type('constructora ñandú');
+  assert.equal(await p.inputValue('#razon_social'), 'CONSTRUCTORA ÑANDÚ', 'se ve en mayúsculas mientras se escribe');
+  await p.keyboard.press('Home'); await p.keyboard.type('la ');
+  assert.equal(await p.inputValue('#razon_social'), 'LA CONSTRUCTORA ÑANDÚ', 'el cursor no salta al final');
+  assert.equal(await p.getAttribute('#razon_social', 'autocapitalize'), 'characters');
+  await p.click('#arboles'); await p.keyboard.type('1a2.5 3');
+  assert.equal(await p.inputValue('#arboles'), '1253', 'sólo quedan los dígitos');
+  assert.equal(await p.getAttribute('#arboles', 'inputmode'), 'numeric', 'teclado numérico en el teléfono');
+  await p.fill('#monto', '1234567.5'); await p.keyboard.press('Tab');
+  assert.equal(await p.inputValue('#monto'), '1,234,567.5', 'al salir se ve con separador de miles');
+  assert.equal(await error(p, 'monto'), '', 'y no es un error');
+  await p.fill('#monto', '12,5,0'); await p.keyboard.press('Tab');
+  assert.equal(await error(p, 'monto'), '', 'las comas se toman como separador de miles');
+  await p.fill('#monto', 'mil'); await p.keyboard.press('Tab');
+  assert.match(await error(p, 'monto'), /sólo números/, 'lo que no es número es un error, aunque el campo no declare data-formato');
+  await p.fill('#monto', '26981.30');
+  /* Un valor que escribe la página (por ejemplo, un convertidor) se agrupa al avisar el cambio. */
+  await p.evaluate(() => { const c = document.getElementById('superficie'); c.value = '20000.00'; c.dispatchEvent(new Event('change', { bubbles: true })); });
+  assert.equal(await p.inputValue('#superficie'), '20,000.00');
+  await p.click('[data-accion="enviar"]');
+  await p.waitForFunction(() => window.__payload);
+  const { datos } = await p.evaluate(() => window.__payload);
+  assert.equal(datos.razon_social, 'LA CONSTRUCTORA ÑANDÚ');
+  assert.equal(datos.arboles, '1253');
+  assert.equal(datos.monto, '26981.30', 'el monto viaja sin comas');
+  assert.equal(datos.superficie, '20000.00', 'la superficie viaja sin comas');
+  assert.deepEqual(consola17(p), [], 'consola limpia');
+  await p.context().close();
+});
+
+test('unidad antes del número y anillo de foco alrededor del grupo, sin encimarse en la unidad', async () => {
+  const p = await abre17();
+  const antes = await p.locator('[data-campo="monto"] .control-unidad').evaluate((el) => { const s = getComputedStyle(el); return { izq: s.borderTopLeftRadius, der: s.borderTopRightRadius, bordeDer: s.borderRightWidth }; });
+  assert.notEqual(antes.izq, '0px', 'la unidad de la izquierda redondea su lado izquierdo');
+  assert.equal(antes.der, '0px');
+  assert.equal(antes.bordeDer, '0px', 'y no duplica el borde con el control');
+  assert.equal(await p.locator('#monto').evaluate((el) => getComputedStyle(el).borderTopLeftRadius), '0px', 'el control se une sin esquina a la unidad');
+  await p.focus('#monto');
+  const foco = await p.evaluate(() => ({ grupo: getComputedStyle(document.querySelector('[data-campo="monto"] .control-grupo')).outlineStyle, control: getComputedStyle(document.getElementById('monto')).outlineStyle, sombra: getComputedStyle(document.getElementById('monto')).boxShadow }));
+  assert.equal(foco.grupo, 'solid', 'el anillo rodea el grupo completo');
+  assert.equal(foco.control, 'none', 'el control no dibuja otro anillo encima de la unidad');
+  assert.equal(foco.sombra, 'none');
+  await p.context().close();
+});
+
+test('pestañas anidadas: elegir una pestaña interna no oculta el panel del grupo externo', async () => {
+  const p = await abre17();
+  await p.click('#pi2');
+  assert.ok(await p.locator('#pb2').isVisible(), 'se ve el panel interno elegido');
+  assert.ok(await p.locator('#pa1').isVisible(), 'el panel externo sigue a la vista');
+  assert.equal(await p.getAttribute('#pe1', 'aria-selected'), 'true', 'la pestaña externa sigue elegida');
+  await p.focus('#pi2'); await p.keyboard.press('ArrowLeft');
+  assert.equal(await p.getAttribute('#pi1', 'aria-selected'), 'true', 'las flechas mueven dentro del grupo interno');
+  assert.equal(await p.getAttribute('#pe1', 'aria-selected'), 'true', 'sin tocar el externo');
+  await p.click('#pe2');
+  assert.ok(await p.locator('#pa2').isVisible());
+  assert.ok(await p.locator('#pa1').isHidden(), 'el grupo externo cambia de panel con sus propias pestañas');
+  assert.deepEqual(consola17(p), [], 'consola limpia');
+  await p.context().close();
+});
+
+test('lista con búsqueda: un catálogo que llega después aparece y quita el aviso de «no cargó la lista»', async () => {
+  const p = await abre17();
+  p.registro.length = 0; /* el aviso de consola por el catálogo que aún no llega es esperado */
+  assert.ok(await p.locator('[data-campo="promovente"] .combo-sin-lista').isVisible(), 'sin catálogo, se avisa');
+  await p.evaluate(() => { window.FORMKIT_CATALOGOS.promoventes = ['Inmobiliaria Fresno', 'Constructora Ahuehuete']; FormKit.combo.recarga(); });
+  assert.equal(await p.locator('[data-campo="promovente"] .combo-sin-lista').count(), 0, 'al recargar se quita el aviso');
+  await p.click('#promovente'); await p.keyboard.type('fres');
+  await p.locator('#promovente').press('ArrowDown'); await p.locator('#promovente').press('Enter');
+  assert.equal(await p.inputValue('#promovente'), 'Inmobiliaria Fresno', 'y se elige del catálogo nuevo');
+  await p.fill('#promovente', 'Otra empresa'); await p.keyboard.press('Tab');
+  assert.match(await error(p, 'promovente'), /lista/, 'la lista vuelve a ser cerrada');
+  await p.context().close();
+});
+
+test('servidor: las condiciones dentro de un grupo repetible se leen fila por fila; mayúsculas, miles y enteros', async () => {
+  const { validaPayload } = await import('../codigo/servidor/validar.mjs');
+  const esquema = { repetibles: ['g'], campos: {
+    'g.#.tipo': { etiqueta: 'Tipo', tipo: 'opcion', requerido: true, opciones: ['A', 'B'], atributos: {} },
+    'g.#.cantidad': { etiqueta: 'Cantidad', tipo: 'texto', requerido: true, condiciones: [{ campo: 'g.#.tipo', valores: ['A'] }], atributos: { enteros: '', miles: '' } },
+    nombre: { etiqueta: 'Nombre', tipo: 'texto', atributos: { mayusculas: '' } }
+  } };
+  const r = validaPayload({ datos: { 'g.0.tipo': 'A', 'g.1.tipo': 'A', 'g.1.cantidad': 'abc', 'g.2.tipo': 'B', 'g.2.cantidad': '5', 'g.3.tipo': 'A', 'g.3.cantidad': '12,500', 'g.4.tipo': 'A', 'g.4.cantidad': '1.5', nombre: 'Juan pérez' }, meta: { idempotencia: 'x' } }, esquema);
+  const de = (c) => r.errores.filter((e) => e.campo === c).map((e) => e.mensaje);
+  assert.match(de('g.0.cantidad').join(), /Completa/, 'fila 0: tipo A sin cantidad se exige (con 1.6.4 pasaba)');
+  assert.match(de('g.1.cantidad').join(), /sólo números/, 'fila 1: formato revisado');
+  assert.deepEqual(de('g.2.cantidad'), [], 'fila 2: tipo B no pide cantidad');
+  assert.ok(!('g.2.cantidad' in r.datos) && r.senales.some((s) => s.includes('g.2.cantidad')), 'y lo que llegó se descarta con una señal');
+  assert.equal(r.datos['g.3.cantidad'], '12500', 'la coma de miles se quita');
+  assert.match(de('g.4.cantidad').join(), /entero/, 'data-enteros rechaza decimales');
+  assert.equal(r.datos.nombre, 'JUAN PÉREZ', 'data-mayusculas se repite en el servidor');
+});
+
+test('comprobar-formulario --apps-script: guiones y estilos dentro del HTML se admiten; style= y onclick= no', async () => {
+  const sitio = mkdtempSync(resolve(tmpdir(), 'formkit-appsscript-'));
+  copiaCarpeta(resolve(RAIZ, 'codigo'), resolve(sitio, 'formkit'));
+  const pagina = (extra = '') => `<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Captura interna</title>
+<link rel="stylesheet" href="formkit/css/tokens.css"><link rel="stylesheet" href="formkit/css/base.css"><link rel="stylesheet" href="formkit/css/nucleo.css"><style>.nota-propia{margin:0}</style></head>
+<body><main class="pagina"><form class="tarjeta" data-formkit novalidate><h1 class="titulo-paso">Captura interna</h1>
+<div class="campo" data-campo="expediente" data-requerido data-uso="Identificar el expediente."><label class="etiqueta" for="expediente">Expediente</label><input class="control" id="expediente" name="expediente" type="text" autocomplete="off"${extra}></div>
+<div class="acciones"><button type="submit" class="btn btn-primario" data-accion="enviar">Guardar</button></div></form></main>
+<script>window.FORMKIT_CONFIG = {};</script><script src="formkit/js/validaciones.config.js"></script><script src="formkit/js/iconos.js"></script><script src="formkit/js/formkit.core.js"></script></body></html>`;
+  writeFileSync(resolve(sitio, 'apps.html'), pagina());
+  writeFileSync(resolve(sitio, 'apps-mal.html'), pagina(' onclick="void 0"'));
+  const comprueba = (f, ...extra) => new Promise((ok) => execFile(process.execPath, [resolve(RAIZ, 'herramientas/comprobar-formulario.mjs'), resolve(sitio, f), ...extra], { encoding: 'utf8' }, (e, stdout, stderr) => ok({ status: e ? e.code : 0, stdout, stderr })));
+  const [sin, con, mal] = await Promise.all([comprueba('apps.html'), comprueba('apps.html', '--apps-script'), comprueba('apps-mal.html', '--apps-script')]);
+  assert.equal(sin.status, 1, 'sin la bandera, lo que va dentro del HTML falla');
+  assert.match(sin.stdout, /<script> en línea/);
+  assert.match(sin.stdout, /<style> en la página/);
+  assert.equal(con.status, 0, `con --apps-script pasa:\n${con.stdout}${con.stderr}`);
+  assert.match(con.stdout, /! Apps Script: 1 <script> y 1 <style>/, 'y queda como aviso');
+  assert.equal(mal.status, 1, 'un manejador en línea sigue fallando');
+  assert.match(mal.stdout, /onclick= en <input>/);
 });

@@ -28,6 +28,10 @@
                   página pide archivos de una carpeta de arriba (../formkit/…)
      --permitir   servidores externos admitidos (sólo el nombre: tile.ejemplo.mx)
      --capturas   guarda una captura de cada ancho
+     --apps-script la página se sirve con HtmlService de Google Apps Script, que no
+                  tiene archivos estáticos: los <script> y <style> van dentro del
+                  HTML por diseño de la plataforma. Esos dos no fallan (quedan como
+                  aviso); style= y manejadores en línea (onclick=) siguen fallando.
    Sale con 1 si algo falla.
    ========================================================= */
 import { createServer } from 'node:http';
@@ -41,7 +45,8 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opcion = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const destino = args.find((a, i) => !a.startsWith('--') && !['--raiz', '--permitir', '--capturas'].includes(args[i - 1]));
-if (!destino) { console.error('Uso: node herramientas/comprobar-formulario.mjs <pagina.html | http://…> [--raiz carpeta] [--permitir servidor,…] [--capturas carpeta]'); process.exit(2); }
+if (!destino) { console.error('Uso: node herramientas/comprobar-formulario.mjs <pagina.html | http://…> [--raiz carpeta] [--permitir servidor,…] [--capturas carpeta] [--apps-script]'); process.exit(2); }
+const appsScript = args.includes('--apps-script');
 const permitidos = new Set((opcion('--permitir') || '').split(',').map((s) => s.trim()).filter(Boolean));
 const capturas = opcion('--capturas') ? resolve(opcion('--capturas')) : null;
 if (capturas) mkdirSync(capturas, { recursive: true });
@@ -147,8 +152,12 @@ try {
   /* 5 · Política de seguridad estricta: nada escrito dentro del HTML. Se lee el archivo tal como
      llega (lo que el código pone después con element.style sí lo admite la política). */
   const fuente = (await (await fetch(url)).text()).replace(/<!--[\s\S]*?-->/g, '');
+  const guionesEnLinea = [...fuente.matchAll(/<script\b(?![^>]*\ssrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => `<script> en línea: «${m[1].trim().slice(0, 40)}…»`);
+  const estilosEnLinea = [...fuente.matchAll(/<style\b[^>]*>/gi)].map(() => '<style> en la página');
+  /* Apps Script (HtmlService) no sirve archivos: guiones y hojas van dentro del HTML por diseño. */
+  if (appsScript && (guionesEnLinea.length || estilosEnLinea.length)) avisos.push(`Apps Script: ${guionesEnLinea.length} <script> y ${estilosEnLinea.length} <style> dentro del HTML, admitidos por --apps-script (HtmlService no sirve archivos estáticos)`);
   const enLinea = [
-    ...[...fuente.matchAll(/<script\b(?![^>]*\ssrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => `<script> en línea: «${m[1].trim().slice(0, 40)}…»`),
+    ...(appsScript ? [] : [...guionesEnLinea, ...estilosEnLinea]),
     ...[...fuente.matchAll(/<([a-z][\w-]*)\b[^>]*\sstyle="/gi)].map((m) => `style= en <${m[1].toLowerCase()}>`),
     ...[...fuente.matchAll(/<([a-z][\w-]*)\b[^>]*\s(on[a-z]+)="/gi)].map((m) => `${m[2]}= en <${m[1].toLowerCase()}>`)
   ];

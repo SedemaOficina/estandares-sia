@@ -1,5 +1,5 @@
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.6.4
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.7.0
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -284,7 +284,10 @@
       if (t === 'multiple') return $$('input[type="checkbox"]:checked', el).map((c) => c.value);
       if (t === 'casilla') return $('input[type="checkbox"]', el).checked ? 'si' : '';
       const c = controlPrincipal(n);
-      return c ? String(c.value).trim() : '';
+      if (!c) return '';
+      /* data-miles: la coma sólo separa miles en pantalla; el dato viaja sin ella. */
+      const v = String(c.value).trim();
+      return el.hasAttribute('data-miles') ? v.replace(/,/g, '') : v;
     }
 
     function textoDeValor(n) {
@@ -461,11 +464,23 @@
     }
     function autoAlto(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
 
+    /* data-miles: un número se ve con separador de miles al salir del campo
+       («20000.5» → «20,000.5»); lo que no es un número se deja como está para
+       que el error lo diga. */
+    function agrupaMilesEn(c) {
+      if (!c || c.tagName !== 'INPUT') return;
+      const t = cfg.recorta(c.value).replace(/[\s,]/g, '');
+      const m = /^(-?)(\d+)(\.\d+)?$/.exec(t);
+      const v = m ? m[1] + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (m[3] || '') : c.value;
+      if (v !== c.value) c.value = v;
+    }
+
     /* ----- Validación individual ----- */
     function normalizaCampo(n) {
       const el = envoltura(n);
-      const f = cfg.formatos[el.dataset.formato];
       const c = controlPrincipal(n);
+      if (el.hasAttribute('data-miles')) { agrupaMilesEn(c); return; }
+      const f = cfg.formatos[el.dataset.formato];
       if (!f || !c || c.tagName === 'SELECT' || c.type === 'file' || c.type === 'checkbox' || c.type === 'radio') return;
       const limpio = f.normaliza(c.value);
       if (limpio !== c.value) c.value = limpio;
@@ -494,7 +509,8 @@
       if (tipos.has(t) && tipos.get(t).valida) return tipos.get(t).valida(el, v, atributosDe(n)) || '';
       if (t === 'casilla' || t === 'opcion' || t === 'select') return '';
       const a = atributosDe(n);
-      const nombreFormato = el.dataset.formato || ($('textarea', el) || a.legible ? 'texto' : '');
+      /* data-enteros y data-miles son números aunque no declaren data-formato. */
+      const nombreFormato = el.dataset.formato || ($('textarea', el) || a.legible ? 'texto' : a.enteros !== undefined || a.miles !== undefined ? 'numero' : '');
       const f = cfg.formatos[nombreFormato];
       if (f) {
         const msg = f.valida(f.normaliza(v), a, cfg);
@@ -884,7 +900,7 @@
         else { const c = controlPrincipal(n); if (c) { c.value = v; if (c.tagName === 'SELECT') c.toggleAttribute('data-vacio', !c.value); } }
       }
       aplicaCondicionales();
-      for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); }
+      for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
       if (FormKit.ganchos.restauraBorrador) FormKit.ganchos.restauraBorrador(form, b);
       avisaBorrador('restaura', b);
       /* A la vista: que se recuperó, dónde quedó la persona (lo dicen los módulos, como el de
@@ -1163,6 +1179,32 @@
       revalidaDependientes(n);
       revisaResumen();
     });
+
+    /* Lo que se ajusta mientras se escribe, antes de validar (fase de captura):
+         · data-mayusculas: el texto queda en mayúsculas sin mover el cursor (nombres,
+           razones sociales, oficios); el servidor repite la conversión;
+         · data-enteros: sólo dígitos; lo demás se descarta al escribir o pegar (con
+           data-miles se conserva la coma).
+       También en «change»: lo que escribe la página o elige una lista con búsqueda no lanza «input»,
+       y un número que escribe la página se ve con sus miles. */
+    const ajustaAlEscribir = (e) => {
+      const c = e.target;
+      const el = c.closest && c.closest('[data-campo]');
+      if (!el || !form.contains(el) || !c.matches('input[type="text"],input[type="search"],input:not([type]),textarea')) return;
+      let v = c.value;
+      if (el.hasAttribute('data-mayusculas')) v = v.toLocaleUpperCase(cfg.idioma || 'es-MX');
+      if (el.hasAttribute('data-enteros')) v = v.replace(el.hasAttribute('data-miles') ? /[^\d,]/g : /\D/g, '');
+      if (v !== c.value) {
+        const fin = (c.selectionEnd || 0) - (c.value.length - v.length);
+        c.value = v;
+        try { if (document.activeElement === c) c.setSelectionRange(Math.max(fin, 0), Math.max(fin, 0)); } catch (x) { /* tipos sin selección */ }
+      }
+      if (e.type === 'change' && el.hasAttribute('data-miles') && document.activeElement !== c) agrupaMilesEn(c);
+    };
+    form.addEventListener('input', ajustaAlEscribir, true);
+    form.addEventListener('change', ajustaAlEscribir, true);
+    for (const c of $$('[data-enteros] input', form)) if (!c.hasAttribute('inputmode')) c.setAttribute('inputmode', 'numeric');
+    for (const c of $$('[data-mayusculas] input,[data-mayusculas] textarea', form)) if (!c.hasAttribute('autocapitalize')) c.setAttribute('autocapitalize', 'characters');
 
     /* Diálogos y copiado los atiende su módulo. El anuncio de envío fallido se
        oculta cuando la persona cambia un dato, no cuando otro elemento recibe

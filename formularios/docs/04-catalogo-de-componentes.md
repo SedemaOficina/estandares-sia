@@ -17,6 +17,8 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | Solo lectura frente a deshabilitado | BASE |
 | Pregunta condicional (data-si) | BASE |
 | Autocompletado, inputmode y enterkeyhint | BASE |
+| Ajustes al escribir: mayúsculas (data-mayusculas), sólo enteros (data-enteros) y separador de miles (data-miles), repetidos en el servidor | BASE |
+| Unidad visible antes o después del número (control-grupo, control-unidad-antes) con anillo de foco en el grupo | BASE |
 | Validación individual, cruzada y resumen de errores con foco, contexto (data-contexto) y título propio del rechazo del servidor | BASE |
 | Botones (principal, secundario, peligro relleno y de contorno, atrás, enlace, icono) | BASE |
 | Avisos (neutro, advertencia, bloqueo, éxito) con título e icono por tono, FormKit.aviso() con texto, enlace y pasos, y pendiente visible | BASE |
@@ -33,7 +35,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 |---|---|---|---|---|---|---|
 | `opciones` | Opciones elegibles | BASE | pregunta | — | 5.1 KB | — |
 | `otro` | Opción «Otro» con especificación | RECOMENDADO | pregunta | opciones | — | 4.2 KB |
-| `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.4 KB | 11.5 KB |
+| `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.4 KB | 12.8 KB |
 | `fecha` | Fecha y hora con «Hoy» y atajos | RECOMENDADO | pregunta | — | 1003 B | 7.8 KB |
 | `identificadores` | CURP, RFC y folios | OPCIONAL | pregunta | — | — | 4.4 KB |
 | `repetibles` | Grupos repetibles («Agregar otro») | OPCIONAL | pregunta | modal | 1.1 KB | 9.5 KB |
@@ -47,7 +49,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `copiar` | Copiar y compartir | RECOMENDADO | retroalimentacion | — | 542 B | 4.4 KB |
 | `descarga` | Botón de descarga | OPCIONAL | retroalimentacion | — | 434 B | 4.1 KB |
 | `acordeon` | Acordeón y secciones plegables | OPCIONAL | navegacion | — | 2.0 KB | — |
-| `pestanas` | Pestañas | OPCIONAL | navegacion | — | 1.6 KB | 4.6 KB |
+| `pestanas` | Pestañas | OPCIONAL | navegacion | — | 1.6 KB | 4.9 KB |
 | `migas` | Migas de pan | OPCIONAL | navegacion | — | 2.5 KB | — |
 | `progreso` | Barra de progreso | OPCIONAL | navegacion | — | 1.1 KB | 2.0 KB |
 | `paginacion` | Paginación de resultados | OPCIONAL | consulta | — | 2.3 KB | 6.0 KB |
@@ -109,7 +111,7 @@ Campo de texto que aparece al elegir «Otro» en radios, casillas, select o tarj
 
 ### Lista desplegable con búsqueda (`combo`) · RECOMENDADO
 
-Combobox ARIA 1.2 para catálogos largos: filtra sin acentos, teclado completo, anuncia resultados; cerrado por omisión, libre con data-libre. Si el catálogo de una lista cerrada no carga, acepta lo escrito con un aviso a la vista y lo señala en meta.sin_catalogo.
+Combobox ARIA 1.2 para catálogos largos: filtra sin acentos, teclado completo, anuncia resultados; cerrado por omisión, libre con data-libre. Si el catálogo de una lista cerrada no carga, acepta lo escrito con un aviso a la vista y lo señala en meta.sin_catalogo. El catálogo se lee en cada búsqueda: uno que llega después aparece solo; FormKit.combo.recarga() lo revisa sin esperar a que se escriba.
 
 **Cuándo.** Catálogos de 8 o más valores (alcaldías, giros, especies).
 
@@ -414,7 +416,7 @@ details/summary para datos accesorios y preguntas frecuentes.
 
 ### Pestañas (`pestanas`) · OPCIONAL
 
-Vistas alternativas del mismo contenido con patrón ARIA tabs y teclado completo.
+Vistas alternativas del mismo contenido con patrón ARIA tabs y teclado completo. Admite un grupo dentro del panel de otro: cada uno atiende sólo sus pestañas.
 
 **Cuándo.** Consulta interna con varias vistas.
 

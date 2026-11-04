@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-muestras>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de las correcciones 1.7</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../codigo/css/tokens.css">
+<link rel="stylesheet" href="../../codigo/css/base.css">
+<link rel="stylesheet" href="../../codigo/css/nucleo.css">
+<link rel="stylesheet" href="../../codigo/modulos/combo/combo.css">
+<link rel="stylesheet" href="../../codigo/modulos/pestanas/pestanas.css">
+</head>
+<body>
+<main class="pagina" id="contenido">
+  <h1 class="titulo-pagina">Prueba de las correcciones 1.7</h1>
+  <!-- Página sólo para pruebas automáticas: un caso por corrección del estándar. Datos ficticios. -->
+  <form id="formulario" class="tarjeta" data-formkit action="#" method="post">
+    <!-- Mayúsculas al escribir (data-mayusculas). -->
+    <div class="campo" data-campo="razon_social" data-mayusculas data-requerido data-uso="Prueba.">
+      <label class="etiqueta" for="razon_social">Razón social</label>
+      <input class="control" id="razon_social" name="razon_social" type="text" autocomplete="off">
+    </div>
+    <!-- Sólo enteros (data-enteros). -->
+    <div class="campo" data-campo="arboles" data-enteros data-uso="Prueba.">
+      <label class="etiqueta" for="arboles">Número de árboles</label>
+      <input class="control" id="arboles" name="arboles" type="text" autocomplete="off">
+    </div>
+    <!-- Unidad antes del número y separador de miles (data-miles). -->
+    <div class="campo" data-campo="monto" data-miles data-uso="Prueba.">
+      <label class="etiqueta" for="monto">Monto</label>
+      <div class="control-grupo"><span class="control-unidad control-unidad-antes" aria-hidden="true">$</span><input class="control" id="monto" name="monto" type="text" autocomplete="off"></div>
+    </div>
+    <div class="campo" data-campo="superficie" data-miles data-formato="numero" data-uso="Prueba.">
+      <label class="etiqueta" for="superficie">Superficie</label>
+      <div class="control-grupo"><input class="control" id="superficie" name="superficie" type="text" autocomplete="off"><span class="control-unidad" aria-hidden="true">m²</span></div>
+    </div>
+    <!-- Lista con búsqueda cuyo catálogo llega después de armarse. -->
+    <div class="campo" data-campo="promovente" data-uso="Prueba.">
+      <label class="etiqueta" for="promovente">Promovente</label>
+      <div class="combo" data-combo data-catalogo="promoventes">
+        <input class="control" id="promovente" name="promovente" type="text">
+        <ul class="combo-lista" hidden></ul>
+      </div>
+    </div>
+    <div class="acciones"><button type="submit" class="btn btn-primario" data-accion="enviar">Enviar prueba</button></div>
+  </form>
+
+  <!-- Pestañas anidadas: un grupo dentro del panel de otro. -->
+  <div class="pestanas" data-pestanas id="externas">
+    <div class="pestanas-lista" role="tablist" aria-label="Vistas">
+      <button type="button" class="pestana" role="tab" id="pe1" aria-controls="pa1" aria-selected="true">Seguimiento</button>
+      <button type="button" class="pestana" role="tab" id="pe2" aria-controls="pa2" aria-selected="false" tabindex="-1">Historial</button>
+    </div>
+    <div class="pestanas-panel" role="tabpanel" id="pa1" aria-labelledby="pe1" tabindex="0">
+      <div class="pestanas" data-pestanas id="internas">
+        <div class="pestanas-lista" role="tablist" aria-label="Registro">
+          <button type="button" class="pestana" role="tab" id="pi1" aria-controls="pb1" aria-selected="true">Pago</button>
+          <button type="button" class="pestana" role="tab" id="pi2" aria-controls="pb2" aria-selected="false" tabindex="-1">Avance</button>
+        </div>
+        <div class="pestanas-panel" role="tabpanel" id="pb1" aria-labelledby="pi1" tabindex="0"><p>Registro de pago.</p></div>
+        <div class="pestanas-panel" role="tabpanel" id="pb2" aria-labelledby="pi2" tabindex="0" hidden><p>Registro de avance.</p></div>
+      </div>
+    </div>
+    <div class="pestanas-panel" role="tabpanel" id="pa2" aria-labelledby="pe2" tabindex="0" hidden><p>Historial.</p></div>
+  </div>
+</main>
+<script src="correcciones-17-config.js"></script>
+<script src="../../codigo/js/validaciones.config.js"></script>
+<script src="../../codigo/js/iconos.js"></script>
+<script src="../../codigo/js/formkit.core.js"></script>
+<script src="../../codigo/modulos/combo/combo.js"></script>
+<script src="../../codigo/modulos/pestanas/pestanas.js"></script>
+</body>
+</html>

@@ -24,9 +24,16 @@
    Cerrado, al salir del campo lo escrito queda como en el catálogo
    («coyoacan» → «Coyoacán»), y viaja ese nombre y, si la opción trae valor,
    su clave en payload.claves[campo].
+
+   El catálogo se lee en cada búsqueda: uno que llega después de armar el
+   campo (del servidor, de lo ya capturado) aparece al escribir, y el aviso
+   de «no cargó la lista» se quita solo. FormKit.combo.recarga() lo revisa
+   sin esperar a que la persona escriba (por ejemplo, justo al recibirlo).
    ========================================================= */
 (function () {
   'use strict';
+  /* La función que revisa el catálogo de cada lista armada, para FormKit.combo.recarga. */
+  const revisores = new Set();
   FormKit.registra('combo', {
     selector: '[data-combo]',
     tipos: {
@@ -77,17 +84,28 @@
         const n = campo.dataset.campo;
         const entrada = $('input', wrap);
         const lista = $('.combo-lista', wrap);
-        const opciones = catalogo(wrap);
+        let opciones = [];
+        let nota = null;
         /* Una lista cerrada cuyo catálogo no cargó: no se puede elegir nada, así que se deja
-           escribir a mano y se dice con un aviso a la vista (decisión de la Secretaría). */
-        if (!opciones.length && !wrap.hasAttribute('data-libre')) {
-          wrap.setAttribute('data-sin-catalogo', '');
-          const nota = document.createElement('div'); nota.className = 'combo-sin-lista';
-          wrap.after(nota);
-          FormKit.aviso(nota, { tono: 'advertencia', texto: M.comboSinLista });
-          console.warn(`FormKit: el catálogo «${wrap.dataset.catalogo}» de «${n}» no cargó; la lista acepta lo escrito y el envío lo señala en meta.sin_catalogo.`);
+           escribir a mano y se dice con un aviso a la vista (decisión de la Secretaría). Si el
+           catálogo llega después, la lista vuelve a ser cerrada y el aviso se quita. */
+        function revisa() {
+          opciones = catalogo(wrap);
+          if (wrap.hasAttribute('data-libre')) return;
+          if (!opciones.length && !wrap.hasAttribute('data-sin-catalogo')) {
+            wrap.setAttribute('data-sin-catalogo', '');
+            nota = document.createElement('div'); nota.className = 'combo-sin-lista';
+            wrap.after(nota);
+            FormKit.aviso(nota, { tono: 'advertencia', texto: M.comboSinLista });
+            console.warn(`FormKit: el catálogo «${wrap.dataset.catalogo}» de «${n}» no cargó; la lista acepta lo escrito y el envío lo señala en meta.sin_catalogo.`);
+          } else if (opciones.length && wrap.hasAttribute('data-sin-catalogo')) {
+            wrap.removeAttribute('data-sin-catalogo');
+            if (nota) { nota.remove(); nota = null; }
+          }
         }
-        const libre = wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo');
+        revisa();
+        revisores.add(revisa);
+        const esLibre = () => wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo');
         lista.id = lista.id || ctx.idUnico(`lista-${n}`);
         lista.setAttribute('role', 'listbox');
         const etq = $('.etiqueta', campo);
@@ -116,6 +134,8 @@
           entrada.dispatchEvent(new Event('change', { bubbles: true }));
         }
         function pinta() {
+          revisa();
+          const libre = esLibre();
           const q = normalizaBusqueda(entrada.value);
           visibles = opciones.filter((o) => normalizaBusqueda(o.nombre).includes(q)).slice(0, cfg.combo.maxResultados);
           lista.textContent = '';
@@ -161,12 +181,16 @@
         /* Al salir, lo escrito queda como en el catálogo: «coyoacan» → «Coyoacán». */
         entrada.addEventListener('blur', () => {
           cierra();
-          const o = libre ? null : opcionDe(wrap, entrada.value);
+          const o = esLibre() ? null : opcionDe(wrap, entrada.value);
           if (o && entrada.value !== o.nombre) { entrada.value = o.nombre; entrada.dispatchEvent(new Event('change', { bubbles: true })); }
         });
       }
     }
   });
+
+  /* FormKit.combo.recarga(): la página avisa que cambió FORMKIT_CATALOGOS; cada lista
+     armada vuelve a leer el suyo (y quita o pone el aviso de «no cargó la lista»). */
+  FormKit.combo = { recarga() { for (const fn of revisores) { try { fn(); } catch (e) { console.warn('FormKit: no se pudo revisar un catálogo.', e); } } } };
 
   /* La etiqueta sin el asterisco ni la palabra que lo lee el lector («obligatorio» o la que diga la configuración). */
   function etiquetaDe(el) {

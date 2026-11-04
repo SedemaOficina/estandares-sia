@@ -112,7 +112,7 @@
 .control-select{-webkit-appearance:none;appearance:none;padding-right:var(--e-9);cursor:pointer}
 
 /* Campo con unidad o prefijo visible (pesos, metros, +52). */
-.control-grupo{display:flex;align-items:stretch}
+.control-grupo{display:flex;align-items:stretch;border-radius:var(--r-ctrl)}
 .control-unidad{
   display:flex;
   align-items:center;
@@ -125,6 +125,23 @@
   color:var(--gris);
   white-space:nowrap;
 }
+/* La unidad puede ir antes del número (signo de pesos): se escribe primero en el
+   HTML y lleva .control-unidad-antes. El control pierde la esquina redondeada del
+   lado donde se une con la unidad. */
+.control-unidad-antes{
+  border-left:var(--b-1) solid var(--borde);
+  border-right:0;
+  border-radius:var(--r-ctrl) 0 0 var(--r-ctrl);
+}
+.control-grupo > .control{min-width:0}
+.control-grupo > .control:not(:last-child){border-top-right-radius:0;border-bottom-right-radius:0}
+.control-grupo > .control:not(:first-child){border-top-left-radius:0;border-bottom-left-radius:0}
+/* El anillo de foco rodea el grupo completo (número y unidad): sobre el control
+   solo se encimaba en la unidad. */
+.control-grupo > .control:focus,
+.control-grupo > .control:focus-visible{outline:none;box-shadow:none}
+.control-grupo:focus-within{outline:var(--foco-ancho) solid var(--foco);outline-offset:var(--foco-sep)}
+.control-grupo:focus-within > .control-unidad{border-color:var(--foco)}
 
 /* Casilla suelta (conformidad, aceptación). La casilla es la nativa. */
 .casilla{display:flex;align-items:flex-start;gap:var(--e-3);min-height:var(--objetivo-min);cursor:pointer}

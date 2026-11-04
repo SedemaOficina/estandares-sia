@@ -330,6 +330,18 @@
   <p class="ayuda">Sin comas de miles. Para decimales, punto o coma: 12.5 o 12,5.</p>
   <div class="control-grupo"><input class="control control-corto" id="n_cant" name="n_cant" type="text" inputmode="decimal" min="0" max="10000" step="any" autocomplete="off"><span class="control-unidad" aria-hidden="true">m²</span></div>
 </div>
+<!-- data-miles: al salir del campo el número se ve con separador de miles; viaja sin comas. La unidad
+     puede ir antes del número (.control-unidad-antes, escrita primero) y el anillo de foco rodea el grupo. -->
+<div class="campo" data-campo="n_monto" data-miles data-uso="Registrar lo determinado.">
+  <label class="etiqueta" for="n_monto">Monto determinado</label>
+  <p class="ayuda">Ejemplo: 26981.30; al salir del campo se ve 26,981.30.</p>
+  <div class="control-grupo"><span class="control-unidad control-unidad-antes" aria-hidden="true">$</span><input class="control control-corto" id="n_monto" name="n_monto" type="text" inputmode="decimal" min="0" step="0.01" autocomplete="off"></div>
+</div>
+<!-- data-mayusculas: se ve y se guarda en mayúsculas (nombres de empresas, oficios), sin mover el cursor. -->
+<div class="campo" data-campo="n_razon" data-mayusculas data-uso="Identificar a la empresa.">
+  <label class="etiqueta" for="n_razon">Razón social</label>
+  <input class="control" id="n_razon" name="n_razon" type="text" maxlength="160" autocomplete="off">
+</div>
 <div class="fila-2-1">
   <!-- no personal: la dirección del sitio, no la de la persona. -->
   <div class="campo" data-campo="n_calle" data-uso="Localizar el sitio."><label class="etiqueta" for="n_calle">Calle (fila 2-1: el primero ocupa el doble)</label><input class="control" id="n_calle" name="n_calle" type="text" maxlength="120" autocomplete="address-line1"></div>
@@ -338,7 +350,7 @@
 <div class="fila-3">
   <div class="campo" data-campo="n_a" data-formato="numero" data-uso="Muestra de fila a tercios."><label class="etiqueta" for="n_a">Largo</label><div class="control-grupo"><input class="control" id="n_a" name="n_a" type="text" inputmode="decimal" min="0" max="60" step="any" autocomplete="off"><span class="control-unidad" aria-hidden="true">m</span></div></div>
   <div class="campo" data-campo="n_b" data-formato="numero" data-uso="Muestra."><label class="etiqueta" for="n_b">Ancho</label><div class="control-grupo"><input class="control" id="n_b" name="n_b" type="text" inputmode="decimal" min="0" max="500" step="any" autocomplete="off"><span class="control-unidad" aria-hidden="true">cm</span></div></div>
-  <div class="campo" data-campo="n_c" data-formato="numero" data-uso="Muestra."><label class="etiqueta" for="n_c">Piezas</label><input class="control control-corto" id="n_c" name="n_c" type="text" inputmode="numeric" min="1" max="999" step="1" autocomplete="off"></div>
+  <div class="campo" data-campo="n_c" data-enteros data-uso="Muestra."><label class="etiqueta" for="n_c">Piezas</label><input class="control control-corto" id="n_c" name="n_c" type="text" inputmode="numeric" min="1" max="999" autocomplete="off"></div>
 </div>
 <div class="campo" data-campo="n_desc" data-requerido data-uso="Valorar el caso.">
   <label class="etiqueta" for="n_desc">Describe la situación</label>

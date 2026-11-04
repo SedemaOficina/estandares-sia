@@ -314,6 +314,8 @@
         const M = cfg.mensajes;
         if (CON_MILES.test(v)) return plantilla(M.fmtNumeroMiles, { numero: v.replace(/,/g, '') });
         if (!/^-?\d+(\.\d+)?$/.test(v)) return M.fmtNumero;
+        /* data-enteros: conteos (árboles, personas, parcialidades). */
+        if (a.enteros !== undefined && !/^-?\d+$/.test(v)) return M.fmtNumeroEntero;
         const n = Number(v);
         /* El paso cuenta desde el mínimo, como en HTML; con tolerancia de redondeo para pasos decimales. */
         const paso = a.step && a.step !== 'any' ? Number(a.step) : 0;
@@ -561,7 +563,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.6.4',
+    version: '1.7.0',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },

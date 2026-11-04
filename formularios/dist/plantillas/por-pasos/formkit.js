@@ -218,6 +218,7 @@
         const M = cfg.mensajes;
         if (CON_MILES.test(v)) return plantilla(M.fmtNumeroMiles, { numero: v.replace(/,/g, '') });
         if (!/^-?\d+(\.\d+)?$/.test(v)) return M.fmtNumero;
+        if (a.enteros !== undefined && !/^-?\d+$/.test(v)) return M.fmtNumeroEntero;
         const n = Number(v);
         const paso = a.step && a.step !== 'any' ? Number(a.step) : 0;
         if (paso > 0) {
@@ -434,7 +435,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.6.4',
+    version: '1.7.0',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -878,7 +879,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (t === 'multiple') return $$('input[type="checkbox"]:checked', el).map((c) => c.value);
       if (t === 'casilla') return $('input[type="checkbox"]', el).checked ? 'si' : '';
       const c = controlPrincipal(n);
-      return c ? String(c.value).trim() : '';
+      if (!c) return '';
+      const v = String(c.value).trim();
+      return el.hasAttribute('data-miles') ? v.replace(/,/g, '') : v;
     }
     function textoDeValor(n) {
       const el = envoltura(n);
@@ -1012,10 +1015,18 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (cont && area) cont.textContent = `${(f ? f.normaliza(area.value) : area.value).length} / ${area.maxLength}`;
     }
     function autoAlto(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
+    function agrupaMilesEn(c) {
+      if (!c || c.tagName !== 'INPUT') return;
+      const t = cfg.recorta(c.value).replace(/[\s,]/g, '');
+      const m = /^(-?)(\d+)(\.\d+)?$/.exec(t);
+      const v = m ? m[1] + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (m[3] || '') : c.value;
+      if (v !== c.value) c.value = v;
+    }
     function normalizaCampo(n) {
       const el = envoltura(n);
-      const f = cfg.formatos[el.dataset.formato];
       const c = controlPrincipal(n);
+      if (el.hasAttribute('data-miles')) { agrupaMilesEn(c); return; }
+      const f = cfg.formatos[el.dataset.formato];
       if (!f || !c || c.tagName === 'SELECT' || c.type === 'file' || c.type === 'checkbox' || c.type === 'radio') return;
       const limpio = f.normaliza(c.value);
       if (limpio !== c.value) c.value = limpio;
@@ -1043,7 +1054,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (tipos.has(t) && tipos.get(t).valida) return tipos.get(t).valida(el, v, atributosDe(n)) || '';
       if (t === 'casilla' || t === 'opcion' || t === 'select') return '';
       const a = atributosDe(n);
-      const nombreFormato = el.dataset.formato || ($('textarea', el) || a.legible ? 'texto' : '');
+      const nombreFormato = el.dataset.formato || ($('textarea', el) || a.legible ? 'texto' : a.enteros !== undefined || a.miles !== undefined ? 'numero' : '');
       const f = cfg.formatos[nombreFormato];
       if (f) {
         const msg = f.valida(f.normaliza(v), a, cfg);
@@ -1345,7 +1356,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         else { const c = controlPrincipal(n); if (c) { c.value = v; if (c.tagName === 'SELECT') c.toggleAttribute('data-vacio', !c.value); } }
       }
       aplicaCondicionales();
-      for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); }
+      for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
       if (FormKit.ganchos.restauraBorrador) FormKit.ganchos.restauraBorrador(form, b);
       avisaBorrador('restaura', b);
       const textos = [M.borradorRecuperado];
@@ -1567,6 +1578,24 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       revalidaDependientes(n);
       revisaResumen();
     });
+    const ajustaAlEscribir = (e) => {
+      const c = e.target;
+      const el = c.closest && c.closest('[data-campo]');
+      if (!el || !form.contains(el) || !c.matches('input[type="text"],input[type="search"],input:not([type]),textarea')) return;
+      let v = c.value;
+      if (el.hasAttribute('data-mayusculas')) v = v.toLocaleUpperCase(cfg.idioma || 'es-MX');
+      if (el.hasAttribute('data-enteros')) v = v.replace(el.hasAttribute('data-miles') ? /[^\d,]/g : /\D/g, '');
+      if (v !== c.value) {
+        const fin = (c.selectionEnd || 0) - (c.value.length - v.length);
+        c.value = v;
+        try { if (document.activeElement === c) c.setSelectionRange(Math.max(fin, 0), Math.max(fin, 0)); } catch (x) { /* tipos sin selección */ }
+      }
+      if (e.type === 'change' && el.hasAttribute('data-miles') && document.activeElement !== c) agrupaMilesEn(c);
+    };
+    form.addEventListener('input', ajustaAlEscribir, true);
+    form.addEventListener('change', ajustaAlEscribir, true);
+    for (const c of $$('[data-enteros] input', form)) if (!c.hasAttribute('inputmode')) c.setAttribute('inputmode', 'numeric');
+    for (const c of $$('[data-mayusculas] input,[data-mayusculas] textarea', form)) if (!c.hasAttribute('autocapitalize')) c.setAttribute('autocapitalize', 'characters');
     const ocultaAvisoEnvio = () => { const a = $('[data-estado-envio]', form); if (a && !a.hidden) a.hidden = true; };
     form.addEventListener('input', ocultaAvisoEnvio);
     form.addEventListener('change', ocultaAvisoEnvio);
@@ -1686,6 +1715,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 /* ../modulos/combo/combo.js */
 (function () {
   'use strict';
+  const revisores = new Set();
   FormKit.registra('combo', {
     selector: '[data-combo]',
     tipos: {
@@ -1728,15 +1758,25 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const n = campo.dataset.campo;
         const entrada = $('input', wrap);
         const lista = $('.combo-lista', wrap);
-        const opciones = catalogo(wrap);
-        if (!opciones.length && !wrap.hasAttribute('data-libre')) {
-          wrap.setAttribute('data-sin-catalogo', '');
-          const nota = document.createElement('div'); nota.className = 'combo-sin-lista';
-          wrap.after(nota);
-          FormKit.aviso(nota, { tono: 'advertencia', texto: M.comboSinLista });
-          console.warn(`FormKit: el catálogo «${wrap.dataset.catalogo}» de «${n}» no cargó; la lista acepta lo escrito y el envío lo señala en meta.sin_catalogo.`);
+        let opciones = [];
+        let nota = null;
+        function revisa() {
+          opciones = catalogo(wrap);
+          if (wrap.hasAttribute('data-libre')) return;
+          if (!opciones.length && !wrap.hasAttribute('data-sin-catalogo')) {
+            wrap.setAttribute('data-sin-catalogo', '');
+            nota = document.createElement('div'); nota.className = 'combo-sin-lista';
+            wrap.after(nota);
+            FormKit.aviso(nota, { tono: 'advertencia', texto: M.comboSinLista });
+            console.warn(`FormKit: el catálogo «${wrap.dataset.catalogo}» de «${n}» no cargó; la lista acepta lo escrito y el envío lo señala en meta.sin_catalogo.`);
+          } else if (opciones.length && wrap.hasAttribute('data-sin-catalogo')) {
+            wrap.removeAttribute('data-sin-catalogo');
+            if (nota) { nota.remove(); nota = null; }
+          }
         }
-        const libre = wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo');
+        revisa();
+        revisores.add(revisa);
+        const esLibre = () => wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo');
         lista.id = lista.id || ctx.idUnico(`lista-${n}`);
         lista.setAttribute('role', 'listbox');
         const etq = $('.etiqueta', campo);
@@ -1764,6 +1804,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           entrada.dispatchEvent(new Event('change', { bubbles: true }));
         }
         function pinta() {
+          revisa();
+          const libre = esLibre();
           const q = normalizaBusqueda(entrada.value);
           visibles = opciones.filter((o) => normalizaBusqueda(o.nombre).includes(q)).slice(0, cfg.combo.maxResultados);
           lista.textContent = '';
@@ -1802,12 +1844,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         lista.addEventListener('mousedown', (e) => { e.preventDefault(); const li = e.target.closest('[role="option"]'); if (li) elige(Number(li.id.split('-').pop())); });
         entrada.addEventListener('blur', () => {
           cierra();
-          const o = libre ? null : opcionDe(wrap, entrada.value);
+          const o = esLibre() ? null : opcionDe(wrap, entrada.value);
           if (o && entrada.value !== o.nombre) { entrada.value = o.nombre; entrada.dispatchEvent(new Event('change', { bubbles: true })); }
         });
       }
     }
   });
+  FormKit.combo = { recarga() { for (const fn of revisores) { try { fn(); } catch (e) { console.warn('FormKit: no se pudo revisar un catálogo.', e); } } } };
   function etiquetaDe(el) {
     const e = el.querySelector('.etiqueta');
     if (!e) return el.dataset.campo;

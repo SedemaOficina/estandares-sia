@@ -9,6 +9,9 @@
    formulario en partes que deben llenarse todas —eso son pasos—, porque lo
    que está en una pestaña no activa pasa inadvertido.
 
+   Grupos anidados: un grupo puede ir dentro del panel de otro; cada uno
+   atiende sólo sus pestañas (las de su propia lista) y sus paneles.
+
    Contrato HTML:
      <div class="pestanas" data-pestanas>
        <div class="pestanas-lista" role="tablist" aria-label="Vistas">
@@ -31,10 +34,11 @@
       for (const cont of $$('[data-pestanas]')) {
         if (cont.dataset.listo !== undefined) continue; /* ya iniciado por otro formulario de la página */
         cont.dataset.listo = '';
-        const tabs = $$('[role="tab"]', cont);
+        /* Sólo las pestañas propias: las de un grupo anidado en uno de sus paneles son de ése. */
+        const tabs = $$('[role="tab"]', cont).filter((t) => t.closest('[data-pestanas]') === cont);
         /* Si las pestañas no caben, el borde del lado que tiene más se desvanece: se nota que hay
            más y que la lista se desliza. */
-        const lista = cont.querySelector('[role="tablist"]');
+        const lista = tabs.length ? tabs[0].closest('[role="tablist"]') : null;
         const desborde = () => { const max = lista.scrollWidth - lista.clientWidth; lista.toggleAttribute('data-mas-antes', lista.scrollLeft > 1); lista.toggleAttribute('data-mas-despues', lista.scrollLeft < max - 1); };
         if (lista) { lista.addEventListener('scroll', desborde, { passive: true }); window.addEventListener('resize', desborde); setTimeout(desborde, 0); }
         /* anunciar: sólo cuando la persona cambia de pestaña; al cargar la página no se dice nada. */
@@ -57,7 +61,7 @@
         cont.addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t && tabs.includes(t)) activa(t, false); });
         cont.addEventListener('keydown', (e) => {
           const t = e.target.closest('[role="tab"]');
-          if (!t) return;
+          if (!t || !tabs.includes(t)) return;
           const i = tabs.indexOf(t);
           const mapa = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
           if (!(e.key in mapa)) return;

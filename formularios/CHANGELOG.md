@@ -1,5 +1,31 @@
 # Historial de cambios
 
+## 1.7.0 · 2026-11-04
+
+Lo que encontró el Control de compensaciones ambientales (DGEIRA), aprobado por la Secretaría el 3 nov 2026 para subirse al estándar en lugar de rodearse en el proyecto. Ocho cambios: tres piezas nuevas en el núcleo, tres fallas corregidas, una variante de estilo y una bandera de la herramienta de comprobación.
+
+**Ajustes al escribir (núcleo, nuevos).**
+- `data-mayusculas`: el texto se ve y se guarda en mayúsculas mientras se escribe, sin mover el cursor (razones sociales, nombres de proyecto, oficios, nomenclaturas). También al elegir de una lista con búsqueda. `validar.mjs` repite la conversión. El módulo `identificadores` sigue igual para CURP, RFC y folio, que además quitan espacios.
+- `data-enteros`: sólo dígitos; lo demás se descarta al escribir o pegar, con teclado numérico en el teléfono. El navegador y el servidor exigen un entero («Escribe un número entero, sin decimales.»).
+- `data-miles`: al salir del campo el número se ve con separador de miles (`20,000.50`), también cuando lo escribe la página y avisa con `change`; lo que se valida, se guarda en el borrador y viaja va sin comas. En estos campos la coma sólo separa miles. Antes, quien escribía «12,500» recibía el error de «sin comas».
+- Los tres campos numéricos (`data-enteros`, `data-miles`) son números aunque no declaren `data-formato`.
+
+**Unidad antes del número y anillo de foco (núcleo).** `.control-unidad-antes` pone la unidad a la izquierda (signo de pesos). El control pierde la esquina del lado donde se une con la unidad. El anillo de foco rodea ahora el grupo completo: sobre el control solo, se encimaba en la unidad.
+
+**Condiciones dentro de grupos repetibles en el servidor (falla).** `validar.mjs` evaluaba la condición `grupo.#.campo=A` sin sustituir la fila: la condición nunca se cumplía y el campo de cada fila no se exigía ni se validaba. Ahora cada fila se lee con sus propios campos, y lo que llega de una fila cuya condición no se cumple se descarta con una señal, como en los campos sueltos. Con 1.6.4, `{g.0.tipo: "A"}` sin cantidad pasaba sin error.
+
+**Pestañas anidadas (falla, módulo `pestanas`).** El grupo externo tomaba también las pestañas del grupo interno: al elegir una interna, ocultaba su propio panel. Cada grupo atiende ahora sólo las pestañas de su lista.
+
+**Catálogo que llega después (módulo `combo`).** La lista leía el catálogo una sola vez, al armarse: uno que llegaba del servidor después no aparecía. Ahora se lee en cada búsqueda, el aviso de «no cargó la lista» se quita solo cuando llega, y `FormKit.combo.recarga()` lo revisa sin esperar a que la persona escriba.
+
+**`comprobar-formulario --apps-script`.** En Google Apps Script (HtmlService) no hay archivos estáticos: los `<script>` y `<style>` van dentro del HTML por diseño de la plataforma. Con la bandera, esos dos quedan como aviso y no como falla; `style=` y los manejadores en línea (`onclick=`) siguen fallando. Sin la bandera, la herramienta señala ahora también los `<style>` dentro de la página.
+
+**Guía y documentos.** En la ficha de campos numéricos: monto con signo de pesos antes y separador de miles, razón social en mayúsculas y piezas con sólo enteros. `docs/06` documenta los tres atributos y la unidad visible.
+
+**Pruebas.** Seis casos nuevos en `07-correcciones`, sobre la página nueva `pruebas/paginas/correcciones-17.html`: ajustes al escribir con el dato limpio en el envío, unidad y anillo de foco, pestañas anidadas, catálogo tardío, condiciones de repetibles en el servidor (fallaba con 1.6.4) y la bandera `--apps-script`.
+
+**Si tu proyecto** convertía a mayúsculas, filtraba dígitos o quitaba comas con código propio, puede quitarlo y usar los atributos. Si pedía los datos antes de iniciar el formulario sólo para que la lista con búsqueda los tomara, ya no hace falta. Si validaba en el servidor condiciones de filas repetibles con una conversión propia, ya no hace falta.
+
 ## 1.6.4 · 2026-10-27
 
 Corrección que trae la Secretaría de los proyectos que ya usan el estándar (decisión del 27 oct 2026): el estándar da los campos completos, y dónde va cada uno en la página lo decide quien arma.
