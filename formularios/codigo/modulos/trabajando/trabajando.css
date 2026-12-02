@@ -1,0 +1,56 @@
+/* =========================================================
+   trabajando.css · Módulo «trabajando» · nivel RECOMENDADO
+   Aviso al centro, encima de todo, mientras una operación tarda, y su
+   éxito en el mismo lugar. Hoja con flecha que sube (archivos) o círculo
+   que gira (lo demás). Con movimiento reducido no hay animación (el
+   bloque de nucleo.css detiene toda animación): el icono queda fijo.
+   No usa el guinda: no es marca ni error (FRM-39).
+   Depende de: nucleo.css. Bloques: componentes → estados.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.trabajando{
+  inset:0;
+  width:calc(100% - var(--e-6));
+  max-width:var(--ancho-trabajando);
+  margin:auto;
+  padding:var(--e-6);
+  background:var(--blanco);
+  border:0;
+  border-radius:var(--r-caja);
+  text-align:center;
+  color:var(--texto);
+}
+.trabajando::backdrop{background:var(--velo)}
+.trabajando-figura{position:relative;display:flex;align-items:center;justify-content:center;height:var(--icono-trabajando);margin-bottom:var(--e-4);color:var(--azul)}
+.trabajando-hoja{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:var(--ancho-hoja-trabajando);
+  height:var(--icono-trabajando);
+  border:var(--b-2) solid currentColor;
+  border-radius:var(--r-ctrl) var(--r-caja) var(--r-ctrl) var(--r-ctrl);
+  overflow:hidden;
+}
+.trabajando-flecha{transform:rotate(.5turn);animation:trabajando-sube var(--dur-trabajando) ease-in-out infinite}
+.trabajando-giro{display:block;width:var(--icono-trabajando);height:var(--icono-trabajando);border:var(--b-3) solid var(--azul-cl);border-top-color:var(--azul);border-radius:var(--r-pill);animation:trabajando-gira var(--dur-trabajando) linear infinite}
+.trabajando-ok{display:none;width:var(--icono-trabajando);height:var(--icono-trabajando);color:var(--ok)}
+.trabajando-texto{font-family:var(--fuente-titulo);font-size:var(--t-lg);font-weight:var(--peso-fuerte);line-height:var(--interlineado-compacto)}
+.trabajando-detalle{margin-top:var(--e-2);font-size:var(--t-md);color:var(--gris)}
+@keyframes trabajando-gira{to{transform:rotate(1turn)}}
+@keyframes trabajando-sube{
+  0%{opacity:0;transform:translateY(25%) rotate(.5turn)}
+  50%{opacity:1}
+  100%{opacity:0;transform:translateY(-25%) rotate(.5turn)}
+}
+
+/* @bloque estados */
+
+/* Éxito: la figura de trabajo se va y queda la palomita verde. */
+.trabajando[data-estado="listo"] .trabajando-hoja,.trabajando[data-estado="listo"] .trabajando-flecha,.trabajando[data-estado="listo"] .trabajando-giro{display:none}
+.trabajando[data-estado="listo"] .trabajando-ok{display:block}
+/* El diálogo recibe el foco porque no tiene controles; no es algo que se opere, y un anillo
+   alrededor de todo el aviso se leería como un campo. Lo que pasa se anuncia (FRM-40). */
+.trabajando:focus-visible{outline:none}

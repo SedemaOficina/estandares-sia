@@ -2,17 +2,17 @@
 
 > Este documento se **genera** de `reglas/reglas.json` (`node herramientas/generar-reglas.mjs`). No se edita a mano: se corrige la regla en el JSON y se vuelve a generar.
 
-El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13). Por nivel de exigencia: **56 BASE** (obligatorias en todo formulario), **21 RECOMENDADAS** (se cumplen salvo justificación escrita) y **10 OPCIONALES** (aplican si el formulario usa la pieza). Por origen: 58 son decisiones heredadas de los paquetes A (Denuncias Ambientales) o B, 23 las fija el encargo del estándar genérico y 6 son mejores prácticas adicionales.
+El estándar tiene **91 reglas** con numeración corrida FRM-NN (decisión C13). Por nivel de exigencia: **57 BASE** (obligatorias en todo formulario), **23 RECOMENDADAS** (se cumplen salvo justificación escrita) y **11 OPCIONALES** (aplican si el formulario usa la pieza). Por origen: 58 son decisiones heredadas de los paquetes A (Denuncias Ambientales) o B, 23 las fija el encargo del estándar genérico y 10 son mejores prácticas adicionales.
 
 **Cómo leer cada regla.** *Regla*: qué se hace. *Por qué*: el daño que evita. *Nivel*: BASE, RECOMENDADO u OPCIONAL (quien programa elige los módulos, no el nivel). *Origen*: `A FRM-xx` regla del paquete A; `B FRM-XXX-xx` regla del paquete B; `Cn` conflicto decidido en la fase 0 (ver `docs/09-trazabilidad.md`); `encargo n` sección del encargo; `norma n` norma de construcción de sistemas. *Verificación*: la prueba, herramienta o revisión que la comprueba.
 
 ## Índice
 
 1. [Estructura y flujo](#1-estructura-y-flujo) · FRM-01 a FRM-08
-2. [Campos y etiquetas](#2-campos-y-etiquetas) · FRM-09 a FRM-15
-3. [Tipos de pregunta](#3-tipos-de-pregunta) · FRM-16 a FRM-25
+2. [Campos y etiquetas](#2-campos-y-etiquetas) · FRM-09 a FRM-15, FRM-88
+3. [Tipos de pregunta](#3-tipos-de-pregunta) · FRM-16 a FRM-25, FRM-91
 4. [Validación y errores](#4-validación-y-errores) · FRM-26 a FRM-33
-5. [Acciones y retroalimentación](#5-acciones-y-retroalimentación) · FRM-34 a FRM-41, FRM-82 a FRM-84
+5. [Acciones y retroalimentación](#5-acciones-y-retroalimentación) · FRM-34 a FRM-41, FRM-82 a FRM-84, FRM-89 a FRM-90
 6. [Borrador y envío](#6-borrador-y-envío) · FRM-42 a FRM-45
 7. [Ubicación y domicilio](#7-ubicación-y-domicilio) · FRM-46 a FRM-50
 8. [Archivos y evidencia](#8-archivos-y-evidencia) · FRM-51 a FRM-54
@@ -24,9 +24,9 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ## Resumen por nivel
 
-- **BASE**: FRM-07, FRM-08, FRM-09, FRM-10, FRM-11, FRM-12, FRM-13, FRM-14, FRM-15, FRM-16, FRM-17, FRM-26, FRM-27, FRM-28, FRM-29, FRM-30, FRM-32, FRM-33, FRM-34, FRM-35, FRM-36, FRM-37, FRM-39, FRM-40, FRM-44, FRM-45, FRM-48, FRM-51, FRM-54, FRM-55, FRM-56, FRM-59, FRM-60, FRM-61, FRM-62, FRM-63, FRM-64, FRM-65, FRM-66, FRM-67, FRM-68, FRM-69, FRM-70, FRM-71, FRM-72, FRM-73, FRM-74, FRM-75, FRM-76, FRM-77, FRM-78, FRM-79, FRM-80, FRM-81, FRM-84, FRM-87
-- **RECOMENDADO**: FRM-01, FRM-02, FRM-03, FRM-04, FRM-05, FRM-06, FRM-18, FRM-19, FRM-20, FRM-31, FRM-38, FRM-41, FRM-42, FRM-43, FRM-46, FRM-52, FRM-53, FRM-58, FRM-82, FRM-85, FRM-86
-- **OPCIONAL**: FRM-21, FRM-22, FRM-23, FRM-24, FRM-25, FRM-47, FRM-49, FRM-50, FRM-57, FRM-83
+- **BASE**: FRM-07, FRM-08, FRM-09, FRM-10, FRM-11, FRM-12, FRM-13, FRM-14, FRM-15, FRM-16, FRM-17, FRM-26, FRM-27, FRM-28, FRM-29, FRM-30, FRM-32, FRM-33, FRM-34, FRM-35, FRM-36, FRM-37, FRM-39, FRM-40, FRM-44, FRM-45, FRM-48, FRM-51, FRM-54, FRM-55, FRM-56, FRM-59, FRM-60, FRM-61, FRM-62, FRM-63, FRM-64, FRM-65, FRM-66, FRM-67, FRM-68, FRM-69, FRM-70, FRM-71, FRM-72, FRM-73, FRM-74, FRM-75, FRM-76, FRM-77, FRM-78, FRM-79, FRM-80, FRM-81, FRM-84, FRM-87, FRM-88
+- **RECOMENDADO**: FRM-01, FRM-02, FRM-03, FRM-04, FRM-05, FRM-06, FRM-18, FRM-19, FRM-20, FRM-31, FRM-38, FRM-41, FRM-42, FRM-43, FRM-46, FRM-52, FRM-53, FRM-58, FRM-82, FRM-85, FRM-86, FRM-89, FRM-90
+- **OPCIONAL**: FRM-21, FRM-22, FRM-23, FRM-24, FRM-25, FRM-47, FRM-49, FRM-50, FRM-57, FRM-83, FRM-91
 
 ## 1. Estructura y flujo
 
@@ -172,15 +172,25 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 
 **Verificación.** guía: sí y no; 02-una-pagina: derivados copiables
 
-### FRM-15 · Texto largo con contador y mínimo legible
+### FRM-15 · Texto largo con contador y mínimo legible, que crece solo
 
-**Regla.** El texto libre lleva maxlength visible como contador y, cuando se exige una descripción, minlength y data-legible: se rechaza el tecleo al azar por forma, nunca por ortografía. El contador cuenta lo mismo que el mensaje de error: sin los espacios repetidos ni los de los extremos.
+**Regla.** El texto libre lleva maxlength visible como contador y, cuando se exige una descripción, minlength y data-legible: se rechaza el tecleo al azar por forma, nunca por ortografía. El contador cuenta lo mismo que el mensaje de error: sin los espacios repetidos ni los de los extremos. El campo crece solo con lo escrito, sin barra de desplazamiento (field-sizing: content, con respaldo en el núcleo), hasta el 60 % del alto de la pantalla; solo pasado ese tope aparece el desplazamiento.
 
-**Por qué.** Sin contador se corta sin aviso; validar el sentido castiga a quien escribe distinto.
+**Por qué.** Sin contador se corta sin aviso; validar el sentido castiga a quien escribe distinto. Una caja de tres renglones con barra obliga a leer lo escrito por partes y esconde lo que se capturó.
 
-**Nivel.** BASE · **Origen.** A FRM-35; B FRM-CMP-08; B FRM-VAL-06 · *decisión heredada*
+**Nivel.** BASE · **Origen.** A FRM-35; B FRM-CMP-08; B FRM-VAL-06; decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *decisión heredada*
 
-**Verificación.** 01-por-pasos: validación en el momento acordado; 08: contador y mensaje (C5-09)
+**Verificación.** 01-por-pasos: validación en el momento acordado; 08: contador y mensaje (C5-09); 07: crece sin barra hasta el tope (1.8)
+
+### FRM-88 · Lo elegido o escrito nunca se corta: el campo que no cabe se ensancha
+
+**Regla.** Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe.
+
+**Por qué.** Una opción larga cortada («Dirección General de Zonas Urb…») obliga a abrir la lista para saber qué se eligió, y en una revisión rápida se confunde con otra.
+
+**Nivel.** BASE · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *mejor práctica adicional*
+
+**Verificación.** 07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8)
 
 ## 3. Tipos de pregunta
 
@@ -266,7 +276,7 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-24 · Pestañas, acordeón, migas, progreso, paginación, ayuda desplegable, tabla y visor de documentos son módulos con teclado completo
 
-**Regla.** Cada componente de navegación o consulta se copia sólo si el formulario lo usa: pestañas con flechas, Home y End; acordeón con details; migas con aria-current; progreso con progress; paginación que conserva filtros y lleva el foco a la lista; ayuda desplegable que se abre con clic y teclado y cierra con Escape, y que nunca repite la ayuda visible del campo (si la ayuda visible basta, no hay icono); tabla ordenable con aria-sort y acciones por fila con nombre completo, que se inicia sola también sin formulario, vuelve a leer sus encabezados cuando la página avisa con formkit:tabla, en teléfono se vuelve tarjetas con rótulo y valor en dos columnas fijas (el rótulo gris de peso normal y el dato que destaca, como en toda lista de rótulo y dato) y en computadora lleva la línea de cada fila bajo todas sus columnas, con el contenido centrado en vertical, sin partir botones, folios (.mono) ni etiquetas, y con la columna de acciones al ancho de sus botones; al filtrar con [hidden], la fila oculta no se ve y el rayado cuenta sólo las visibles, y la columna cuyo encabezado es sólo para lector de pantalla no muestra rótulo en teléfono; visor de documentos que muestra todas las hojas del PDF con un solo contador «Hoja n de total», en su barra, acercar y girar, fijo junto a lo que se revisa en computadora y a pantalla completa en teléfono (Escape cierra y el foco vuelve al botón), con pdf.js del propio servidor, que se busca junto a la copia del estándar o en la ruta que diga la configuración. Una imagen que no carga en el visor se dice como un PDF que no carga, y abrir varios PDF no deja vivos sus hilos. La tabla dice «No hay resultados» también cuando un filtro oculta todas las filas; el progreso sin valor dice «Cargando…», no el porcentaje anterior; «(se abre en otra pestaña)» se dice una vez aunque haya dos formularios; la ayuda desplegable abre también en las filas agregadas. La tabla ordena las palabras como en español (Álvarez y Ñúñez en su lugar), las fechas día/mes/año como fechas y las cantidades como números, y al repintar (otra página, un filtro) pone las filas nuevas en el orden elegido. Sobre la cabecera guinda de la tabla el anillo de foco va en blanco (el azul daría 1.57:1). Lo elegido (la página actual, la pestaña abierta) va en azul, como las opciones elegidas. Si las pestañas no caben, el borde del lado que tiene más se desvanece. La zona de hojas del visor es una región con nombre.
+**Regla.** Cada componente de navegación o consulta se copia sólo si el formulario lo usa: pestañas con flechas, Home y End; acordeón con details; migas con aria-current; progreso con progress; paginación que conserva filtros y lleva el foco a la lista; ayuda desplegable que se abre con clic y teclado y cierra con Escape, y que nunca repite la ayuda visible del campo (si la ayuda visible basta, no hay icono); tabla ordenable con aria-sort y acciones por fila con nombre completo, que se inicia sola también sin formulario, vuelve a leer sus encabezados cuando la página avisa con formkit:tabla, en teléfono se vuelve tarjetas con rótulo y valor en dos columnas fijas (el rótulo gris de peso normal y el dato que destaca, como en toda lista de rótulo y dato) y en computadora lleva la línea de cada fila bajo todas sus columnas, con el contenido centrado en vertical, sin partir botones, folios (.mono) ni etiquetas, y con la columna de acciones al ancho de sus botones; al filtrar con [hidden], la fila oculta no se ve y el rayado cuenta sólo las visibles, y la columna cuyo encabezado es sólo para lector de pantalla no muestra rótulo en teléfono; visor de documentos que muestra todas las hojas del PDF con un solo contador «Hoja n de total», en su barra, acercar y girar, fijo junto a lo que se revisa en computadora y a pantalla completa en teléfono (Escape cierra y el foco vuelve al botón), con pdf.js del propio servidor, que se busca junto a la copia del estándar o en la ruta que diga la configuración. Una imagen que no carga en el visor se dice como un PDF que no carga, y abrir varios PDF no deja vivos sus hilos. La tabla dice «No hay resultados» también cuando un filtro oculta todas las filas; el progreso sin valor dice «Cargando…», no el porcentaje anterior; «(se abre en otra pestaña)» se dice una vez aunque haya dos formularios; la ayuda desplegable abre también en las filas agregadas. La tabla ordena las palabras como en español (Álvarez y Ñúñez en su lugar), las fechas día/mes/año como fechas y las cantidades como números, y al repintar (otra página, un filtro) pone las filas nuevas en el orden elegido. El menú «Ordenar por» (FRM-91) se suma al orden por columna. Sobre la cabecera guinda de la tabla el anillo de foco va en blanco (el azul daría 1.57:1). Lo elegido (la página actual, la pestaña abierta) va en azul, como las opciones elegidas. Si las pestañas no caben, el borde del lado que tiene más se desvanece. La zona de hojas del visor es una región con nombre.
 
 **Por qué.** Un componente a medias (sólo ratón, sólo escritorio) excluye a una parte de las personas y obliga a rehacerlo después. Un icono que repite lo que ya se lee obliga a abrirlo para nada.
 
@@ -283,6 +293,16 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 **Nivel.** OPCIONAL · **Origen.** encargo 5.2; P65 (proyecto de acreditaciones, 16 oct 2026); P97 (proyecto de acreditaciones, 17 oct 2026); P135 (proyecto de acreditaciones, 18 oct 2026); auditoría del estándar, 18 oct 2026 · *decisión del encargo*
 
 **Verificación.** 04-modulos.prueba.mjs: chips; chips.js rechaza data-finalidad; 07: chips fijos; 07: motivos completos y cursor (P135); 08: sugerencias sin salto ni pérdida de foco (C2-02, B4-01)
+
+### FRM-91 · Las tablas de consulta ofrecen «Ordenar por» con las vistas que se usan
+
+**Regla.** Una tabla de consulta de registros ofrece, además del orden por columna, un menú «Ordenar por» (select data-tabla-ordenar) con las vistas que de verdad se usan: más antiguos, registrados recientemente, editados recientemente. Una vista puede ordenar por una columna o por un dato de la fila que no se muestra (data-atributo). La vista elegida se conserva al repintar, se anuncia, y ordenar desde un encabezado pone el menú en la vista que coincide o en blanco.
+
+**Por qué.** La pregunta de todos los días es «qué entró hoy» o «qué se editó al último»; con solo el orden por columna, cada persona lo resolvía a su manera o no lo resolvía.
+
+**Nivel.** OPCIONAL · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *mejor práctica adicional*
+
+**Verificación.** 07: el menú ordena por columna y por dato oculto, se conserva al repintar y se sincroniza con el encabezado (1.8)
 
 ## 4. Validación y errores
 
@@ -400,13 +420,13 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-37 · Un botón no se deshabilita en silencio: aria-disabled y aria-busy
 
-**Regla.** Mientras se envía, el botón lleva aria-disabled y aria-busy con texto «Enviando…» y conserva el foco; al terminar se recupera. Si un botón no está disponible, se deja pulsar y se explica, o se marca con aria-disabled, nunca con disabled (disabled queda para los campos que no aplican, FRM-14). «Enviando…» se anuncia y el botón no se ve apagado: la persona tiene que leerlo.
+**Regla.** Mientras se envía, el botón lleva aria-disabled y aria-busy con texto «Enviando…» y conserva el foco; al terminar se recupera. Si un botón no está disponible, se deja pulsar y se explica, o se marca con aria-disabled, nunca con disabled (disabled queda para los campos que no aplican, FRM-14). «Enviando…» se anuncia y el botón no se ve apagado: la persona tiene que leerlo. El texto cambia con FormKit.textoBoton(boton, texto), que conserva el icono del botón: «Guardar» con su icono pasa a «Guardando…» con el mismo icono y regresa igual.
 
 **Por qué.** disabled saca el botón del orden de tabulación y el lector de pantalla no sabe por qué desapareció.
 
-**Nivel.** BASE · **Origen.** A FRM-42; B FRM-ACC-03; auditoría del estándar, 18 oct 2026 · *decisión heredada*
+**Nivel.** BASE · **Origen.** A FRM-42; B FRM-ACC-03; auditoría del estándar, 18 oct 2026; decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *decisión heredada*
 
-**Verificación.** 01-por-pasos: el botón se recupera; 02-una-pagina: agregar al máximo; 08: «Enviando…» (B4-04)
+**Verificación.** 01-por-pasos: el botón se recupera; 02-una-pagina: agregar al máximo; 08: «Enviando…» (B4-04); 07: el icono sobrevive a «Enviando…» (1.8)
 
 ### FRM-38 · Toda acción que no se deshace o que afecta a otra persona pide confirmación dentro de la página, con sus consecuencias
 
@@ -477,6 +497,26 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 **Nivel.** BASE · **Origen.** P119 (proyecto de acreditaciones, 17 oct 2026); P131 (proyecto de acreditaciones, 18 oct 2026); auditoría del estándar, 18 oct 2026 · *mejor práctica adicional*
 
 **Verificación.** guía: botones y avisos, resultado y sí y no; 07: secuencia fuera del acuse (P119)
+
+### FRM-89 · Lo capturado no se pierde al cerrar: barra de cambios sin guardar
+
+**Regla.** Un formulario de captura que se abre y se cierra (alta o edición en un diálogo) toma su huella al abrirse; si al cerrarlo cambió, en lugar de cerrar muestra dentro una barra ámbar «Hay cambios sin guardar» con «Seguir editando», que recibe el foco, y «Cerrar sin guardar». Escape, el botón de cerrar y el clic fuera de la caja llevan a la misma barra. Un formulario de página sin borrador pide confirmación al navegador antes de salir. Tras guardar con éxito se toma la huella de nuevo (módulo «cambios»).
+
+**Por qué.** Un clic fuera de la caja o un Escape por costumbre borraban en silencio diez minutos de captura, y la persona creía que se había guardado.
+
+**Nivel.** RECOMENDADO · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *mejor práctica adicional*
+
+**Verificación.** 07: Escape, botón y velo muestran la barra; «Seguir editando» conserva lo escrito y «Cerrar sin guardar» cierra; sin cambios cierra directo; tras guardar no pregunta (1.8)
+
+### FRM-90 · Una operación que tarda se dice al centro, encima de todo, y su éxito también
+
+**Regla.** Subir archivos, crear un documento desde una plantilla, asignar un número o generar un informe muestran, además del botón con aria-busy, un aviso grande al centro y encima de todo (FormKit.trabajando, módulo «trabajando») que dice qué pasa y «No cierres esta ventana», y que no se cierra con Escape ni con un clic mientras trabaja. Hoja con flecha que sube para archivos; círculo que gira para lo demás; con movimiento reducido, sin animación. Al terminar, el éxito va en el mismo lugar, con palomita, y se quita solo o con un clic. Los mensajes de guardado de un diálogo abierto van dentro del diálogo, no detrás de su velo; un error nunca va en este aviso: va junto al campo o en el aviso del formulario.
+
+**Por qué.** Con el botón apagado y nada más, la persona no sabe si el sistema sigue trabajando: vuelve a pulsar, recarga o cierra la ventana a media subida, y el registro queda a medias.
+
+**Nivel.** RECOMENDADO · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *mejor práctica adicional*
+
+**Verificación.** 07: el aviso no se cierra con Escape mientras trabaja, anuncia su texto, muestra la palomita y se quita solo; con una promesa fallida se quita y el error sigue (1.8)
 
 ## 6. Borrador y envío
 
@@ -586,13 +626,13 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-52 · Cada rechazo dice su motivo y cada archivo muestra su estado
 
-**Regla.** Lo que se sabe sin leer el archivo (tipo, peso, número, vacío, duplicado) se rechaza en el acto con motivo; lo que exige leerlo (firma real, dimensiones, optimización) se muestra en la lista con estado, progreso y «Reintentar». El tipo real se verifica por firma (bytes iniciales), no por extensión; los duplicados por SHA-256; el nombre se sanea. El archivo listo se ve en verde, con su estado escrito; con el máximo ya cargado, «Elegir archivo» y la cámara se ocultan (y el foco pasa a «Quitar») y vuelven al quitar un archivo; con un solo archivo o un solo formato, los textos van en singular. Muchos rechazos de una vez se dicen en un solo aviso; una imagen rechazada se puede volver a elegir; un archivo apenas sobre el límite dice «más de 8 MB», no «pesa 8.0 MB». El total se mide con lo ya optimizado: varias fotos elegidas juntas no suman su peso original. La revisión sólo lista lo que se envía. Si el proveedor del borrador no puede devolver los archivos, se dice. Al terminar de procesarse otro archivo, el foco se queda donde estaba.
+**Regla.** Lo que se sabe sin leer el archivo (tipo, peso, número, vacío, duplicado) se rechaza en el acto con motivo; lo que exige leerlo (firma real, dimensiones, optimización) se muestra en la lista con estado, progreso y «Reintentar». El tipo real se verifica por firma (bytes iniciales), no por extensión; los duplicados por SHA-256; el nombre se sanea. El archivo listo se ve en verde, con su estado escrito: «Se subirá al enviar · 1.2 MB», no solo el peso, porque lo elegido todavía no sube (una captura interna que guarda lo cambia a «al guardar» en la configuración); con el máximo ya cargado, «Elegir archivo» y la cámara se ocultan (y el foco pasa a «Quitar») y vuelven al quitar un archivo; con un solo archivo o un solo formato, los textos van en singular. Muchos rechazos de una vez se dicen en un solo aviso; una imagen rechazada se puede volver a elegir; un archivo apenas sobre el límite dice «más de 8 MB», no «pesa 8.0 MB». El total se mide con lo ya optimizado: varias fotos elegidas juntas no suman su peso original. La revisión sólo lista lo que se envía. Si el proveedor del borrador no puede devolver los archivos, se dice. Al terminar de procesarse otro archivo, el foco se queda donde estaba.
 
 **Por qué.** «Archivo no válido» no dice qué cambiar; un .jpg que no es imagen pasa la extensión y rompe el servidor.
 
-**Nivel.** RECOMENDADO · **Origen.** A FRM-61; B FRM-ARC-03; P71 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026 · *decisión heredada*
+**Nivel.** RECOMENDADO · **Origen.** A FRM-61; B FRM-ARC-03; P71 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026; decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *decisión heredada*
 
-**Verificación.** 01-por-pasos: rechazo inmediato con motivo, error tras leer; 07: máximo cargado; 08: rechazos, peso, total, revisión, proveedor y foco (E3-11, E3-13, E3-04, F2-03, F2-06, F2-07)
+**Verificación.** 01-por-pasos: rechazo inmediato con motivo, error tras leer; 07: máximo cargado; 08: rechazos, peso, total, revisión, proveedor y foco (E3-11, E3-13, E3-04, F2-03, F2-06, F2-07); 07: «Se subirá al enviar» (1.8)
 
 ### FRM-53 · Las fotografías se optimizan en el navegador y se conserva la huella del original
 
@@ -824,13 +864,13 @@ El estándar tiene **87 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-73 · Registro institucional claro: frases cortas, voz activa, sin siglas sin explicar
 
-**Regla.** Los textos del formulario hablan a la persona de tú por omisión, con oraciones cortas; un formulario que habla de usted lo hace en todos sus textos, sin mezclar (los mensajes se cambian en la configuración, FRM-11). El nombre de la institución se escribe completo la primera vez y las acciones se le atribuyen («la Secretaría»). Ningún texto habla en «nosotros» («Recibimos», «no podemos», «Cuéntanos»): las acciones son de «la Secretaría» o se dicen de forma impersonal («Tu solicitud se recibió», «se toman las coordenadas»), y los mensajes con dato variable no fijan el género («según la CURP», no «tomado de la CURP»).
+**Regla.** Los textos del formulario hablan a la persona de tú por omisión, con oraciones cortas; un formulario que habla de usted lo hace en todos sus textos, sin mezclar (los mensajes se cambian en la configuración, FRM-11). El nombre de la institución se escribe completo la primera vez y las acciones se le atribuyen («la Secretaría»). Ningún texto habla en «nosotros» («Recibimos», «no podemos», «Cuéntanos»): las acciones son de «la Secretaría» o se dicen de forma impersonal («Tu solicitud se recibió», «se toman las coordenadas»), y los mensajes con dato variable no fijan el género («según la CURP», no «tomado de la CURP»). En los textos de la pantalla «solo» va sin tilde, como pide la ortografía vigente.
 
 **Por qué.** Un formulario que no se entiende se llena mal o no se llena.
 
-**Nivel.** BASE · **Origen.** A FRM-92; B FRM-TXT-04; auditoría del estándar, 18 oct 2026 · *decisión heredada*
+**Nivel.** BASE · **Origen.** A FRM-92; B FRM-TXT-04; auditoría del estándar, 18 oct 2026; decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *decisión heredada*
 
-**Verificación.** revisión editorial (no automatizable); 08: textos sin «nosotros» (C5-03, C5-07)
+**Verificación.** revisión editorial (no automatizable); 08: textos sin «nosotros» (C5-03, C5-07); 07: ningún mensaje de pantalla dice «sólo» (1.8)
 
 ### FRM-74 · Lo que no se dice, no se promete
 

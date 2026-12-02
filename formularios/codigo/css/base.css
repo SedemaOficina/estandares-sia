@@ -171,7 +171,7 @@ a{color:var(--azul)}
   transform:translateY(-200%);
 }
 
-/* Texto sólo para lector de pantalla: sigue en el árbol de accesibilidad. */
+/* Texto solo para lector de pantalla: sigue en el árbol de accesibilidad. */
 .solo-lector{
   position:absolute;
   width:var(--b-1);

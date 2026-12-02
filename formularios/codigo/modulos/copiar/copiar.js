@@ -6,7 +6,7 @@
      <button type="button" class="btn-enlace" data-compartir data-compartir-titulo="…" data-compartir-texto="…">Compartir</button>
    Si el portapapeles no está disponible, selecciona el texto y lo dice; si
    compartir no existe, copia lo mismo que compartiría (texto y enlace). Con
-   data-compartir-url="" se comparte sólo el texto (el acuse comparte su folio,
+   data-compartir-url="" se comparte solo el texto (el acuse comparte su folio,
    no la dirección del formulario). Los campos de solo lectura con
    data-copiable reciben su botón «Copiar» automáticamente.
    ========================================================= */
@@ -44,7 +44,7 @@
         }
         const sh = e.target.closest('[data-compartir]');
         if (sh) {
-          /* data-compartir-url="" comparte sólo el texto (el acuse: el folio, no la dirección del formulario). */
+          /* data-compartir-url="" comparte solo el texto (el acuse: el folio, no la dirección del formulario). */
           const url = sh.dataset.compartirUrl !== undefined ? sh.dataset.compartirUrl : location.href;
           const datos = { title: sh.dataset.compartirTitulo || document.title, text: sh.dataset.compartirTexto || '', ...(url ? { url } : {}) };
           if (navigator.share) { try { await navigator.share(datos); confirma(sh, M.compartido, true); } catch (err) { /* la persona canceló */ } }
@@ -61,7 +61,7 @@
         }
       }
       /* Confirmación visible en el propio botón y anunciada; vuelve al texto
-         original pasado un momento. Se toca sólo el último nodo de texto: el
+         original pasado un momento. Se toca solo el último nodo de texto: el
          icono se conserva. */
       function confirma(b, texto, ok) {
         anuncia(texto, !ok);

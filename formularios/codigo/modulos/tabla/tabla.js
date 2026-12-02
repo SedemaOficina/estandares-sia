@@ -8,7 +8,7 @@
      · estados vacío, de carga y de error con mensajes útiles;
      · acciones por fila con nombre accesible que identifica la fila.
    La tabla de captura (filas editables) es el módulo «repetibles» con la
-   clase .tabla-captura: aquí sólo se le da forma.
+   clase .tabla-captura: aquí solo se le da forma.
 
    Se inicia solo al cargar la página, haya o no formulario (una página de
    pura consulta también lo usa). Cuando la página pinta o vuelve a pintar
@@ -28,14 +28,26 @@
    Una celda con data-etiqueta escrito en el HTML conserva ese rótulo. El
    contenido de cada celda va en .tabla-valor (lo pone el módulo). En
    computadora no se parten botones, folios (.mono) ni etiquetas, y la
-   columna de acciones (encabezado sólo para el lector) toma el ancho de sus
+   columna de acciones (encabezado solo para el lector) toma el ancho de sus
    botones. Desde código: FormKit.tabla.inicia() para tablas agregadas
    después y FormKit.tabla.estado(marco, 'cargando' | 'error' | '', texto).
+   Menú «Ordenar por» (FRM-91): un <select data-tabla-ordenar> dentro del
+   marco, con su etiqueta, ofrece las vistas que de verdad se usan. Cada
+   opción dice por qué ordenar y en qué sentido:
+     <label class="etiqueta" for="orden">Ordenar por</label>
+     <select class="control select" id="orden" data-tabla-ordenar>
+       <option value="antiguos" data-columna="Fecha de registro" data-sentido="asc">Más antiguos</option>
+       <option value="recientes" data-columna="Fecha de registro" data-sentido="desc">Registrados recientemente</option>
+       <option value="editados" data-atributo="editado" data-sentido="desc">Editados recientemente</option>
+     </select>
+   data-columna es el texto del encabezado; data-atributo, un dato de la
+   fila que no se muestra (<tr data-editado="2026-11-28T10:15">). Ordenar
+   desde un encabezado pone el menú en la vista que coincide, o en blanco.
    ========================================================= */
 (function () {
   'use strict';
   const { $, $$, plantilla } = FormKit.utilidades;
-  /* Un encabezado cuyo texto es sólo para el lector de pantalla (.solo-lector) no se muestra en teléfono. */
+  /* Un encabezado cuyo texto es solo para el lector de pantalla (.solo-lector) no se muestra en teléfono. */
   const soloLector = (th) => { const c = th.cloneNode(true); for (const s of $$('.solo-lector', c)) s.remove(); return !c.textContent.trim(); };
   const textoDe = (th) => th.textContent.replace(/\s+/g, ' ').trim();
 
@@ -94,6 +106,34 @@
       const filas = $$('tbody tr', tabla).sort((a, b) => compara(val(a), val(b)) * (asc ? 1 : -1));
       const tb = $('tbody', tabla); for (const f of filas) tb.appendChild(f);
     }
+    /* Menú «Ordenar por»: la vista elegida se conserva al repintar. */
+    const menu = $('[data-tabla-ordenar]', marco);
+    function ordenaPorVista(op) {
+      const asc = op.dataset.sentido !== 'desc';
+      if (op.dataset.columna) {
+        const th = ths().find((t) => textoDe(t) === op.dataset.columna);
+        if (th) ordena(th, asc);
+        return;
+      }
+      const atr = `data-${op.dataset.atributo}`;
+      for (const o of ths()) if (o.hasAttribute('aria-sort')) o.setAttribute('aria-sort', 'none');
+      const filas = $$('tbody tr', tabla).sort((a, b) => compara(claveDe(a.getAttribute(atr) || ''), claveDe(b.getAttribute(atr) || '')) * (asc ? 1 : -1));
+      const tb = $('tbody', tabla); for (const f of filas) tb.appendChild(f);
+    }
+    const opcionElegida = () => (menu && menu.value && menu.selectedOptions[0]) || null;
+    if (menu) menu.addEventListener('change', () => {
+      const op = opcionElegida();
+      if (!op) return;
+      ordenaPorVista(op);
+      FormKit.anuncia(plantilla(M.tablaOrdenadaVista, { vista: op.textContent.trim() }));
+    });
+    /* Ordenar desde un encabezado: el menú dice la vista que coincide, o queda en blanco. */
+    const sincronizaMenu = (th, asc) => {
+      if (!menu) return;
+      const op = [...menu.options].find((o) => o.dataset.columna === textoDe(th) && (o.dataset.sentido === 'desc') === !asc);
+      menu.value = op ? op.value : '';
+    };
+
     function preparaOrden() {
       ths().forEach((th) => {
         if (!th.hasAttribute('data-ordenable') || $('.tabla-orden', th)) return;
@@ -107,6 +147,7 @@
         b.addEventListener('click', () => {
           const asc = th.getAttribute('aria-sort') !== 'ascending';
           ordena(th, asc);
+          sincronizaMenu(th, asc);
           FormKit.anuncia(plantilla(M.tablaOrdenada, { columna: texto, sentido: asc ? M.tablaAscendente : M.tablaDescendente }));
         });
       });
@@ -117,7 +158,9 @@
     const repinta = () => {
       preparaOrden();
       const th = ths().find((t) => /^(ascending|descending)$/.test(t.getAttribute('aria-sort') || ''));
+      const op = opcionElegida();
       if (th) ordena(th, th.getAttribute('aria-sort') === 'ascending');
+      else if (op) ordenaPorVista(op);
       etiquetaCeldas();
     };
     repinta();

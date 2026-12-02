@@ -9,7 +9,7 @@
    documento; en pantallas más chicas se abre a pantalla completa como
    diálogo (Escape cierra y el foco vuelve al botón que lo abrió).
 
-   Usa pdf.js (vendor/pdfjs-dist, sin CDN) y lo carga sólo al abrir el
+   Usa pdf.js (vendor/pdfjs-dist, sin CDN) y lo carga solo al abrir el
    primer PDF. Si no se puede cargar (por ejemplo, la página se abrió con
    doble clic, sin servidor), muestra el documento con el visor del
    navegador y lo dice.

@@ -4,7 +4,7 @@
    Migas de pan: dónde está la persona dentro del sitio o del proceso.
    CUÁNDO: consulta interna con varios niveles (expediente → documento).
    CUÁNDO NO: dentro de un formulario por pasos, cuya ubicación ya la dice
-   la barra de pasos. En teléfono se muestra sólo el nivel anterior con
+   la barra de pasos. En teléfono se muestra solo el nivel anterior con
    flecha («← Expedientes»); desde tableta, la ruta completa.
 
    Contrato HTML:
@@ -36,7 +36,7 @@
 .migas-item:last-child::after{display:none}
 .migas-enlace{display:inline-flex;align-items:center;min-height:var(--objetivo-min);padding:0 var(--e-1);color:var(--azul)}
 .migas-actual{display:inline-flex;align-items:center;min-height:var(--objetivo-min);padding:0 var(--e-1);font-weight:var(--peso-medio);color:var(--texto)}
-/* En teléfono: sólo el nivel anterior, como «volver». */
+/* En teléfono: solo el nivel anterior, como «volver». */
 .migas-item:nth-last-child(2){display:inline-flex}
 .migas-item:nth-last-child(2)::after{display:none}
 .migas-item:nth-last-child(2) .migas-enlace::before{

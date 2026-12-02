@@ -2,7 +2,7 @@
    identificadores.js · Módulo «identificadores» · nivel OPCIONAL
 
    Campos con formato cerrado (CURP, RFC, folios, claves). La validación
-   por capas vive en validaciones.config.js; este módulo añade lo que sólo
+   por capas vive en validaciones.config.js; este módulo añade lo que solo
    tiene sentido en pantalla:
      · mayúsculas y sin espacios mientras se escribe (lo que la persona ve
        es lo que se conserva);
@@ -50,7 +50,7 @@
         if (f === 'curp') deriva(campo, ctl);
       }
 
-      /* Rellena los campos derivados sólo con una CURP válida; los vacía si
+      /* Rellena los campos derivados solo con una CURP válida; los vacía si
          deja de serlo. Nunca en silencio: anuncia y muestra la ayuda. */
       function deriva(campo, ctl) {
         if (!campo.dataset.deriva) return;

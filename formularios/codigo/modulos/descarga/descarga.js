@@ -53,7 +53,7 @@
         const original = texto ? texto.textContent : '';
         if (texto) texto.textContent = ` ${M.descargaBoton}`;
         anuncia(M.descargaPreparando);
-        /* Si falla, se dice en un aviso junto al botón, no sólo al lector (FRM-40). */
+        /* Si falla, se dice en un aviso junto al botón, no solo al lector (FRM-40). */
         const previo = b.nextElementSibling && b.nextElementSibling.matches('[data-descarga-aviso]') ? b.nextElementSibling : null;
         if (previo) previo.hidden = true;
         try {

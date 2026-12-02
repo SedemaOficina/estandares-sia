@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-muestras>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de las piezas 1.8</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../codigo/css/tokens.css">
+<link rel="stylesheet" href="../../codigo/css/base.css">
+<link rel="stylesheet" href="../../codigo/css/nucleo.css">
+<link rel="stylesheet" href="../../codigo/modulos/archivos/archivos.css">
+<link rel="stylesheet" href="../../codigo/modulos/modal/modal.css">
+<link rel="stylesheet" href="../../codigo/modulos/cambios/cambios.css">
+<link rel="stylesheet" href="../../codigo/modulos/trabajando/trabajando.css">
+<link rel="stylesheet" href="../../codigo/modulos/tabla/tabla.css">
+</head>
+<body>
+<main class="pagina" id="contenido">
+  <h1 class="titulo-pagina">Prueba de las piezas 1.8</h1>
+  <!-- Página solo para pruebas automáticas: una muestra por pieza nueva del estándar. Datos ficticios. -->
+  <form id="formulario" class="tarjeta" data-formkit action="#" method="post">
+    <!-- Dos campos en un renglón: una opción larga ensancha su campo (FRM-88). -->
+    <div class="fila">
+      <div class="campo" data-campo="area" data-uso="Prueba.">
+        <label class="etiqueta" for="area">Área</label>
+        <select class="control select" id="area" name="area" autocomplete="off">
+          <option value="">Elige</option>
+          <option value="corta">Oficina</option>
+          <option value="larga">Dirección General de Zonas Urbanas Arboladas y Gestión de la Infraestructura Verde de Prueba</option>
+        </select>
+      </div>
+      <div class="campo" data-campo="clave" data-uso="Prueba.">
+        <label class="etiqueta" for="clave">Clave</label>
+        <input class="control" id="clave" name="clave" type="text" autocomplete="off">
+      </div>
+    </div>
+    <!-- Texto largo que crece solo hasta el tope (FRM-15). -->
+    <div class="campo" data-campo="observaciones" data-uso="Prueba.">
+      <label class="etiqueta" for="observaciones">Observaciones</label>
+      <textarea class="control control-texto" id="observaciones" name="observaciones" maxlength="5000" autocomplete="off"></textarea>
+    </div>
+    <!-- Archivo: lo elegido dice que se subirá al enviar (FRM-52). -->
+    <div class="campo" data-campo="oficio" data-uso="Prueba." data-max="1" data-extensiones="pdf">
+      <span class="etiqueta" id="et-oficio">Subir el oficio (PDF)</span>
+      <div data-archivos>
+        <button type="button" class="zona-carga" aria-labelledby="et-oficio"><svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg><span class="zona-carga-texto">Elegir archivo</span><span class="zona-carga-limite" data-limite-texto></span></button>
+        <input type="file" hidden>
+        <div data-rechazos></div>
+        <ul class="lista-arch"></ul>
+      </div>
+    </div>
+    <!-- El botón con icono conserva el icono mientras dice «Enviando…» (FRM-37). -->
+    <div class="acciones"><button type="submit" class="btn btn-primario" data-accion="enviar"><svg class="icono" aria-hidden="true"><use href="#i-ok"></use></svg>Guardar registro</button></div>
+  </form>
+
+  <!-- Diálogo de captura con cambios sin guardar (FRM-89). -->
+  <button type="button" class="btn btn-secundario" id="abre-registro" data-abre-dialogo="d-registro">Editar registro</button>
+  <dialog class="dialogo" id="d-registro" data-cambios aria-labelledby="t-registro">
+    <h2 class="titulo-bloque dialogo-titulo" id="t-registro">Editar registro EJ-001</h2>
+    <form id="form-registro" data-formkit action="#" method="post">
+      <div class="campo" data-campo="nota" data-uso="Prueba.">
+        <label class="etiqueta" for="nota">Nota</label>
+        <input class="control" id="nota" name="nota" type="text" autocomplete="off">
+      </div>
+      <div class="acciones"><button type="submit" class="btn btn-primario" data-accion="enviar">Guardar nota</button></div>
+    </form>
+    <div class="dialogo-cierre"><button type="button" class="btn btn-secundario" id="cierra-registro" data-cierra-dialogo>Cerrar</button></div>
+  </dialog>
+
+  <!-- Tabla con «Ordenar por» (FRM-91). -->
+  <div class="tabla-marco" data-tabla data-clave="folio" id="marco">
+    <label class="etiqueta" for="orden">Ordenar por</label>
+    <select class="control select" id="orden" data-tabla-ordenar autocomplete="off">
+      <option value="recientes" data-columna="Fecha" data-sentido="desc">Registrados recientemente</option>
+      <option value="antiguos" data-columna="Fecha" data-sentido="asc">Más antiguos</option>
+      <option value="editados" data-atributo="editado" data-sentido="desc">Editados recientemente</option>
+    </select>
+    <table class="tabla"><caption class="tabla-titulo">Registros</caption>
+      <thead><tr><th scope="col" data-ordenable>Folio</th><th scope="col" data-ordenable>Fecha</th></tr></thead>
+      <tbody>
+        <tr data-folio="EJ-001" data-editado="2026-03-01T10:00"><td>EJ-001</td><td>05/01/2026</td></tr>
+        <tr data-folio="EJ-002" data-editado="2026-01-20T10:00"><td>EJ-002</td><td>15/02/2026</td></tr>
+        <tr data-folio="EJ-003" data-editado="2026-02-10T10:00"><td>EJ-003</td><td>10/01/2026</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<script src="correcciones-18-config.js"></script>
+<script src="../../codigo/js/validaciones.config.js"></script>
+<script src="../../codigo/js/iconos.js"></script>
+<script src="../../codigo/js/formkit.core.js"></script>
+<script src="../../codigo/modulos/archivos/archivos.js"></script>
+<script src="../../codigo/modulos/modal/modal.js"></script>
+<script src="../../codigo/modulos/cambios/cambios.js"></script>
+<script src="../../codigo/modulos/trabajando/trabajando.js"></script>
+<script src="../../codigo/modulos/tabla/tabla.js"></script>
+</body>
+</html>

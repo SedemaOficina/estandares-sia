@@ -1,6 +1,6 @@
 /* =========================================================
    configuracion-una-pagina.js · Ajustes de ESTA plantilla
-   Se carga antes que el núcleo. Sólo lo que cambia respecto a la
+   Se carga antes que el núcleo. Solo lo que cambia respecto a la
    configuración única; aquí, cómo se envía (simulación).
    ========================================================= */
 window.FORMKIT_CONFIG = {};

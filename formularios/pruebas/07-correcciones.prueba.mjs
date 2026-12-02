@@ -15,7 +15,10 @@
    De 1.7.0, sobre pruebas/paginas/correcciones-17.html: mayúsculas, enteros
    y miles al escribir, unidad antes del número con el foco en el grupo,
    pestañas anidadas, catálogo que llega después, condiciones de repetibles
-   en el servidor y comprobar-formulario --apps-script.
+   en el servidor y comprobar-formulario --apps-script. De 1.8.0, sobre
+   pruebas/paginas/correcciones-18.html: el campo que no cabe se ensancha,
+   el texto largo crece hasta su tope, «Se subirá al enviar», el icono del
+   botón con «Enviando…», cambios sin guardar, aviso «trabajando» y «Ordenar por».
    ========================================================= */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -800,7 +803,7 @@ test('mayúsculas, sólo enteros y separador de miles al escribir; el dato viaja
   await p.fill('#monto', '12,5,0'); await p.keyboard.press('Tab');
   assert.equal(await error(p, 'monto'), '', 'las comas se toman como separador de miles');
   await p.fill('#monto', 'mil'); await p.keyboard.press('Tab');
-  assert.match(await error(p, 'monto'), /sólo números/, 'lo que no es número es un error, aunque el campo no declare data-formato');
+  assert.match(await error(p, 'monto'), /solo números/, 'lo que no es número es un error, aunque el campo no declare data-formato');
   await p.fill('#monto', '26981.30');
   /* Un valor que escribe la página (por ejemplo, un convertidor) se agrupa al avisar el cambio. */
   await p.evaluate(() => { const c = document.getElementById('superficie'); c.value = '20000.00'; c.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -871,7 +874,7 @@ test('servidor: las condiciones dentro de un grupo repetible se leen fila por fi
   const r = validaPayload({ datos: { 'g.0.tipo': 'A', 'g.1.tipo': 'A', 'g.1.cantidad': 'abc', 'g.2.tipo': 'B', 'g.2.cantidad': '5', 'g.3.tipo': 'A', 'g.3.cantidad': '12,500', 'g.4.tipo': 'A', 'g.4.cantidad': '1.5', nombre: 'Juan pérez' }, meta: { idempotencia: 'x' } }, esquema);
   const de = (c) => r.errores.filter((e) => e.campo === c).map((e) => e.mensaje);
   assert.match(de('g.0.cantidad').join(), /Completa/, 'fila 0: tipo A sin cantidad se exige (con 1.6.4 pasaba)');
-  assert.match(de('g.1.cantidad').join(), /sólo números/, 'fila 1: formato revisado');
+  assert.match(de('g.1.cantidad').join(), /solo números/, 'fila 1: formato revisado');
   assert.deepEqual(de('g.2.cantidad'), [], 'fila 2: tipo B no pide cantidad');
   assert.ok(!('g.2.cantidad' in r.datos) && r.senales.some((s) => s.includes('g.2.cantidad')), 'y lo que llegó se descarta con una señal');
   assert.equal(r.datos['g.3.cantidad'], '12500', 'la coma de miles se quita');
@@ -899,4 +902,161 @@ test('comprobar-formulario --apps-script: guiones y estilos dentro del HTML se a
   assert.match(con.stdout, /! Apps Script: 1 <script> y 1 <style>/, 'y queda como aviso');
   assert.equal(mal.status, 1, 'un manejador en línea sigue fallando');
   assert.match(mal.stdout, /onclick= en <input>/);
+});
+
+/* ----- Versión 1.8.0: reglas de interfaz aprendidas en los sistemas de captura interna ----- */
+
+const abre18 = (perfil = PERFILES.escritorio) => abrePagina(navegador, servidor.url, 'pruebas/paginas/correcciones-18.html', { contexto: perfil.contexto });
+
+test('una opción larga ensancha su campo al renglón completo y lleva el texto en title; una corta lo devuelve (FRM-88)', async () => {
+  const p = await abre18();
+  const estado = () => p.evaluate(() => ({ ancho: document.querySelector('[data-campo="area"]').hasAttribute('data-ancho-completo'), titulo: document.getElementById('area').getAttribute('title'), columnas: getComputedStyle(document.querySelector('[data-campo="area"]')).gridColumn }));
+  await p.selectOption('#area', 'larga');
+  const largo = await estado();
+  assert.ok(largo.ancho, 'la opción larga no cabe: el campo toma el renglón');
+  assert.match(largo.titulo, /^Dirección General de Zonas Urbanas/, 'y lleva el texto completo en title');
+  assert.equal(largo.columnas, '1 / -1');
+  await p.selectOption('#area', 'corta');
+  const corto = await estado();
+  assert.ok(!corto.ancho, 'la corta cabe: vuelve a su columna');
+  assert.equal(corto.titulo, null, 'y el title que puso el núcleo se quita');
+  await p.fill('#clave', 'X'.repeat(90)); await p.keyboard.press('Tab');
+  assert.ok(await p.locator('[data-campo="clave"]').evaluate((el) => el.hasAttribute('data-ancho-completo')), 'un texto escrito que no cabe también ensancha su campo');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('el texto largo crece sin barra hasta el 60 % de la pantalla y solo después se desplaza (FRM-15)', async () => {
+  const p = await abre18();
+  const mide = () => p.locator('#observaciones').evaluate((t) => ({ alto: t.clientHeight, contenido: t.scrollHeight, desplaza: getComputedStyle(t).overflowY, tope: t.hasAttribute('data-tope'), pantalla: innerHeight }));
+  await p.fill('#observaciones', 'Renglón de prueba.\n'.repeat(6));
+  const poco = await mide();
+  assert.ok(poco.contenido <= poco.alto + 1, `con poco texto todo se ve: ${JSON.stringify(poco)}`);
+  assert.equal(poco.desplaza, 'hidden', 'sin barra');
+  await p.fill('#observaciones', 'Renglón de prueba.\n'.repeat(80));
+  const mucho = await mide();
+  assert.ok(mucho.alto <= mucho.pantalla * 0.6 + 2 && mucho.alto >= mucho.pantalla * 0.6 - 20, `el alto se detiene en el tope: ${JSON.stringify(mucho)}`);
+  assert.ok(mucho.tope && mucho.desplaza === 'auto', 'pasado el tope, desplazamiento');
+  await p.context().close();
+});
+
+test('el archivo elegido dice que se subirá al enviar, y el icono del botón sobrevive a «Enviando…» (FRM-52, FRM-37)', async () => {
+  const p = await abre18();
+  await p.setInputFiles('[data-campo="oficio"] input[type="file"]', { name: 'oficio.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%prueba\n') });
+  await p.waitForFunction(() => document.querySelector('.arch-estado'));
+  assert.match(await p.locator('.arch-estado').textContent(), /^Se subirá al enviar · /);
+  await p.evaluate(() => { window.__espera = 600; });
+  await p.click('#formulario [data-accion="enviar"]');
+  await p.waitForFunction(() => document.querySelector('#formulario [data-accion="enviar"]').getAttribute('aria-busy') === 'true');
+  const enviando = await p.locator('#formulario [data-accion="enviar"]').evaluate((b) => ({ texto: b.textContent.trim(), icono: !!b.querySelector('svg use') }));
+  assert.deepEqual(enviando, { texto: 'Enviando…', icono: true }, 'el icono sigue mientras dice «Enviando…»');
+  await p.waitForFunction(() => window.__enviados === 1);
+  await p.waitForFunction(() => !document.querySelector('#formulario [data-accion="enviar"]').hasAttribute('aria-busy'));
+  const despues = await p.locator('#formulario [data-accion="enviar"]').evaluate((b) => ({ texto: b.textContent.trim(), icono: !!b.querySelector('svg use') }));
+  assert.deepEqual(despues, { texto: 'Guardar registro', icono: true }, 'y regresa con su texto y su icono');
+  assert.equal(await p.evaluate(() => Object.values(FormKit.config.mensajes).filter((m) => typeof m === 'string' && /sólo/i.test(m)).length), 0, 'ningún mensaje de pantalla dice «sólo» (FRM-73)');
+  await p.context().close();
+});
+
+test('cambios sin guardar: Escape, el botón y el velo muestran la barra; sin cambios o tras guardar cierra directo (FRM-89)', async () => {
+  for (const perfil of [PERFILES.escritorio, PERFILES.movil]) {
+    const p = await abre18(perfil);
+    const abierto = () => p.evaluate(() => document.getElementById('d-registro').open);
+    const barra = () => p.locator('#d-registro .cambios-barra').count();
+    await p.click('#abre-registro');
+    await p.keyboard.press('Escape');
+    assert.equal(await abierto(), false, `${perfil.nombre}: sin cambios, Escape cierra`);
+    await p.click('#abre-registro');
+    await p.fill('#nota', 'Nota de prueba');
+    await p.keyboard.press('Escape');
+    assert.equal(await abierto(), true, `${perfil.nombre}: con cambios, Escape no cierra`);
+    assert.equal(await barra(), 1, 'muestra la barra dentro del diálogo');
+    assert.equal(await p.evaluate(() => document.activeElement.textContent), 'Seguir editando', 'el foco va a la salida segura');
+    assert.equal(await p.locator('#d-registro .cambios-barra').getAttribute('role'), 'alert');
+    await p.click('[data-cambios-seguir]');
+    assert.equal(await barra(), 0, '«Seguir editando» quita la barra');
+    assert.equal(await p.inputValue('#nota'), 'Nota de prueba', 'y conserva lo escrito');
+    await p.click('#cierra-registro');
+    assert.equal(await abierto(), true, 'el botón de cerrar también pregunta');
+    await p.click('[data-cambios-seguir]');
+    if (perfil === PERFILES.escritorio) {
+      await p.mouse.click(5, 5);
+      assert.ok(await abierto() && await barra() === 1, 'el clic en el velo también pregunta');
+    } else await p.click('#cierra-registro');
+    await p.click('[data-cambios-cerrar]');
+    assert.equal(await abierto(), false, '«Cerrar sin guardar» cierra');
+    await p.click('#abre-registro');
+    assert.equal(await barra(), 0, 'al volver a abrir no hay barra');
+    await p.fill('#nota', 'Otra nota');
+    await p.click('#form-registro [data-accion="enviar"]');
+    await p.waitForFunction(() => window.__enviados === 1);
+    await p.click('#cierra-registro');
+    assert.equal(await abierto(), false, 'tras guardar, cerrar no pregunta');
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('aviso «trabajando»: no se cierra con Escape, anuncia, muestra la palomita y se quita solo; con una falla se quita y el error sigue (FRM-90)', async () => {
+  const p = await abre18();
+  await p.focus('#clave');
+  await p.evaluate(() => { window.__t = FormKit.trabajando({ tipo: 'archivos', texto: 'Subiendo 2 archivos…' }); });
+  const aviso = p.locator('dialog.trabajando');
+  assert.equal(await aviso.getAttribute('aria-busy'), 'true');
+  assert.match(await p.locator('.trabajando-detalle').textContent(), /No cierres esta ventana/);
+  assert.equal(await p.locator('.trabajando-flecha').count(), 1, 'archivos: hoja con flecha');
+  await p.keyboard.press('Escape');
+  assert.ok(await aviso.evaluate((d) => d.open), 'Escape no lo quita mientras trabaja');
+  await p.mouse.click(5, 5);
+  assert.ok(await aviso.evaluate((d) => d.open), 'un clic tampoco');
+  assert.equal(await p.evaluate(() => document.getElementById('clave').matches(':focus') || document.getElementById('clave').inert || !!document.getElementById('clave').closest('[inert]')), false, 'lo de atrás no se usa mientras trabaja');
+  await p.evaluate(() => { window.__t.texto('Subiendo 1 de 2…'); });
+  assert.equal(await p.locator('.trabajando-texto').textContent(), 'Subiendo 1 de 2…');
+  await p.evaluate(() => { window.__fin = false; window.__t.listo('Se subieron 2 archivos.', { ms: 300 }).then(() => { window.__fin = true; }); });
+  assert.equal(await aviso.getAttribute('data-estado'), 'listo');
+  assert.equal(await p.locator('.trabajando-ok').evaluate((el) => getComputedStyle(el).display), 'block', 'éxito con palomita');
+  assert.equal(await p.locator('.trabajando-flecha').evaluate((el) => getComputedStyle(el).display), 'none');
+  await p.waitForFunction(() => window.__fin === true);
+  assert.equal(await p.locator('dialog.trabajando').count(), 0, 'se quita solo');
+  assert.ok(await p.evaluate(() => document.activeElement.id === 'clave'), 'el foco vuelve a donde estaba');
+  await p.evaluate(() => { window.__t = FormKit.trabajando({ texto: 'Asignando número…' }); });
+  assert.equal(await p.locator('.trabajando-giro').count(), 1, 'lo demás: círculo que gira');
+  await p.evaluate(() => { window.__t.listo('Número asignado.', { ms: 60000 }); });
+  await p.locator('dialog.trabajando').click();
+  assert.equal(await p.locator('dialog.trabajando').count(), 0, 'el éxito se quita con un clic');
+  const falla = await p.evaluate(async () => { try { await FormKit.trabajando.durante(Promise.reject(new Error('sin red')), { texto: 'Guardando…', exito: 'Guardado.' }); return null; } catch (e) { return { mensaje: e.message, aviso: !!document.querySelector('dialog.trabajando') }; } });
+  assert.deepEqual(falla, { mensaje: 'sin red', aviso: false }, 'una falla quita el aviso y el error sigue su camino');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('el aviso «trabajando» no anima con movimiento reducido (FRM-90, FRM-65)', async () => {
+  const p = await abre18({ contexto: { ...PERFILES.escritorio.contexto, reducedMotion: 'reduce' } });
+  await p.evaluate(() => { FormKit.trabajando({ tipo: 'archivos', texto: 'Subiendo…' }); FormKit.trabajando({ texto: 'Asignando…' }); });
+  await p.waitForTimeout(100);
+  const anim = await p.evaluate(() => [...document.querySelectorAll('.trabajando-flecha, .trabajando-giro')].map((el) => el.getAnimations().filter((a) => a.playState === 'running').length));
+  assert.deepEqual(anim, [0, 0], 'sin animación en curso');
+  assert.ok(await p.locator('.trabajando-flecha').first().evaluate((el) => getComputedStyle(el).opacity === '1'), 'la flecha queda fija y visible');
+  await p.context().close();
+});
+
+test('«Ordenar por»: por columna o por un dato oculto, se conserva al repintar y se sincroniza con el encabezado (FRM-91)', async () => {
+  const p = await abre18();
+  const folios = () => p.locator('#marco tbody tr').evaluateAll((t) => t.map((x) => x.dataset.folio));
+  assert.deepEqual(await folios(), ['EJ-002', 'EJ-003', 'EJ-001'], 'la vista elegida al cargar ya ordena (registrados recientemente)');
+  assert.equal(await p.locator('#marco th:nth-child(2)').getAttribute('aria-sort'), 'descending');
+  await p.selectOption('#orden', 'antiguos');
+  assert.deepEqual(await folios(), ['EJ-001', 'EJ-003', 'EJ-002']);
+  await p.selectOption('#orden', 'editados');
+  assert.deepEqual(await folios(), ['EJ-001', 'EJ-003', 'EJ-002'], 'por el dato oculto data-editado');
+  assert.deepEqual(await p.locator('#marco th').evaluateAll((t) => t.map((x) => x.getAttribute('aria-sort'))), ['none', 'none'], 'ningún encabezado dice un orden que no es el suyo');
+  /* Una fila nueva llega al repintar: va a su lugar en la vista elegida. */
+  await p.evaluate(() => { const m = document.getElementById('marco'); const tr = document.createElement('tr'); tr.dataset.folio = 'EJ-009'; tr.dataset.editado = '2026-04-01T10:00'; tr.innerHTML = '<td>EJ-009</td><td>01/01/2026</td>'; m.querySelector('tbody').appendChild(tr); m.dispatchEvent(new CustomEvent('formkit:tabla')); });
+  assert.deepEqual(await folios(), ['EJ-009', 'EJ-001', 'EJ-003', 'EJ-002'], 'la vista se conserva al repintar');
+  await p.click('#marco th:nth-child(2) button');
+  assert.equal(await p.inputValue('#orden'), 'antiguos', 'ordenar desde el encabezado pone el menú en la vista que coincide');
+  await p.click('#marco th:nth-child(1) button');
+  assert.equal(await p.inputValue('#orden'), '', 'o en blanco si ninguna coincide');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
 });

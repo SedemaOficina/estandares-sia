@@ -1,5 +1,29 @@
 # Historial de cambios
 
+## 1.8.0 · 2026-12-02
+
+Reglas de interfaz aprendidas en los sistemas de captura interna de la Secretaría, aprobadas el 2 dic 2026 para subirse al estándar en lugar de resolverse en cada proyecto. Dos módulos nuevos, cuatro piezas del núcleo, una vista en la tabla y la ortografía de «solo».
+
+**Cambios sin guardar (módulo nuevo `cambios`, FRM-89).** Un diálogo de captura con `data-cambios` toma su huella al abrirse; si al cerrarlo (Escape, botón o clic fuera) cambió, muestra dentro una barra ámbar con «Seguir editando», que recibe el foco, y «Cerrar sin guardar». Tras un envío recibido la huella se vuelve a tomar. Un formulario de página con `data-cambios` pide confirmación al navegador antes de salir.
+
+**Aviso de operación en curso (módulo nuevo `trabajando`, FRM-90).** `FormKit.trabajando()` y `FormKit.trabajando.durante(promesa)`: aviso grande al centro y encima de todo mientras una operación tarda, que no se cierra con Escape ni con un clic; hoja con flecha que sube para archivos y círculo que gira para lo demás, sin animación con movimiento reducido. El éxito va en el mismo lugar, con palomita, y se quita solo o con un clic. Si la operación falla, el aviso se quita y el error va donde siempre.
+
+**Núcleo.**
+- El texto largo crece solo hasta el 60 % del alto de la pantalla (`field-sizing: content` con respaldo) y solo después aparece la barra (FRM-15). Antes crecía sin tope.
+- Un campo de una línea que comparte renglón y cuyo texto ya no cabe se ensancha al renglón completo y lleva el texto en `title` (`data-ancho-completo`, FRM-88 nueva).
+- `FormKit.textoBoton()` cambia el texto de un botón sin quitarle el icono. «Enviando…» borraba el icono del botón de enviar y, al regresar, el botón volvía sin él (FRM-37).
+- Cada archivo listo dice «Se subirá al enviar · peso», no solo el peso: lo elegido todavía no sube (FRM-52). Una captura interna que guarda lo cambia a «al guardar» en la configuración.
+
+**Tabla.** Menú «Ordenar por» (`select data-tabla-ordenar`) con las vistas que se usan: por columna o por un dato de la fila que no se muestra (`data-atributo`, como «editados recientemente»). Se conserva al repintar y se sincroniza con el orden por encabezado (FRM-91 nueva).
+
+**«solo» sin tilde en la pantalla (FRM-73).** Los mensajes, las plantillas y los comentarios del código dicen «solo», como pide la ortografía vigente («Escribe solo números»). Los documentos conservan su redacción.
+
+**Guía visual.** Fichas vivas de «Cambios sin guardar» y «Aviso de operación en curso»; la tabla de muestra trae «Ordenar por». La casilla «es una consulta o captura interna» de «¿Qué necesito?» suma los dos módulos.
+
+**Pruebas.** Siete casos nuevos en `07-correcciones`, sobre la página nueva `pruebas/paginas/correcciones-18.html`, y cinco mutaciones nuevas en `npm run mutaciones`. Se pusieron al día dos mutaciones cuyo texto ya no existía desde 1.7.0 (P38 y A1-14 servidor).
+
+**Si tu proyecto** pintaba su propio «Cargando…» al centro, cambiaba el texto del botón con `textContent`, preguntaba con `confirm()` antes de cerrar un diálogo o comparaba a mano si el formulario había cambiado, puede quitarlo y usar estas piezas. Si comparaba en sus pruebas el texto «sólo» de un mensaje del estándar, ahora es «solo».
+
 ## 1.7.0 · 2026-11-04
 
 Lo que encontró el Control de compensaciones ambientales (DGEIRA), aprobado por la Secretaría el 3 nov 2026 para subirse al estándar en lugar de rodearse en el proyecto. Ocho cambios: tres piezas nuevas en el núcleo, tres fallas corregidas, una variante de estilo y una bandera de la herramienta de comprobación.

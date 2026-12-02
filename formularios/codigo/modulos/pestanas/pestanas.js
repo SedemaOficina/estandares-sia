@@ -3,14 +3,14 @@
 
    Pestañas (patrón ARIA tabs): una lista de botones con role="tab" y un
    panel por pestaña. Teclado: flechas izquierda/derecha mueven y activan,
-   Inicio/Fin saltan a los extremos; sólo la pestaña activa está en el orden
+   Inicio/Fin saltan a los extremos; solo la pestaña activa está en el orden
    de tabulación (tabindex rotatorio). CUÁNDO: vistas alternativas del mismo
    contenido (consulta interna, ayuda). CUÁNDO NO: para dividir un
    formulario en partes que deben llenarse todas —eso son pasos—, porque lo
    que está en una pestaña no activa pasa inadvertido.
 
    Grupos anidados: un grupo puede ir dentro del panel de otro; cada uno
-   atiende sólo sus pestañas (las de su propia lista) y sus paneles.
+   atiende solo sus pestañas (las de su propia lista) y sus paneles.
 
    Contrato HTML:
      <div class="pestanas" data-pestanas>
@@ -34,14 +34,14 @@
       for (const cont of $$('[data-pestanas]')) {
         if (cont.dataset.listo !== undefined) continue; /* ya iniciado por otro formulario de la página */
         cont.dataset.listo = '';
-        /* Sólo las pestañas propias: las de un grupo anidado en uno de sus paneles son de ése. */
+        /* Solo las pestañas propias: las de un grupo anidado en uno de sus paneles son de ése. */
         const tabs = $$('[role="tab"]', cont).filter((t) => t.closest('[data-pestanas]') === cont);
         /* Si las pestañas no caben, el borde del lado que tiene más se desvanece: se nota que hay
            más y que la lista se desliza. */
         const lista = tabs.length ? tabs[0].closest('[role="tablist"]') : null;
         const desborde = () => { const max = lista.scrollWidth - lista.clientWidth; lista.toggleAttribute('data-mas-antes', lista.scrollLeft > 1); lista.toggleAttribute('data-mas-despues', lista.scrollLeft < max - 1); };
         if (lista) { lista.addEventListener('scroll', desborde, { passive: true }); window.addEventListener('resize', desborde); setTimeout(desborde, 0); }
-        /* anunciar: sólo cuando la persona cambia de pestaña; al cargar la página no se dice nada. */
+        /* anunciar: solo cuando la persona cambia de pestaña; al cargar la página no se dice nada. */
         const activa = (tab, foco = true, anunciar = true) => {
           for (const t of tabs) {
             const es = t === tab;
@@ -51,7 +51,7 @@
             if (panel) panel.hidden = !es;
           }
           if (foco) tab.focus();
-          /* La pestaña elegida se ve completa aunque la lista se deslice (sólo de lado: la página no se mueve). */
+          /* La pestaña elegida se ve completa aunque la lista se deslice (solo de lado: la página no se mueve). */
           if (lista) {
             const dx = tab.getBoundingClientRect().left - lista.getBoundingClientRect().left;
             if (dx < 0) lista.scrollLeft += dx; else if (dx + tab.offsetWidth > lista.clientWidth) lista.scrollLeft += dx + tab.offsetWidth - lista.clientWidth;

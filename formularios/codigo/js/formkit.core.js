@@ -1,5 +1,5 @@
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.7.0
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.8.0
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -12,7 +12,7 @@
    visibilidad condicional, validación individual y cruzada con el momento
    acordado (decisión C5), resumen de errores con foco, borrador local, envío
    sin duplicados y registro de módulos. Todo lo demás es un módulo opcional
-   (codigo/modulos/*) que se carga sólo si el formulario lo usa.
+   (codigo/modulos/*) que se carga solo si el formulario lo usa.
 
    Sin dependencias, sin manejadores en línea (eventos por delegación), sin
    valores fijos (todo viene de la configuración). Script clásico para que
@@ -41,7 +41,7 @@
   const esBorrador = (b) => !!b && typeof b === 'object' && typeof b.v === 'string' && typeof b.t === 'number' && !!b.datos && typeof b.datos === 'object';
   const vencido = (t, ttlDias) => Date.now() - t > ttlDias * MS_POR_DIA || t > Date.now() + MS_POR_DIA;
   /* Al abrir cualquier formulario se borran los borradores vencidos de todo el sitio, no
-     sólo el suyo: en un equipo compartido no queda nada de nadie más allá de su caducidad. */
+     solo el suyo: en un equipo compartido no queda nada de nadie más allá de su caducidad. */
   let purgado = false;
   function purgaBorradoresVencidos(ttlDias) {
     if (purgado) return;
@@ -92,7 +92,7 @@
   }
 
   /* Fusión profunda de la configuración base con los ajustes del formulario
-     (window.FORMKIT_CONFIG): el formulario sólo escribe lo que cambia. */
+     (window.FORMKIT_CONFIG): el formulario solo escribe lo que cambia. */
   function fusiona(base, extra) {
     if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return extra === undefined ? base : extra;
     const out = Array.isArray(base) ? [...base] : { ...base };
@@ -101,13 +101,25 @@
   }
 
   /* localStorage puede no existir o lanzar (ventana privada). El formulario
-     funciona sin él: sólo pierde el borrador y las sugerencias. */
+     funciona sin él: solo pierde el borrador y las sugerencias. */
   const memoria = new Map();
   const almacen = {
     lee(k) { try { return global.localStorage.getItem(k); } catch (e) { return memoria.has(k) ? memoria.get(k) : null; } },
     escribe(k, v) { try { global.localStorage.setItem(k, v); return true; } catch (e) { memoria.set(k, v); return false; } },
     borra(k) { try { global.localStorage.removeItem(k); } catch (e) { /* sin almacén */ } memoria.delete(k); }
   };
+
+  /* Cambia el texto de un botón sin quitarle sus iconos (FRM-37): «Guardar» → «Guardando…»
+     y de regreso. Con textContent el icono desaparecía. Devuelve el texto anterior. */
+  function textoBoton(b, texto) {
+    const nodos = []; const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('svg,.solo-lector')) nodos.push(n);
+    const anterior = nodos.map((n) => n.textContent).join('').trim();
+    const nuevo = document.createTextNode(texto);
+    if (nodos.length) { nodos[0].replaceWith(nuevo); for (const n of nodos.slice(1)) n.remove(); }
+    else b.appendChild(nuevo);
+    return anterior;
+  }
 
   /* Icono del sprite: <svg class="icono"><use href="#i-nombre"></use></svg> */
   function icono(nombre, clase = 'icono') {
@@ -134,7 +146,7 @@
   }
 
   /* ---------- Anuncios para lector de pantalla ----------
-     Todo anuncio también se ve (FRM-40): lo que sólo oye el lector no existe
+     Todo anuncio también se ve (FRM-40): lo que solo oye el lector no existe
      para quien ve la pantalla. anuncia(texto, { visible: elemento }) escribe
      el texto también en ese elemento y lo muestra; sin él, lo anunciado ya
      debe estar en pantalla. El segundo argumento también puede ser true
@@ -201,7 +213,7 @@
 
   /* ---------- Registro de módulos ----------
      Un módulo declara el selector que lo activa y una función iniciar(form,
-     ctx). El núcleo lo llama sólo si el formulario contiene ese selector. */
+     ctx). El núcleo lo llama solo si el formulario contiene ese selector. */
   const modulos = new Map();
   function registra(nombre, def) { modulos.set(nombre, def); }
 
@@ -218,7 +230,7 @@
        FORMKIT_OPCIONES después de cargar lo ve aplicado) y una segunda llamada
        a iniciar le suma las suyas aparte, sin tocar las globales que comparten
        otros formularios. Encima, lo que escriben los módulos (el acuse
-       encadena alEnviar), sólo para este formulario. */
+       encadena alEnviar), solo para este formulario. */
     const base = opciones;
     const extra = {};
     const deModulos = {};
@@ -285,7 +297,7 @@
       if (t === 'casilla') return $('input[type="checkbox"]', el).checked ? 'si' : '';
       const c = controlPrincipal(n);
       if (!c) return '';
-      /* data-miles: la coma sólo separa miles en pantalla; el dato viaja sin ella. */
+      /* data-miles: la coma solo separa miles en pantalla; el dato viaja sin ella. */
       const v = String(c.value).trim();
       return el.hasAttribute('data-miles') ? v.replace(/,/g, '') : v;
     }
@@ -325,11 +337,11 @@
 
     const esObligatorio = (n) => { const el = envoltura(n); return el.hasAttribute('data-requerido') || controlesDe(n).some((c) => c.required); };
 
-    /* Un campo cuenta sólo si está activo: visible y sin un ancestro
+    /* Un campo cuenta solo si está activo: visible y sin un ancestro
        condicional oculto. El inactivo no se valida, no se revisa y no viaja. */
     function activo(n) {
       let el = envoltura(n);
-      /* Un paso oculto no desactiva sus campos: sólo cambia qué se ve. */
+      /* Un paso oculto no desactiva sus campos: solo cambia qué se ve. */
       while (el && el !== form) { if (el.hidden && !el.hasAttribute('data-paso')) return false; el = el.parentElement; }
       return true;
     }
@@ -407,7 +419,7 @@
       for (const c of controlesDe(n)) {
         const ids = [...deBloque, ayuda && ayuda.textContent.trim() ? ayuda.id : '', err.id].filter(Boolean).join(' ');
         c.setAttribute('aria-describedby', ids);
-        /* aria-required sólo en controles de formulario: un botón (la zona de
+        /* aria-required solo en controles de formulario: un botón (la zona de
            carga de archivos) no lo admite; ahí lo dicen el asterisco y el error. */
         if (esObligatorio(n) && /^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName) && c.type !== 'radio' && c.type !== 'checkbox') c.setAttribute('aria-required', 'true');
         const f = cfg.formatos[el.dataset.formato];
@@ -462,7 +474,44 @@
       const f = cfg.formatos[el.dataset.formato || 'texto'];
       if (cont && area) cont.textContent = `${(f ? f.normaliza(area.value) : area.value).length} / ${area.maxLength}`;
     }
-    function autoAlto(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
+    /* Texto largo que crece solo (FRM-15): con field-sizing lo hace el CSS; donde no existe,
+       aquí. El tope (--alto-texto-max) lo pone max-height; al llegar a él, data-tope da el
+       desplazamiento: antes, nunca hay barra. */
+    const crecePorCss = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+    function autoAlto(area) {
+      if (!crecePorCss) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
+      area.toggleAttribute('data-tope', area.scrollHeight > area.clientHeight + 1);
+    }
+
+    /* Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya
+       no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo
+       en title: nunca se corta lo elegido ni lo escrito (FRM-88). Se mide al cambiar, no
+       mientras se escribe, para que el renglón no salte a media palabra. */
+    let lienzoMedida = null;
+    function anchoDeTexto(c, texto) {
+      lienzoMedida = lienzoMedida || document.createElement('canvas').getContext('2d');
+      const st = getComputedStyle(c);
+      lienzoMedida.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      return lienzoMedida.measureText(texto).width;
+    }
+    function ajustaAncho(c) {
+      const el = c && c.closest && c.closest('[data-campo]');
+      if (!el || !el.parentElement || !el.parentElement.matches('.fila,.fila-3,.fila-2-1')) return;
+      if (!c.matches('select,input[type="text"],input[type="search"],input[type="email"],input[type="url"],input:not([type])')) return;
+      const texto = c.tagName === 'SELECT' ? (c.value && c.selectedOptions[0] ? c.selectedOptions[0].textContent.trim() : '') : c.value;
+      el.toggleAttribute('data-ancho-completo', false);
+      let cabe = true;
+      if (texto) {
+        if (c.tagName === 'SELECT') {
+          const st = getComputedStyle(c);
+          cabe = anchoDeTexto(c, texto) <= c.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+        } else cabe = c.scrollWidth <= c.clientWidth + 1;
+      }
+      el.toggleAttribute('data-ancho-completo', !cabe);
+      /* El title lo pone y lo quita el núcleo; uno escrito en el HTML no se toca. */
+      if (!cabe) { c.title = texto; c.dataset.tituloAuto = ''; } else if (c.dataset.tituloAuto !== undefined) { c.removeAttribute('title'); delete c.dataset.tituloAuto; }
+    }
+    const ajustaAnchos = () => { for (const c of $$('.fila > [data-campo] select, .fila > [data-campo] input, .fila-3 > [data-campo] select, .fila-3 > [data-campo] input, .fila-2-1 > [data-campo] select, .fila-2-1 > [data-campo] input', form)) ajustaAncho(c); };
 
     /* data-miles: un número se ve con separador de miles al salir del campo
        («20000.5» → «20,000.5»); lo que no es un número se deja como está para
@@ -741,7 +790,7 @@
     /* ----- Borrador local -----
        Se activa con data-borrador="clave" en el <form>. Versionado con
        data-borrador-version. Excluye campos data-sensible, los data-sin-borrador (lo que se
-       contesta en cada visita, como el consentimiento) y archivos (éstos, sólo con un proveedor
+       contesta en cada visita, como el consentimiento) y archivos (éstos, solo con un proveedor
        que dé la página: opciones.borradorArchivos, en archivos.js). */
     const claveBorrador = form.dataset.borrador || '';
     const versionBorrador = form.dataset.borradorVersion || '1';
@@ -882,6 +931,7 @@
       aplicaCondicionales();
       for (const s of $$('select', form)) s.toggleAttribute('data-vacio', !s.value);
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); }
+      ajustaAnchos();
     }
     window.addEventListener('pageshow', resincroniza);
 
@@ -901,6 +951,7 @@
       }
       aplicaCondicionales();
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
+      ajustaAnchos();
       if (FormKit.ganchos.restauraBorrador) FormKit.ganchos.restauraBorrador(form, b);
       avisaBorrador('restaura', b);
       /* A la vista: que se recuperó, dónde quedó la persona (lo dicen los módulos, como el de
@@ -1026,11 +1077,11 @@
       const boton = botonEnviar();
       const avisoEnvio = $('[data-estado-envio]', form);
       if (avisoEnvio) avisoEnvio.hidden = true;
-      const textoOriginal = boton ? boton.textContent : '';
+      let textoOriginal = '';
       enviandoAhora = true;
       avisaEnviando(true);
       /* «Enviando…» se ve en el botón y se anuncia: el cambio de texto solo no lo oye el lector. */
-      if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); boton.textContent = M.enviando; }
+      if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); textoOriginal = textoBoton(boton, M.enviando); }
       anuncia(M.enviando);
       const control = new AbortController();
       let plazo = 0;
@@ -1074,7 +1125,7 @@
         clearTimeout(plazo);
         enviandoAhora = false;
         avisaEnviando(false);
-        if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); boton.textContent = textoOriginal; }
+        if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); textoBoton(boton, textoOriginal); }
       }
       /* Recibido. Desde aquí nada cuenta como envío fallido: si la página falla al
          mostrar el acuse, la persona no debe reenviar. El borrador se borra después
@@ -1160,6 +1211,7 @@
         const err = $('.err', el);
         if (e.target.matches('input[type="radio"],input[type="checkbox"],select,input[type="date"],input[type="time"],input[type="file"]')) { if (estadoDe(n).tocado || (err && err.dataset.nivel)) validaYPinta(n); revalidaDependientes(n); revisaResumen(); }
         else if (err && err.dataset.nivel) { validaYPinta(n); revisaResumen(); }
+        ajustaAncho(e.target);
       }
       programaBorrador();
     });
@@ -1183,7 +1235,7 @@
     /* Lo que se ajusta mientras se escribe, antes de validar (fase de captura):
          · data-mayusculas: el texto queda en mayúsculas sin mover el cursor (nombres,
            razones sociales, oficios); el servidor repite la conversión;
-         · data-enteros: sólo dígitos; lo demás se descarta al escribir o pegar (con
+         · data-enteros: solo dígitos; lo demás se descarta al escribir o pegar (con
            data-miles se conserva la coma).
        También en «change»: lo que escribe la página o elige una lista con búsqueda no lanza «input»,
        y un número que escribe la página se ve con sus miles. */
@@ -1290,7 +1342,7 @@
   const FormKit = {
     version: BASE.version,
     config: fusiona(BASE, global.FORMKIT_CONFIG || {}),
-    registra, iniciar, anuncia, aviso, icono, almacen,
+    registra, iniciar, anuncia, aviso, icono, textoBoton, almacen,
     /* FormKit.marcaError(campo, mensaje): pinta el error junto al campo, en el formulario que lo tenga. */
     marcaError: marcaErrorGlobal,
     utilidades: { $, $$, plantilla, pesoTxt, normalizaBusqueda, idUnico, fusiona, fechaHora, relojDe, avisaFicticio },

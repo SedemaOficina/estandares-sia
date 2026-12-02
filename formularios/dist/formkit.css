@@ -1,7 +1,7 @@
 /* GENERADO: núcleo + todos los módulos. Para copiar sólo lo que se usa, toma los archivos de codigo/. */
 /* ===== codigo/css/tokens.css ===== */
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.7.0
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.8.0
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -23,7 +23,7 @@
 /* @bloque variables */
 
 /* ---------- Tipografías autoalojadas ----------
-   Subconjunto latino (cubre á é í ó ú ñ ü ¿ ¡) y sólo los pesos que el
+   Subconjunto latino (cubre á é í ó ú ñ ü ¿ ¡) y solo los pesos que el
    estándar usa: Cabin 600 y 700 para títulos; Roboto 400, 500 y 700 para el
    cuerpo (decisión C12). Sin CDN: el formulario abre sin señal y no le dice
    a un tercero quién lo abrió (FRM-77). font-display:swap evita texto
@@ -43,7 +43,7 @@
      Seis familias y ninguna suelta. Los contrastes de cada par están medidos
      sobre cada fondo real en herramientas/pares-contraste.json.
        guinda → identidad, títulos y la ÚNICA acción principal por pantalla
-       dorado → filetes; como texto sólo en su variante oscura
+       dorado → filetes; como texto solo en su variante oscura
        azul   → lo que se toca y lo que quedó elegido
        rojo   → error: lo que impide continuar; acción destructiva
        ámbar  → atención sin bloqueo: advertencia a la persona y pendiente del proyecto
@@ -81,9 +81,9 @@
   /* Superficies auxiliares */
   --mapa-bg:#E8EAEC;
   --carga-bg:#FCFCFD;
-  --solo-lectura-bg:#F9FAFB; /* campo de solo lectura: se distingue del deshabilitado por el borde, no sólo por el fondo */
+  --solo-lectura-bg:#F9FAFB; /* campo de solo lectura: se distingue del deshabilitado por el borde, no solo por el fondo */
 
-  /* Transparencias derivadas (sólo aquí, nunca sueltas) */
+  /* Transparencias derivadas (solo aquí, nunca sueltas) */
   --velo:rgba(0,0,0,.55);
   --sombra-color:rgba(0,0,0,.12);
   --halo-foco:rgba(26,115,199,.18);
@@ -128,6 +128,8 @@
   --tam-casilla:20px;
   --icono:20px;              /* icono junto a texto */
   --icono-sm:16px;           /* icono dentro de un mensaje de error o ayuda */
+  --icono-trabajando:48px;   /* figura del aviso «trabajando» */
+  --ancho-hoja-trabajando:38px; /* hoja que sube en el aviso «trabajando» */
   --bolita:28px;             /* círculo de la barra de pasos */
   --alto-logo:48px;
   --marca-acuse:64px;
@@ -135,6 +137,7 @@
   --ancho-contenido:calc(var(--ancho-pagina) - 2 * var(--e-pagina)); /* lo que queda dentro de .pagina: cabecera y pie se alinean con él */
   --ancho-lectura:70ch;
   --ancho-dialogo:560px;
+  --ancho-trabajando:420px;  /* aviso «trabajando» al centro */
   --ancho-acuse:460px;
   --ancho-tarjeta-min:230px;
   --ancho-boton-min:96px;
@@ -142,6 +145,7 @@
   --alto-mapa:clamp(260px, 45vh, 420px);
   --alto-lista-max:320px;
   --alto-texto-min:130px;
+  --alto-texto-max:60vh;     /* el texto largo crece con lo escrito hasta 60 % de la pantalla; después, desplazamiento */
   --alto-barra-fija:150px;
   --alto-barra-fija-movil:112px;
   --alto-tooltip-max:200px;
@@ -166,6 +170,7 @@
   --dur-rapida:.15s;
   --dur-media:.3s;
   --dur-nula:.01ms;
+  --dur-trabajando:1.2s;     /* una vuelta del aviso «trabajando» */
 
   /* ---------- Opacidad ---------- */
   --op-inactivo:.45;
@@ -350,7 +355,7 @@ a{color:var(--azul)}
   transform:translateY(-200%);
 }
 
-/* Texto sólo para lector de pantalla: sigue en el árbol de accesibilidad. */
+/* Texto solo para lector de pantalla: sigue en el árbol de accesibilidad. */
 .solo-lector{
   position:absolute;
   width:var(--b-1);
@@ -469,7 +474,10 @@ a{color:var(--azul)}
 /* El campo de fecha de iPhone trae un ancho mínimo propio y se salía de la
    tarjeta; sin la apariencia del sistema respeta el ancho de la columna. */
 .control[type="date"],.control[type="time"]{-webkit-appearance:none;appearance:none;text-align:left}
-.control-texto{min-height:var(--alto-texto-min);overflow:hidden;line-height:var(--interlineado-cuerpo);resize:none}
+/* Texto largo: crece solo con lo escrito (field-sizing; formkit.core.js da el respaldo
+   donde no existe) hasta --alto-texto-max; solo pasado el tope aparece desplazamiento. */
+.control-texto{min-height:var(--alto-texto-min);max-height:var(--alto-texto-max);overflow:hidden;field-sizing:content;line-height:var(--interlineado-cuerpo);resize:none}
+.control-texto[data-tope]{overflow-y:auto}
 .control-corto{max-width:var(--ancho-tarjeta-min)}
 
 /* El select se dibuja igual que los demás campos. La flecha es un borde
@@ -626,7 +634,7 @@ a{color:var(--azul)}
 
 /* ---------- Avisos ----------
    Un aviso es algo que hay que leer, no una alarma: neutro con filete. El
-   rojo es sólo para lo que impide continuar; el verde, para que el sistema
+   rojo es solo para lo que impide continuar; el verde, para que el sistema
    confirme; el ámbar, para atención sin bloqueo. Lleva siempre el icono de
    su tono y palabras; el que pasa de una frase lleva título (.aviso-titulo),
    que dice de un vistazo si algo salió bien, quedó pendiente o se rechazó. */
@@ -676,7 +684,7 @@ a{color:var(--azul)}
 .resumen-errores-lista li{padding:var(--e-1) 0} /* separa los enlaces para cumplir los 24 px de WCAG 2.5.8 */
 .resumen-errores-enlace{font-weight:var(--peso-semi);color:var(--error)}
 /* «Borrador guardado»: el sistema avisa en verde, discreto, con aria-live. Su renglón está
-   reservado y sólo cambia la opacidad: aparecer y desaparecer no mueve el formulario (un clic
+   reservado y solo cambia la opacidad: aparecer y desaparecer no mueve el formulario (un clic
    a media aparición caía en otro lugar). */
 .guardado{min-height:calc(var(--t-sm) * var(--interlineado-cuerpo) + var(--e-2));padding-bottom:var(--e-2);font-size:var(--t-sm);color:var(--ok);opacity:0;transition:opacity var(--dur-media)}
 
@@ -767,7 +775,7 @@ a{color:var(--azul)}
 .err[data-nivel="advertencia"]{color:var(--pend-txt)}
 
 /* Solo lectura frente a deshabilitado: ambos se distinguen del campo normal
-   y entre sí sin depender sólo del color. Solo lectura: borde discontinuo,
+   y entre sí sin depender solo del color. Solo lectura: borde discontinuo,
    texto pleno, se puede seleccionar y se envía. Deshabilitado: borde tenue,
    texto atenuado, no se envía. */
 .control[readonly]{background:var(--solo-lectura-bg);border-style:dashed;cursor:default}
@@ -831,6 +839,8 @@ a{color:var(--azul)}
   .fila{grid-template-columns:1fr 1fr}
   .fila-3{grid-template-columns:1fr 1fr 1fr}
   .fila-2-1{grid-template-columns:2fr 1fr}
+  /* Un campo cuyo texto ya no cabe en su columna toma el renglón completo (FRM-88). */
+  .fila > .campo[data-ancho-completo],.fila-3 > .campo[data-ancho-completo],.fila-2-1 > .campo[data-ancho-completo]{grid-column:1 / -1}
   .acciones{flex-direction:row;justify-content:space-between}
   .btn:not(.btn-ancho){width:auto}
   .btn-primario{margin-left:auto}
@@ -849,7 +859,7 @@ a{color:var(--azul)}
 }
 
 /* Modo de contraste forzado: el sistema impone sus colores; lo que hoy es
-   sólo fondo lleva borde para seguir viéndose. */
+   solo fondo lleva borde para seguir viéndose. */
 @media (forced-colors: active){
   .destacado:has(.casilla-input:checked){outline:var(--b-3) solid Highlight}
 }
@@ -868,7 +878,7 @@ a{color:var(--azul)}
    (decisión C3): el input real cubre toda la tarjeta, de modo que teclado
    (flechas), lector de pantalla y dedo usan el control del navegador.
    Lo elegido se marca con fondo azul tenue, sombra interior y palomita:
-   nunca sólo con color, y sin que el control cambie de tamaño.
+   nunca solo con color, y sin que el control cambie de tamaño.
 
    Depende de: nucleo.css. JS: ninguno (el núcleo valida).
    Bloques: componentes → estados → adaptaciones.
@@ -915,7 +925,7 @@ a{color:var(--azul)}
 }
 .opcion-nombre{display:flex;align-items:center;gap:var(--e-2);font-family:var(--fuente-titulo);font-weight:var(--peso-semi);line-height:var(--interlineado-compacto);color:var(--azul)}
 .opcion-desc{display:block;margin-top:var(--e-1);font-size:var(--t-sm);line-height:var(--interlineado-compacto);color:var(--gris)}
-/* La palomita de lo elegido: siempre presente en el HTML, visible sólo al marcar. */
+/* La palomita de lo elegido: siempre presente en el HTML, visible solo al marcar. */
 .opcion-marca{display:none;width:var(--icono-sm);height:var(--icono-sm)}
 /* En la variante corta el nombre va en gris: lo tocable se pinta de azul al elegirlo. */
 .opcion-corta .opcion-nombre{color:var(--gris)}
@@ -1068,7 +1078,7 @@ a{color:var(--azul)}
 }
 .repetible-cabecera{display:flex;align-items:center;justify-content:space-between;gap:var(--e-3);margin-bottom:var(--e-3)}
 .repetible-titulo{font-family:var(--fuente-titulo);font-weight:var(--peso-semi);color:var(--guinda)}
-/* «Como máximo se admiten…»: el límite se lee en pantalla, no sólo con lector. */
+/* «Como máximo se admiten…»: el límite se lee en pantalla, no solo con lector. */
 .repetible-limite{margin-bottom:var(--e-2);font-size:var(--t-sm);color:var(--gris)}
 
 /* @bloque estados */
@@ -1182,7 +1192,7 @@ a{color:var(--azul)}
    pasos.css · Módulo «pasos» · nivel RECOMENDADO
 
    Barra de pasos fija y navegable. Que un paso esté hecho lo dicen la
-   palomita y el número; que tenga error, el icono de alerta: nunca sólo el
+   palomita y el número; que tenga error, el icono de alerta: nunca solo el
    color. En teléfono las etiquetas se ocultan y aparece «Paso X de N ·
    Título». La barra queda fija arriba y el desplazamiento automático la
    respeta (scroll-padding-top en base.css, con el alto real que mide el
@@ -1254,7 +1264,7 @@ a{color:var(--azul)}
 .pasos-actual{display:block;margin-top:var(--e-2);font-size:var(--t-sm);font-weight:var(--peso-fuerte);text-align:center}
 
 /* Recordatorio de lo que se está haciendo, dentro de la barra fija. Se
-   oculta con [hidden]: por eso el display se declara sólo cuando no lo está
+   oculta con [hidden]: por eso el display se declara solo cuando no lo está
    (esta hoja carga después de nucleo.css y, a igual especificidad, ganaría). */
 .recordatorio:not([hidden]){
   display:flex;
@@ -1367,7 +1377,7 @@ a{color:var(--azul)}
 
 /* @bloque componentes */
 
-/* Sólo arriba y abajo: el relleno lateral es el de la tarjeta; sin él, en teléfono los botones quedaban pegados a la orilla. */
+/* Solo arriba y abajo: el relleno lateral es el de la tarjeta; sin él, en teléfono los botones quedaban pegados a la orilla. */
 .acuse{padding-top:var(--e-4);padding-bottom:var(--e-4);text-align:center}
 .acuse-marca{
   display:flex;
@@ -1411,7 +1421,7 @@ a{color:var(--azul)}
    resultado.css · Módulo «resultado» · nivel RECOMENDADO
    El desenlace de una decisión del personal. El tono (las cinco familias de
    «estado») va en el filete de arriba y en la marca con su icono; el título
-   dice el resultado con palabras, así que nunca depende sólo del color. Lo
+   dice el resultado con palabras, así que nunca depende solo del color. Lo
    que sigue va en la secuencia del núcleo (.secuencia).
    Depende de: nucleo.css. Bloques: componentes → adaptaciones.
    ========================================================= */
@@ -1519,6 +1529,93 @@ a{color:var(--azul)}
     box-shadow:none;
   }
 }
+
+
+/* ===== codigo/modulos/cambios/cambios.css ===== */
+/* =========================================================
+   cambios.css · Módulo «cambios» · nivel RECOMENDADO
+   Barra de cambios sin guardar, dentro del diálogo o del formulario, en
+   ámbar (advertencia, FRM-39): dice qué pasa y ofrece las dos salidas.
+   Depende de: nucleo.css. Bloques: componentes → adaptaciones.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.cambios-barra{
+  margin-bottom:var(--e-4);
+  padding:var(--e-4);
+  background:var(--pend-bg);
+  border:var(--b-1) solid var(--pend);
+  border-radius:var(--r-caja);
+  color:var(--pend-txt);
+}
+.cambios-texto{display:flex;align-items:center;gap:var(--e-2);font-weight:var(--peso-semi)}
+.cambios-acciones{display:flex;flex-direction:column;gap:var(--e-2);margin-top:var(--e-3)}
+
+/* @bloque adaptaciones */
+
+@media (min-width:560px){
+  .cambios-acciones{flex-direction:row;flex-wrap:wrap}
+}
+
+
+/* ===== codigo/modulos/trabajando/trabajando.css ===== */
+/* =========================================================
+   trabajando.css · Módulo «trabajando» · nivel RECOMENDADO
+   Aviso al centro, encima de todo, mientras una operación tarda, y su
+   éxito en el mismo lugar. Hoja con flecha que sube (archivos) o círculo
+   que gira (lo demás). Con movimiento reducido no hay animación (el
+   bloque de nucleo.css detiene toda animación): el icono queda fijo.
+   No usa el guinda: no es marca ni error (FRM-39).
+   Depende de: nucleo.css. Bloques: componentes → estados.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.trabajando{
+  inset:0;
+  width:calc(100% - var(--e-6));
+  max-width:var(--ancho-trabajando);
+  margin:auto;
+  padding:var(--e-6);
+  background:var(--blanco);
+  border:0;
+  border-radius:var(--r-caja);
+  text-align:center;
+  color:var(--texto);
+}
+.trabajando::backdrop{background:var(--velo)}
+.trabajando-figura{position:relative;display:flex;align-items:center;justify-content:center;height:var(--icono-trabajando);margin-bottom:var(--e-4);color:var(--azul)}
+.trabajando-hoja{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:var(--ancho-hoja-trabajando);
+  height:var(--icono-trabajando);
+  border:var(--b-2) solid currentColor;
+  border-radius:var(--r-ctrl) var(--r-caja) var(--r-ctrl) var(--r-ctrl);
+  overflow:hidden;
+}
+.trabajando-flecha{transform:rotate(.5turn);animation:trabajando-sube var(--dur-trabajando) ease-in-out infinite}
+.trabajando-giro{display:block;width:var(--icono-trabajando);height:var(--icono-trabajando);border:var(--b-3) solid var(--azul-cl);border-top-color:var(--azul);border-radius:var(--r-pill);animation:trabajando-gira var(--dur-trabajando) linear infinite}
+.trabajando-ok{display:none;width:var(--icono-trabajando);height:var(--icono-trabajando);color:var(--ok)}
+.trabajando-texto{font-family:var(--fuente-titulo);font-size:var(--t-lg);font-weight:var(--peso-fuerte);line-height:var(--interlineado-compacto)}
+.trabajando-detalle{margin-top:var(--e-2);font-size:var(--t-md);color:var(--gris)}
+@keyframes trabajando-gira{to{transform:rotate(1turn)}}
+@keyframes trabajando-sube{
+  0%{opacity:0;transform:translateY(25%) rotate(.5turn)}
+  50%{opacity:1}
+  100%{opacity:0;transform:translateY(-25%) rotate(.5turn)}
+}
+
+/* @bloque estados */
+
+/* Éxito: la figura de trabajo se va y queda la palomita verde. */
+.trabajando[data-estado="listo"] .trabajando-hoja,.trabajando[data-estado="listo"] .trabajando-flecha,.trabajando[data-estado="listo"] .trabajando-giro{display:none}
+.trabajando[data-estado="listo"] .trabajando-ok{display:block}
+/* El diálogo recibe el foco porque no tiene controles; no es algo que se opere, y un anillo
+   alrededor de todo el aviso se leería como un campo. Lo que pasa se anuncia (FRM-40). */
+.trabajando:focus-visible{outline:none}
 
 
 /* ===== codigo/modulos/copiar/copiar.css ===== */
@@ -1648,7 +1745,7 @@ a{color:var(--azul)}
 .pestanas-lista[data-mas-antes]{mask-image:linear-gradient(to right, transparent, var(--texto) var(--e-8))}
 .pestanas-lista[data-mas-antes][data-mas-despues]{mask-image:linear-gradient(to right, transparent, var(--texto) var(--e-8), var(--texto) calc(100% - var(--e-8)), transparent)}
 .pestana:hover{color:var(--azul)}
-/* La pestaña abierta es «lo elegido»: azul; el guinda es sólo de la acción principal. */
+/* La pestaña abierta es «lo elegido»: azul; el guinda es solo de la acción principal. */
 .pestana[aria-selected="true"]{border-bottom-color:var(--azul);color:var(--azul)}
 
 
@@ -1659,7 +1756,7 @@ a{color:var(--azul)}
    Migas de pan: dónde está la persona dentro del sitio o del proceso.
    CUÁNDO: consulta interna con varios niveles (expediente → documento).
    CUÁNDO NO: dentro de un formulario por pasos, cuya ubicación ya la dice
-   la barra de pasos. En teléfono se muestra sólo el nivel anterior con
+   la barra de pasos. En teléfono se muestra solo el nivel anterior con
    flecha («← Expedientes»); desde tableta, la ruta completa.
 
    Contrato HTML:
@@ -1691,7 +1788,7 @@ a{color:var(--azul)}
 .migas-item:last-child::after{display:none}
 .migas-enlace{display:inline-flex;align-items:center;min-height:var(--objetivo-min);padding:0 var(--e-1);color:var(--azul)}
 .migas-actual{display:inline-flex;align-items:center;min-height:var(--objetivo-min);padding:0 var(--e-1);font-weight:var(--peso-medio);color:var(--texto)}
-/* En teléfono: sólo el nivel anterior, como «volver». */
+/* En teléfono: solo el nivel anterior, como «volver». */
 .migas-item:nth-last-child(2){display:inline-flex}
 .migas-item:nth-last-child(2)::after{display:none}
 .migas-item:nth-last-child(2) .migas-enlace::before{
@@ -1778,7 +1875,7 @@ a{color:var(--azul)}
 /* @bloque estados */
 
 .paginacion-btn:hover{border-color:var(--azul);background:var(--azul-cl)}
-/* La página actual es «lo elegido»: azul, como las opciones elegidas; el guinda es sólo de la acción principal. */
+/* La página actual es «lo elegido»: azul, como las opciones elegidas; el guinda es solo de la acción principal. */
 .paginacion-btn[aria-current="page"]{background:var(--azul);border-color:var(--azul);color:var(--blanco);cursor:default}
 .paginacion-btn[aria-disabled="true"]{opacity:var(--op-inactivo);cursor:not-allowed}
 
@@ -1921,10 +2018,10 @@ a{color:var(--azul)}
 .tabla td:last-child{border-bottom:0}
 /* Rótulo y dato como en la ficha: rótulo gris de peso normal, dato que destaca. */
 .tabla td::before{content:attr(data-etiqueta);font-size:var(--t-sm);font-weight:var(--peso-normal);color:var(--gris)}
-/* break-word, no anywhere: una palabra se parte sólo si no cabe en su renglón; anywhere dejaba encoger
+/* break-word, no anywhere: una palabra se parte solo si no cabe en su renglón; anywhere dejaba encoger
    la columna hasta partir botones, folios y fechas («Revisa / r», «10/10/20 / 26»). */
 .tabla-valor{min-width:0;font-weight:var(--peso-semi);overflow-wrap:break-word}
-/* Columna cuyo encabezado es sólo para el lector de pantalla (acciones): en teléfono tampoco se ve su rótulo. */
+/* Columna cuyo encabezado es solo para el lector de pantalla (acciones): en teléfono tampoco se ve su rótulo. */
 .tabla td[data-etiqueta-oculta]::before{display:none}
 /* Sin rótulo (acciones), el valor ocupa todo el ancho de la tarjeta. */
 td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
@@ -1957,11 +2054,11 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
   .tabla td:last-child{border-bottom:var(--b-1) solid var(--linea)}
   .tabla td::before{display:none}
   .tabla-valor{font-weight:var(--peso-normal)}
-  /* Botones, folios y etiquetas no se parten; la columna de acciones (encabezado sólo para el
+  /* Botones, folios y etiquetas no se parten; la columna de acciones (encabezado solo para el
      lector) toma el ancho de sus botones y el resto queda para los datos. */
   .tabla .btn,.tabla .btn-enlace,.tabla .mono{white-space:nowrap}
   .tabla td[data-etiqueta-oculta]{width:1%;white-space:nowrap}
-  /* Filas alternas contadas sólo entre las visibles: al filtrar con [hidden], el rayado no pierde el ritmo. */
+  /* Filas alternas contadas solo entre las visibles: al filtrar con [hidden], el rayado no pierde el ritmo. */
   .tabla tr:nth-child(even of :not([hidden])){background:var(--guinda-cl)}
 }
 
@@ -1973,7 +2070,7 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
    cerrado sin éxito y terminado), cada una con icono y palabra. Texto de
    4.5:1 o más sobre su fondo en las cinco.
    Una etiqueta larga se parte en renglones: en teléfono no ensancha su
-   tarjeta ni su tabla; sólo en una tabla de computadora va en una línea.
+   tarjeta ni su tabla; solo en una tabla de computadora va en una línea.
    Depende de: nucleo.css. Bloques: componentes → adaptaciones.
    ========================================================= */
 
@@ -2071,7 +2168,7 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 /* @bloque estados */
 
 .zona-carga:hover,.zona-carga[data-encima]{background:var(--azul-cl);border-color:var(--azul)}
-/* Archivo listo: verde, con el estado escrito; no sólo con color. */
+/* Archivo listo: verde, con el estado escrito; no solo con color. */
 .arch[data-estado="listo"]{border-color:var(--ok);background:var(--ok-bg)}
 .arch[data-estado="listo"] .arch-estado{color:var(--ok-txt)}
 /* Con el máximo cargado no se ofrece «Elegir archivo» ni la cámara; vuelven al quitar uno. */
@@ -2227,7 +2324,7 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 /* =========================================================
    cascadas.css · Módulo «cascadas» · nivel OPCIONAL
    Los campos de la cascada son selects y un campo de texto del núcleo;
-   aquí sólo se agrupa el bloque y se marca la captura manual alternativa.
+   aquí solo se agrupa el bloque y se marca la captura manual alternativa.
    Depende de: nucleo.css. Bloques: componentes.
    ========================================================= */
 
@@ -2241,7 +2338,7 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
    chips.css · Módulo «chips» · nivel OPCIONAL
    Sugerencias de un toque: botón con estado aria-pressed y su «quitar».
    Las respuestas frecuentes fijas (.chip-fijo) se ven completas: no se
-   encogen y al pasar el cursor sólo cambian el borde.
+   encogen y al pasar el cursor solo cambian el borde.
    Depende de: nucleo.css. Bloques: componentes → estados.
    ========================================================= */
 
@@ -2262,7 +2359,7 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 }
 .chip-texto{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Respuesta frecuente fija: sin «quitar», redonda de los dos lados y con su texto completo.
-   No se encoge en la fila: si no cabe, pasa completa al renglón siguiente; sólo se parte
+   No se encoge en la fila: si no cabe, pasa completa al renglón siguiente; solo se parte
    si es más larga que la fila entera. */
 .chip-fijo{flex-shrink:0;max-width:100%;border-radius:var(--r-pill);text-align:left;cursor:pointer}
 .chip-quitar{
@@ -2283,7 +2380,7 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 
 /* @bloque estados */
 
-/* Al pasar el cursor sólo cambia el borde: el fondo azul es de la respuesta elegida (aria-pressed). */
+/* Al pasar el cursor solo cambia el borde: el fondo azul es de la respuesta elegida (aria-pressed). */
 .chip:hover{border-color:var(--azul)}
 .chip-quitar:hover{border-color:var(--azul);color:var(--azul)}
 .chip[aria-pressed="true"]{background:var(--azul-cl);border-color:var(--azul);color:var(--azul);font-weight:var(--peso-semi)}

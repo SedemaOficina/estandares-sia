@@ -8,7 +8,7 @@
    o la longitud sin signo menos (el teclado numérico del iPhone no lo trae).
 
    Del enlace se toma el lugar marcado (el último !3d…!4d…), luego el punto
-   pedido (q=, ll=, /place/) y sólo al final el centro de la pantalla (@,
+   pedido (q=, ll=, /place/) y solo al final el centro de la pantalla (@,
    center=), con aviso: el centro puede quedar a cientos de metros del lugar.
    Los enlaces cortos (maps.app.goo.gl, goo.gl/maps, g.co/kgs) no traen
    coordenadas: resolverlos exige consultar a Google y ninguna página pide
@@ -21,7 +21,7 @@
        <input class="control" id="enlace" type="url" inputmode="url" autocomplete="off" spellcheck="false">
        <div data-enlace-mapa-estado></div>
      </div>
-   El enlace no lleva data-campo ni name: no viaja en el envío. Sólo viajan
+   El enlace no lleva data-campo ni name: no viaja en el envío. Solo viajan
    las coordenadas, en el campo destino.
    ========================================================= */
 (function () {

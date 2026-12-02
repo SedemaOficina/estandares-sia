@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="../codigo/modulos/progreso/progreso.css">
 <link rel="stylesheet" href="../codigo/modulos/paginacion/paginacion.css">
 <link rel="stylesheet" href="../codigo/modulos/modal/modal.css">
+<link rel="stylesheet" href="../codigo/modulos/cambios/cambios.css">
+<link rel="stylesheet" href="../codigo/modulos/trabajando/trabajando.css">
 <link rel="stylesheet" href="../codigo/modulos/tooltip/tooltip.css">
 <link rel="stylesheet" href="../codigo/modulos/tabla/tabla.css">
 <link rel="stylesheet" href="../codigo/modulos/estado/estado.css">
@@ -105,7 +107,7 @@
           <label class="casilla"><input class="casilla-input" type="checkbox" name="mapa" value="mapa"><span class="casilla-texto">necesita un punto en el mapa (además de la dirección)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="repetibles" value="repetibles,modal"><span class="casilla-texto">tiene elementos repetibles («agregar otro»)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="escala" value="escala,opciones"><span class="casilla-texto">es una encuesta con escalas</span></label>
-          <label class="casilla"><input class="casilla-input" type="checkbox" name="interna" value="tabla,paginacion,pestanas,migas,chips,descarga,modal,estado,resultado"><span class="casilla-texto">es una consulta o captura interna (tablas, paginación, pestañas, sugerencias)</span></label>
+          <label class="casilla"><input class="casilla-input" type="checkbox" name="interna" value="tabla,paginacion,pestanas,migas,chips,descarga,modal,estado,resultado,cambios,trabajando"><span class="casilla-texto">es una consulta o captura interna (tablas, paginación, pestañas, sugerencias)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="visor" value="visor"><span class="casilla-texto">sirve para revisar documentos cargados (visor de PDF e imágenes junto a la revisión)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="version" value="version"><span class="casilla-texto">muestra en pantalla qué versión del sitio es (distintivo de versión en el pie)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="terceros" value=""><span class="casilla-texto">captura datos de terceros (se desactiva el autocompletado en esos campos)</span></label>
@@ -638,6 +640,23 @@
 </dialog>
 </template>
 
+<template data-demo="cambios">
+<div class="guia-fila-demo"><button type="button" class="btn btn-secundario" data-abre-dialogo="demo-cambios">Editar registro (muestra)</button></div>
+<!-- Escribe algo y ciérralo con Escape, con «Cerrar» o con un clic fuera: aparece la barra. Sin cambios, cierra directo. -->
+<dialog class="dialogo" id="demo-cambios" data-cambios aria-labelledby="demo-cambios-t">
+  <h2 class="titulo-bloque dialogo-titulo" id="demo-cambios-t">Editar registro EJ-001</h2>
+  <div class="campo" data-campo="m_cambios_obs" data-uso="Muestra."><label class="etiqueta" for="m_cambios_obs">Observaciones</label><textarea class="control control-texto" id="m_cambios_obs" name="m_cambios_obs" autocomplete="off"></textarea></div>
+  <div class="dialogo-cierre"><button type="button" class="btn btn-secundario" data-cierra-dialogo>Cerrar</button></div>
+</dialog>
+</template>
+
+<template data-demo="trabajando">
+<div class="guia-fila-demo">
+  <button type="button" class="btn btn-secundario" data-demo-trabajando="archivos">Subir 2 archivos (simulado)</button>
+  <button type="button" class="btn btn-secundario" data-demo-trabajando="general">Asignar número (simulado)</button>
+</div>
+</template>
+
 <template data-demo="copiar">
 <div class="campo" data-campo="m_folio" data-formato="folio" data-uso="Muestra." data-copiable><label class="etiqueta" for="m_folio">Folio (solo lectura, copiable)</label><input class="control mono" id="m_folio" name="m_folio" type="text" value="EJ-2026-000123" readonly autocomplete="off"></div>
 <div class="guia-fila-demo"><span class="acuse-valor" id="m_folio_txt">EJEMPLO-K3F9A</span><button type="button" class="btn-enlace" data-copiar="#m_folio_txt"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-copiar"></use></svg>Copiar folio</button><button type="button" class="btn-enlace" data-compartir data-compartir-texto="Folio de ejemplo"><svg class="icono icono-sm" aria-hidden="true"><use href="#i-compartir"></use></svg>Compartir</button></div>
@@ -752,15 +771,23 @@
 
 <template data-demo="tabla">
 <div class="tabla-marco" data-tabla data-clave="folio">
+  <!-- «Ordenar por» con las vistas que se usan (FRM-91): por una columna o por un dato de la fila que no se muestra (data-editado). -->
+  <div class="campo" data-campo="m_orden" data-uso="Muestra."><label class="etiqueta" for="m_orden">Ordenar por</label>
+    <select class="control select" id="m_orden" name="m_orden" data-tabla-ordenar autocomplete="off">
+      <option value="recientes" data-columna="Fecha" data-sentido="desc">Registrados recientemente</option>
+      <option value="antiguos" data-columna="Fecha" data-sentido="asc">Más antiguos</option>
+      <option value="editados" data-atributo="editado" data-sentido="desc">Editados recientemente</option>
+    </select>
+  </div>
   <table class="tabla"><caption class="tabla-titulo">Solicitudes (muestra)</caption>
     <thead><tr><th scope="col" data-ordenable>Folio</th><th scope="col" data-ordenable>Título</th><th scope="col" data-ordenable>Fecha</th><th scope="col"><span class="solo-lector">Acciones</span></th></tr></thead>
     <tbody>
       <!-- Folios y fechas en .mono: no se parten. «Ver» lleva texto; sólo «Eliminar» puede ir con su icono solo (FRM-72). Las fechas, día/mes/año (FRM-30); el orden las lee como fechas y los títulos con tilde van en su lugar. -->
-      <tr data-folio="EJ-001"><td><span class="mono">EJ-001</span></td><td>Fuga de agua de prueba</td><td><span class="mono">01/03/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
+      <tr data-folio="EJ-001" data-editado="2026-03-05T09:30"><td><span class="mono">EJ-001</span></td><td>Fuga de agua de prueba</td><td><span class="mono">01/03/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
       <!-- Fila oculta por un filtro: el rayado alterno cuenta sólo las filas visibles. -->
-      <tr data-folio="EJ-004" hidden><td><span class="mono">EJ-004</span></td><td>Fila filtrada de prueba</td><td><span class="mono">01/02/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
-      <tr data-folio="EJ-002"><td><span class="mono">EJ-002</span></td><td>Árbol de prueba caído</td><td><span class="mono">10/02/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
-      <tr data-folio="EJ-003"><td><span class="mono">EJ-003</span></td><td>Registro con un título muy largo que no cabe en una línea</td><td><span class="mono">20/01/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
+      <tr data-folio="EJ-004" data-editado="2026-02-02T12:00" hidden><td><span class="mono">EJ-004</span></td><td>Fila filtrada de prueba</td><td><span class="mono">01/02/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
+      <tr data-folio="EJ-002" data-editado="2026-03-10T16:45"><td><span class="mono">EJ-002</span></td><td>Árbol de prueba caído</td><td><span class="mono">10/02/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
+      <tr data-folio="EJ-003" data-editado="2026-01-21T08:10"><td><span class="mono">EJ-003</span></td><td>Registro con un título muy largo que no cabe en una línea</td><td><span class="mono">20/01/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
     </tbody>
   </table>
   <p class="tabla-vacia" data-tabla-vacia hidden>No hay resultados.</p>
@@ -1055,6 +1082,8 @@
 <script src="../codigo/modulos/acuse/acuse.js"></script>
 <script src="../codigo/modulos/resultado/resultado.js"></script>
 <script src="../codigo/modulos/modal/modal.js"></script>
+<script src="../codigo/modulos/cambios/cambios.js"></script>
+<script src="../codigo/modulos/trabajando/trabajando.js"></script>
 <script src="../codigo/modulos/copiar/copiar.js"></script>
 <script src="../codigo/modulos/descarga/descarga.js"></script>
 <script src="../codigo/modulos/pestanas/pestanas.js"></script>

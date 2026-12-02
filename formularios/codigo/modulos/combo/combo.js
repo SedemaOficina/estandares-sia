@@ -17,7 +17,7 @@
    {filas, fuente, corte, es_ficticio} con ese arreglo en filas. Nunca se escribe a mano en
    el código: viene de la fuente oficial que declara codigo/catalogos.
 
-   Modo (decisión C4): cerrado por omisión (sólo valores del catálogo; la
+   Modo (decisión C4): cerrado por omisión (solo valores del catálogo; la
    vía de escape es la opción «Otro»). Con data-libre acepta lo escrito y lo
    dice con un renglón «No está en la lista: se guarda como lo escribiste».
    El servidor debe conocer el modo para rechazar valores fuera de catálogo.
@@ -162,7 +162,7 @@
           anuncia(visibles.length === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : visibles.length === 1 ? M.comboUno : plantilla(M.comboVarios, { n: visibles.length }));
         }
 
-        /* Sólo cuando la persona escribe en el campo: si la página lo llena
+        /* Solo cuando la persona escribe en el campo: si la página lo llena
            (al retomar un borrador), la lista no se abre ni anuncia ni tapa la
            pregunta siguiente. */
         entrada.addEventListener('input', () => { if (document.activeElement === entrada) pinta(); });

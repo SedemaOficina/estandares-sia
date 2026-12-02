@@ -11,7 +11,7 @@ codigo/
   fuentes/    Cabin 600/700, Roboto 400/500/700 (woff2) + licencias OFL
   iconos/     sprite.svg (30 símbolos; iconos.js se genera de aquí)
   imagenes/   logotipo-sedema.png (477 × 96 px: el doble de los 48 px de alto en que se muestra)
-  modulos/    <nombre>/<nombre>.css · <nombre>.js      (30 módulos, cada uno se copia solo)
+  modulos/    <nombre>/<nombre>.css · <nombre>.js      (32 módulos, cada uno se copia solo)
   catalogos/  cdmx-ejemplo.js (ficticio) · LEEME.md
   plantillas/ por-pasos.html + configuracion-por-pasos.js · una-pagina.html + configuracion-una-pagina.js
   servidor/   validar.mjs · esquemas/*.json (generados)
@@ -201,6 +201,28 @@ Eventos: `formkit:enviado` (en el form, si no hay `alEnviar`), `formkit:paso` ({
 **Dos pestañas con el mismo formulario.** Lo que guarda una pestaña reemplaza el borrador de la otra: cuando otra guarda, ésta lo dice a la vista; cuando otra envía (una señal que se escribe y se borra en el acto en `<clave>:senal`), ésta deja de guardar y avisa que si se envía también desde aquí llegará dos veces.
 
 **Código postal de todo el país.** `data-ambito="nacional"` en un campo `data-formato="cp"` acepta cualquier código de cinco dígitos; sin él, sólo los del ámbito configurado (la Ciudad).
+
+**Texto largo que crece solo (1.8).** Un `textarea.control-texto` crece con lo escrito, sin barra, hasta `--alto-texto-max` (60 % del alto de la pantalla): lo hace `field-sizing: content` y, donde el navegador no lo tiene, el núcleo. Pasado el tope, el núcleo pone `data-tope` y aparece el desplazamiento.
+
+**Campo que no cabe (1.8).** En un renglón (`.fila`, `.fila-3`, `.fila-2-1`), un `select` o `input` de una línea cuyo texto ya no cabe en su columna recibe `data-ancho-completo` en su envoltura, toma el renglón completo y lleva el texto en `title`. Se mide al cambiar el valor (no al escribir) y al recuperar el borrador; si vuelve a caber, regresa a su columna. Un `title` escrito en el HTML no se toca.
+
+**Texto de un botón (1.8).** `FormKit.textoBoton(boton, texto)` cambia el texto sin quitar sus iconos y devuelve el texto anterior. El núcleo lo usa para «Enviando…»; úsalo para cualquier «Guardando…» propio, en lugar de `textContent`.
+
+**Archivos por subir (1.8).** Cada archivo listo dice «Se subirá al enviar · peso» (`mensajes.archPeso` y `mensajes.archOptimizada`). Una captura interna que guarda en lugar de enviar cambia «al enviar» por «al guardar» en `FORMKIT_CONFIG.mensajes`.
+
+**Cambios sin guardar (módulo «cambios», 1.8).** `data-cambios` en el `<dialog>` de captura (o en un `<form>` de página). La huella se toma al abrir el diálogo, al cargar la página y después de un envío recibido; Escape, `data-cierra-dialogo` y el clic en el velo muestran la barra si hubo cambios. `FormKit.cambios.huella(contenedor)` la vuelve a tomar (después de llenar el formulario desde el servidor, por ejemplo), `FormKit.cambios.hay(contenedor)` dice si hay cambios y el contenedor recibe `formkit:cambios-descartados` al elegir «Cerrar sin guardar».
+
+```html
+<dialog class="dialogo" id="d-registro" data-cambios aria-labelledby="t-registro">
+  <h2 class="titulo-bloque dialogo-titulo" id="t-registro">Editar registro</h2>
+  <form data-formkit action="#" method="post">…</form>
+  <div class="dialogo-cierre"><button type="button" class="btn btn-secundario" data-cierra-dialogo>Cerrar</button></div>
+</dialog>
+```
+
+**Operación que tarda (módulo «trabajando», 1.8).** `FormKit.trabajando({ texto, tipo, detalle })` abre el aviso al centro (`tipo: 'archivos'` para la hoja con flecha; sin tipo, el círculo) y devuelve `{ texto(t), listo(t, { ms }), cierra(), cerrado }`. `listo` muestra el éxito con palomita y se quita solo a los `trabajando.exitoMs` (2.5 s) o con un clic o una tecla. Con una promesa: `await FormKit.trabajando.durante(promesa, { texto: 'Guardando…', exito: 'Registro guardado.' })`; si la promesa falla, el aviso se quita y el error sigue: se muestra junto al campo o en el aviso del formulario, dentro del diálogo si hay uno abierto.
+
+**«Ordenar por» en una tabla (módulo «tabla», 1.8).** Un `<select data-tabla-ordenar>` dentro de `[data-tabla]`, con su etiqueta. Cada opción lleva `data-columna` (el texto del encabezado) o `data-atributo` (un dato de la fila que no se muestra: `data-atributo="editado"` lee `<tr data-editado="2026-11-28T10:15">`) y `data-sentido="asc|desc"`. La opción elegida al cargar ya ordena.
 
 **Bloques listos.** Las secciones «Datos de identificación» y «Domicilio» están en la guía visual (sección «Bloques listos», plantillas `bloque-identificacion` y `bloque-domicilio`): se copian completas y se cambian `data-uso`, `data-finalidad` y el prefijo `b_` de los nombres. Los bloques «Fecha de nacimiento y edad» (`bloque-nacimiento`, para formularios sin CURP) y «Rango de edad» (`bloque-rango-edad`) cubren la edad sin pedirla escrita. El bloque «Redes sociales» (plantilla `bloque-redes`, clases `.redes` y `.redes-enlace` del núcleo) va en el pie: cada enlace lleva `aria-label` con el nombre de la red y de la Secretaría, y el icono `aria-hidden`.
 
