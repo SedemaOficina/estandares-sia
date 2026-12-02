@@ -164,7 +164,7 @@
         conError.add(i); ir(i, { foco: false }); muestraResumen(pasos[i], fallos.filter((x) => pasos[i].contains(envoltura(x.campo))), 'servidor'); pintaBarra();
         return true;
       };
-      /* Enter en un campo intermedio avanza; sólo en el último paso envía. */
+      /* Enter en un campo intermedio avanza; solo en el último paso envía. */
       FormKit.ganchos.submit = (f, enviar) => { if (f !== form) return false; if (actual < pasos.length - 1) $('[data-accion="siguiente"]', pasos[actual])?.click(); else enviar(); return true; };
 
       form.addEventListener('click', (e) => {

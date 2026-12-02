@@ -22,7 +22,7 @@
      · no se pide geolocalización del dispositivo salvo data-geolocalizacion; una
        ubicación de más de FORMKIT_CONFIG.mapa.aproximadaM metros (100) se dice aproximada;
      · el complemento de gestos se declara en FORMKIT_CONFIG.mapa.gestos (su dirección) y
-       el módulo lo carga sólo si Leaflet cargó;
+       el módulo lo carga solo si Leaflet cargó;
      · coordenadas en EPSG:4326, orden lon, lat al enviar, 6 decimales.
 
    Contrato HTML:
@@ -53,7 +53,7 @@
         /* La revisión dice lo mismo que se envía: un punto sin confirmar se ve como tal. */
         textoDe: (el) => { const s = estadoDe.get(el); if (!s || !s.punto) return ''; const t = `${s.punto.lat.toFixed(5)}, ${s.punto.lon.toFixed(5)}`; return s.exigeConfirmar && !s.confirmado ? `${t} · ${FormKit.config.mensajes.mapaSinConfirmar}` : t; },
         enBorrador: true,
-        /* En el borrador sólo hay un punto si ya contaba (confirmado, si se pide): se recupera así.
+        /* En el borrador solo hay un punto si ya contaba (confirmado, si se pide): se recupera así.
            Sin Leaflet (el mapa no cargó) el punto se conserva igual: se envía y la revisión lo dice. */
         restaura: (el, v) => {
           const s = estadoDe.get(el);
@@ -73,7 +73,7 @@
          aproximadaM: desde cuántos metros de imprecisión «Usar mi ubicación» avisa que es aproximada. */
       const conf = Object.assign({ teselas: '', atribucion: '', zoom: 11, centro: [19.4326, -99.1332], gestos: '', aproximadaM: 100 }, (window.FORMKIT_CONFIG || {}).mapa || {});
       const bbox = cfg.ambito.coordenadas;
-      /* El complemento de gestos se carga aquí y sólo si Leaflet cargó: escrito en el HTML después
+      /* El complemento de gestos se carga aquí y solo si Leaflet cargó: escrito en el HTML después
          de Leaflet, sin Leaflet daba «L is not defined». Si la página ya lo cargó, se usa ése. */
       const gestos = new Promise((listo) => {
         if (!L || window.leafletGestureHandling || !conf.gestos) { listo(); return; }

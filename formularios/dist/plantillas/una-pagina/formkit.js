@@ -431,11 +431,11 @@
     },
     optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82 },
     imagen: { anchoMin: 320, altoMin: 240 },
-    conservarExif: false,  /* decisión C6: la ubicación de la foto viaja sólo si el formulario la pide y la persona lo sabe */
+    conservarExif: false,  /* decisión C6: la ubicación de la foto viaja solo si el formulario la pide y la persona lo sabe */
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.7.0',
+    version: '1.8.0',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -449,6 +449,7 @@
     archivos: ARCHIVOS,
     borrador: { ttlDias: 14, retardoMs: 600, visibleMs: 2500 },
     envio: { timeoutMs: 15000 },
+    trabajando: { exitoMs: 2500 },
     acuse: { horasVisible: 24 },
     anuncios: { retardoMs: 50 },
     combo: { maxResultados: 8 },
@@ -469,7 +470,7 @@
       edadMaxima: 'La edad máxima es de {edad} años.',
       curpNombre: 'La CURP no corresponde con el nombre y los apellidos que escribiste. Escríbelos tal como aparecen en tu CURP.',
       curpSinSegundo: 'Tu CURP indica que tienes segundo apellido. Escríbelo tal como aparece en tu CURP.',
-      fmtNombre: 'Escribe sólo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
+      fmtNombre: 'Escribe solo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
       fmtNombreLargo: 'El nombre es demasiado largo: usa hasta {max} caracteres.',
       fmtCorreoLargo: 'El correo es demasiado largo: usa hasta {max} caracteres.',
       fmtCorreoArroba: 'El correo necesita una sola arroba, con texto antes y después. Ejemplo: nombre@dominio.mx',
@@ -487,7 +488,7 @@
       fmtCurpDigito: 'El último carácter de la CURP no coincide con el resto. Revisa que la hayas copiado completa y sin cambiar letras por números.',
       fmtRfc: 'El RFC lleva 3 o 4 letras, 6 dígitos de fecha y 3 caracteres finales. Ejemplo: XAXX010101000',
       fmtRfcFecha: 'La fecha dentro del RFC no es una fecha real. Revísala.',
-      fmtNumero: 'Escribe sólo números; para decimales usa punto. Ejemplo: 12.5',
+      fmtNumero: 'Escribe solo números; para decimales usa punto. Ejemplo: 12.5',
       fmtNumeroMiles: 'Escribe el número sin comas, por ejemplo {numero}.',
       fmtNumeroEntero: 'Escribe un número entero, sin decimales.',
       fmtNumeroPaso: 'Usa múltiplos de {paso}.',
@@ -568,12 +569,12 @@
       borradorDescartarSi: 'Descartar borrador',
       acuseSinFolio: 'No llegó el folio. Guarda esta pantalla como constancia de tu envío.',
       archOptimizando: 'Optimizando…',
-      archOptimizada: '{peso} · optimizada',
-      archPeso: '{peso}',
+      archOptimizada: 'Se subirá al enviar · {peso} · optimizada',
+      archPeso: 'Se subirá al enviar · {peso}',
       archQuitar: 'Quitar archivo {nombre}',
       archRechazoTitulo: 'No se agregó «{nombre}»:',
-      archRechazoMax: 'sólo se admiten {max} archivos.',
-      archRechazoMaxUno: 'sólo se admite un archivo.',
+      archRechazoMax: 'solo se admiten {max} archivos.',
+      archRechazoMaxUno: 'solo se admite un archivo.',
       archRechazoTipo: 'ese tipo de archivo no se admite. Los formatos son {formatos}.',
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
@@ -602,6 +603,14 @@
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
       tablaDescendente: 'descendente',
+      tablaOrdenadaVista: 'Ordenado: {vista}.',
+      cambiosTexto: 'Hay cambios sin guardar. Si cierras, se pierden.',
+      cambiosSeguir: 'Seguir editando',
+      cambiosCerrar: 'Cerrar sin guardar',
+      trabajandoTexto: 'Trabajando…',
+      trabajandoDetalle: 'No cierres esta ventana.',
+      trabajandoListo: 'Listo.',
+      trabajandoQuitar: 'Se cierra solo o con un clic.',
       cascadaEspera: 'Primero elige {padre}.',
       cascadaReiniciada: 'Se reinició «{etiqueta}» porque cambió «{padre}».',
       cascadaSinCatalogo: 'No se pudo cargar la lista; escribe el dato a mano.',
@@ -676,7 +685,7 @@
       borradorRecuperadoFalta: 'Por seguridad esto no se guarda en el equipo; vuelve a llenarlo: {campos}.',
       borradorArchivosFalta: 'Los archivos no se guardan en el equipo; vuelve a agregarlos en «{campos}».',
       borradorDescartado: 'Se descartó el borrador: el formulario empieza vacío.',
-      borradorOtraPestana: 'Este formulario también está abierto en otra pestaña o ventana. Usa sólo una: lo que se guarda en una reemplaza el borrador de la otra.',
+      borradorOtraPestana: 'Este formulario también está abierto en otra pestaña o ventana. Usa solo una: lo que se guarda en una reemplaza el borrador de la otra.',
       borradorEnviadoOtraPestana: 'Este formulario ya se envió desde otra pestaña o ventana, y aquí ya no se guarda el borrador. Si lo envías también desde aquí, llegará dos veces.',
       acuseCompartir: 'Folio: {folio}. Recibido el {fecha}.',
       cascadaElige: 'Elige una opción',
@@ -758,6 +767,15 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     escribe(k, v) { try { global.localStorage.setItem(k, v); return true; } catch (e) { memoria.set(k, v); return false; } },
     borra(k) { try { global.localStorage.removeItem(k); } catch (e) { /* sin almacén */ } memoria.delete(k); }
   };
+  function textoBoton(b, texto) {
+    const nodos = []; const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('svg,.solo-lector')) nodos.push(n);
+    const anterior = nodos.map((n) => n.textContent).join('').trim();
+    const nuevo = document.createTextNode(texto);
+    if (nodos.length) { nodos[0].replaceWith(nuevo); for (const n of nodos.slice(1)) n.remove(); }
+    else b.appendChild(nuevo);
+    return anterior;
+  }
   function icono(nombre, clase = 'icono') {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', clase);
@@ -1014,7 +1032,35 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const f = cfg.formatos[el.dataset.formato || 'texto'];
       if (cont && area) cont.textContent = `${(f ? f.normaliza(area.value) : area.value).length} / ${area.maxLength}`;
     }
-    function autoAlto(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
+    const crecePorCss = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+    function autoAlto(area) {
+      if (!crecePorCss) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
+      area.toggleAttribute('data-tope', area.scrollHeight > area.clientHeight + 1);
+    }
+    let lienzoMedida = null;
+    function anchoDeTexto(c, texto) {
+      lienzoMedida = lienzoMedida || document.createElement('canvas').getContext('2d');
+      const st = getComputedStyle(c);
+      lienzoMedida.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      return lienzoMedida.measureText(texto).width;
+    }
+    function ajustaAncho(c) {
+      const el = c && c.closest && c.closest('[data-campo]');
+      if (!el || !el.parentElement || !el.parentElement.matches('.fila,.fila-3,.fila-2-1')) return;
+      if (!c.matches('select,input[type="text"],input[type="search"],input[type="email"],input[type="url"],input:not([type])')) return;
+      const texto = c.tagName === 'SELECT' ? (c.value && c.selectedOptions[0] ? c.selectedOptions[0].textContent.trim() : '') : c.value;
+      el.toggleAttribute('data-ancho-completo', false);
+      let cabe = true;
+      if (texto) {
+        if (c.tagName === 'SELECT') {
+          const st = getComputedStyle(c);
+          cabe = anchoDeTexto(c, texto) <= c.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+        } else cabe = c.scrollWidth <= c.clientWidth + 1;
+      }
+      el.toggleAttribute('data-ancho-completo', !cabe);
+      if (!cabe) { c.title = texto; c.dataset.tituloAuto = ''; } else if (c.dataset.tituloAuto !== undefined) { c.removeAttribute('title'); delete c.dataset.tituloAuto; }
+    }
+    const ajustaAnchos = () => { for (const c of $$('.fila > [data-campo] select, .fila > [data-campo] input, .fila-3 > [data-campo] select, .fila-3 > [data-campo] input, .fila-2-1 > [data-campo] select, .fila-2-1 > [data-campo] input', form)) ajustaAncho(c); };
     function agrupaMilesEn(c) {
       if (!c || c.tagName !== 'INPUT') return;
       const t = cfg.recorta(c.value).replace(/[\s,]/g, '');
@@ -1341,6 +1387,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       aplicaCondicionales();
       for (const s of $$('select', form)) s.toggleAttribute('data-vacio', !s.value);
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); }
+      ajustaAnchos();
     }
     window.addEventListener('pageshow', resincroniza);
     function restauraBorrador(b, { foco = false } = {}) {
@@ -1357,6 +1404,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       }
       aplicaCondicionales();
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
+      ajustaAnchos();
       if (FormKit.ganchos.restauraBorrador) FormKit.ganchos.restauraBorrador(form, b);
       avisaBorrador('restaura', b);
       const textos = [M.borradorRecuperado];
@@ -1454,10 +1502,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const boton = botonEnviar();
       const avisoEnvio = $('[data-estado-envio]', form);
       if (avisoEnvio) avisoEnvio.hidden = true;
-      const textoOriginal = boton ? boton.textContent : '';
+      let textoOriginal = '';
       enviandoAhora = true;
       avisaEnviando(true);
-      if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); boton.textContent = M.enviando; }
+      if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); textoOriginal = textoBoton(boton, M.enviando); }
       anuncia(M.enviando);
       const control = new AbortController();
       let plazo = 0;
@@ -1494,7 +1542,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         clearTimeout(plazo);
         enviandoAhora = false;
         avisaEnviando(false);
-        if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); boton.textContent = textoOriginal; }
+        if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); textoBoton(boton, textoOriginal); }
       }
       terminado = true;
       idempotencia = '';
@@ -1560,6 +1608,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const err = $('.err', el);
         if (e.target.matches('input[type="radio"],input[type="checkbox"],select,input[type="date"],input[type="time"],input[type="file"]')) { if (estadoDe(n).tocado || (err && err.dataset.nivel)) validaYPinta(n); revalidaDependientes(n); revisaResumen(); }
         else if (err && err.dataset.nivel) { validaYPinta(n); revisaResumen(); }
+        ajustaAncho(e.target);
       }
       programaBorrador();
     });
@@ -1656,7 +1705,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   const FormKit = {
     version: BASE.version,
     config: fusiona(BASE, global.FORMKIT_CONFIG || {}),
-    registra, iniciar, anuncia, aviso, icono, almacen,
+    registra, iniciar, anuncia, aviso, icono, textoBoton, almacen,
     marcaError: marcaErrorGlobal,
     utilidades: { $, $$, plantilla, pesoTxt, normalizaBusqueda, idUnico, fusiona, fechaHora, relojDe, avisaFicticio },
     ganchos: {}

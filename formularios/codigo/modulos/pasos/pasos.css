@@ -2,7 +2,7 @@
    pasos.css · Módulo «pasos» · nivel RECOMENDADO
 
    Barra de pasos fija y navegable. Que un paso esté hecho lo dicen la
-   palomita y el número; que tenga error, el icono de alerta: nunca sólo el
+   palomita y el número; que tenga error, el icono de alerta: nunca solo el
    color. En teléfono las etiquetas se ocultan y aparece «Paso X de N ·
    Título». La barra queda fija arriba y el desplazamiento automático la
    respeta (scroll-padding-top en base.css, con el alto real que mide el
@@ -74,7 +74,7 @@
 .pasos-actual{display:block;margin-top:var(--e-2);font-size:var(--t-sm);font-weight:var(--peso-fuerte);text-align:center}
 
 /* Recordatorio de lo que se está haciendo, dentro de la barra fija. Se
-   oculta con [hidden]: por eso el display se declara sólo cuando no lo está
+   oculta con [hidden]: por eso el display se declara solo cuando no lo está
    (esta hoja carga después de nucleo.css y, a igual especificidad, ganaría). */
 .recordatorio:not([hidden]){
   display:flex;

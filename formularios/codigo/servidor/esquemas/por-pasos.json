@@ -1,6 +1,6 @@
 {
   "formulario": "por-pasos.html",
-  "generado": "2026-10-21T02:04:38.745Z",
+  "generado": "2026-12-02T16:13:55.135Z",
   "campos": {
     "tipo": {
       "etiqueta": "Tipo de solicitud",
@@ -118,7 +118,7 @@
       "tipo": "opcion",
       "requerido": false,
       "sensible": false,
-      "uso": "Mostrar manzana y lote sólo cuando el sitio se identifica así.",
+      "uso": "Mostrar manzana y lote solo cuando el sitio se identifica así.",
       "atributos": {},
       "opciones": [
         "si",

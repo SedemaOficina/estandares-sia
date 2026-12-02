@@ -2,7 +2,7 @@
 
 > Este documento se **genera** de `codigo/manifiesto.json` (`node herramientas/construir.mjs`). No se edita a mano: se corrige el manifiesto y se vuelve a construir. La versión interactiva, con muestras vivas y HTML para copiar, es `guia-visual/index.html`.
 
-El paquete tiene un **núcleo** obligatorio y **30 módulos** que se copian sólo si el formulario los usa. Niveles: **BASE** obligatorio en todo formulario; **RECOMENDADO** salvo justificación escrita; **OPCIONAL** si el formulario necesita la pieza. Quien programa elige los módulos, no el nivel.
+El paquete tiene un **núcleo** obligatorio y **32 módulos** que se copian sólo si el formulario los usa. Niveles: **BASE** obligatorio en todo formulario; **RECOMENDADO** salvo justificación escrita; **OPCIONAL** si el formulario necesita la pieza. Quien programa elige los módulos, no el nivel.
 
 ## Núcleo (BASE)
 
@@ -11,8 +11,9 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | Pieza | Nivel |
 |---|---|
 | Campo (etiqueta, ayuda, control, error) | BASE |
-| Texto corto, correo, teléfono, numérico, texto largo con contador | BASE |
+| Texto corto, correo, teléfono, numérico, texto largo con contador que crece solo hasta 60 % de la pantalla | BASE |
 | Lista desplegable simple (select) | BASE |
+| Campo de una línea que no cabe en su renglón: se ensancha al renglón completo y lleva el texto en title (data-ancho-completo) | BASE |
 | Casilla de declaración o consentimiento | BASE |
 | Solo lectura frente a deshabilitado | BASE |
 | Pregunta condicional (data-si) | BASE |
@@ -20,7 +21,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | Ajustes al escribir: mayúsculas (data-mayusculas), sólo enteros (data-enteros) y separador de miles (data-miles), repetidos en el servidor | BASE |
 | Unidad visible antes o después del número (control-grupo, control-unidad-antes) con anillo de foco en el grupo | BASE |
 | Validación individual, cruzada y resumen de errores con foco, contexto (data-contexto) y título propio del rechazo del servidor | BASE |
-| Botones (principal, secundario, peligro relleno y de contorno, atrás, enlace, icono) | BASE |
+| Botones (principal, secundario, peligro relleno y de contorno, atrás, enlace, icono); FormKit.textoBoton() cambia el texto sin quitar el icono | BASE |
 | Avisos (neutro, advertencia, bloqueo, éxito) con título e icono por tono, FormKit.aviso() con texto, enlace y pasos, y pendiente visible | BASE |
 | Secuencia «qué sigue» (ol.secuencia) para varias acciones en orden, en cualquier pantalla | BASE |
 | Iconografía (sprite SVG) | BASE |
@@ -46,6 +47,8 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `acuse` | Acuse y «qué sigue» | RECOMENDADO | retroalimentacion | copiar | 2.2 KB | 7.2 KB |
 | `resultado` | Resultado de una decisión | RECOMENDADO | retroalimentacion | — | 2.5 KB | 6.3 KB |
 | `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 2.1 KB | 6.0 KB |
+| `cambios` | Cambios sin guardar | RECOMENDADO | retroalimentacion | modal | 913 B | 6.3 KB |
+| `trabajando` | Aviso de operación en curso y de éxito | RECOMENDADO | retroalimentacion | — | 2.8 KB | 5.7 KB |
 | `copiar` | Copiar y compartir | RECOMENDADO | retroalimentacion | — | 542 B | 4.4 KB |
 | `descarga` | Botón de descarga | OPCIONAL | retroalimentacion | — | 434 B | 4.1 KB |
 | `acordeon` | Acordeón y secciones plegables | OPCIONAL | navegacion | — | 2.0 KB | — |
@@ -55,13 +58,13 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `paginacion` | Paginación de resultados | OPCIONAL | consulta | — | 2.3 KB | 6.0 KB |
 | `version` | Distintivo de versión | OPCIONAL | navegacion | — | 2.2 KB | — |
 | `tooltip` | Ayuda desplegable | OPCIONAL | pregunta | — | 1.5 KB | 2.9 KB |
-| `tabla` | Tabla de consulta y de captura | OPCIONAL | consulta | — | 4.6 KB | 8.3 KB |
+| `tabla` | Tabla de consulta y de captura | OPCIONAL | consulta | — | 4.6 KB | 10.6 KB |
 | `estado` | Etiquetas de estado | OPCIONAL | retroalimentacion | — | 1.5 KB | 2.9 KB |
 | `archivos` | Carga de archivos y fotografías | RECOMENDADO | archivos | — | 3.1 KB | 28.4 KB |
 | `visor` | Visor de documentos | OPCIONAL | archivos | — | 3.2 KB | 12.4 KB |
 | `mapa` | Mapa con selección de punto | OPCIONAL | archivos | — | 2.9 KB | 12.8 KB |
 | `enlace-mapa` | Coordenadas desde un enlace de Google Maps | OPCIONAL | archivos | — | — | 8.0 KB |
-| `cascadas` | Campos dependientes en cascada | OPCIONAL | pregunta | — | 539 B | 8.9 KB |
+| `cascadas` | Campos dependientes en cascada | OPCIONAL | pregunta | — | 538 B | 8.9 KB |
 | `chips` | Chips de uso frecuente | OPCIONAL | pregunta | — | 2.0 KB | 9.8 KB |
 
 ### Opciones elegibles (`opciones`) · BASE
@@ -353,6 +356,50 @@ El desenlace de lo que decide el personal (validar, rechazar, devolver, turnar, 
 - Botón «Aceptar» o «Confirmar» en lugar del verbo de la acción.
 - Callar las consecuencias o que no se puede deshacer.
 
+### Cambios sin guardar (`cambios`) · RECOMENDADO
+
+Toma la huella de un formulario de captura al abrirlo; si al cerrarlo cambió, muestra dentro una barra con «Seguir editando» y «Cerrar sin guardar». En un formulario de página, el navegador pregunta antes de salir.
+
+**Cuándo.** Captura interna en un diálogo o panel que se abre y se cierra (alta y edición de registros), y formularios de página sin borrador.
+
+**Cuándo no.** Formularios del público con borrador en el dispositivo (FRM-42): el borrador ya conserva lo escrito.
+
+**Depende de.** modal · **Archivos.** `codigo/modulos/cambios/cambios.css`, `codigo/modulos/cambios/cambios.js`
+
+**Accesibilidad.** La barra tiene rol de alerta y el foco va a «Seguir editando», la salida segura; Escape, el botón de cerrar y el clic fuera de la caja llevan a la misma barra.
+
+**En teléfono.** Botones apilados a todo lo ancho dentro de la hoja inferior.
+
+**En escritorio.** Botones en fila dentro del diálogo.
+
+**Errores frecuentes que evita.**
+- Cerrar en silencio y perder lo capturado.
+- Usar confirm() del navegador.
+- Poner la barra fuera del diálogo, donde el velo la tapa.
+- No volver a tomar la huella después de guardar, y preguntar por cambios que ya se guardaron.
+
+### Aviso de operación en curso y de éxito (`trabajando`) · RECOMENDADO
+
+FormKit.trabajando(): aviso grande al centro, encima de todo, mientras una operación tarda (subir archivos, crear un documento, asignar un número, generar un informe), que no se cierra con Escape; hoja con flecha que sube para archivos y círculo que gira para lo demás. Al terminar, el éxito con palomita en el mismo lugar, que se quita solo o con un clic.
+
+**Cuándo.** Toda operación que puede tardar más de un segundo, sobre todo si no se debe interrumpir ni repetir.
+
+**Cuándo no.** Lo que tarda menos de un segundo (basta el botón con aria-busy); errores (van junto al campo o en el aviso del formulario).
+
+**Depende de.** sólo del núcleo · **Archivos.** `codigo/modulos/trabajando/trabajando.css`, `codigo/modulos/trabajando/trabajando.js`
+
+**Accesibilidad.** <dialog> modal con aria-busy mientras trabaja; el texto se anuncia al abrir, al cambiar y al terminar; el foco vuelve a donde estaba. Con movimiento reducido no hay animación.
+
+**En teléfono.** Caja centrada con margen a los lados.
+
+**En escritorio.** Caja centrada de 420 px.
+
+**Errores frecuentes que evita.**
+- Deshabilitar el botón y nada más.
+- Dejar que Escape o un clic quiten el aviso mientras la operación sigue.
+- Mostrar el error dentro del aviso en lugar de junto al campo.
+- Una animación que no se detiene con movimiento reducido.
+
 ### Copiar y compartir (`copiar`) · RECOMENDADO
 
 Botones de copiar (folio, campo de solo lectura) y compartir, con confirmación visible y anunciada y alternativa sin portapapeles.
@@ -539,7 +586,7 @@ Botón «?» que muestra un texto corto, por clic y teclado, con Escape.
 
 ### Tabla de consulta y de captura (`tabla`) · OPCIONAL
 
-Tabla con caption, orden por columna accesible (palabras como en español, fechas día/mes/año como fechas), estados vacío/carga/error, acciones por fila con nombre completo; en teléfono, tarjetas apiladas.
+Tabla con caption, orden por columna accesible (palabras como en español, fechas día/mes/año como fechas), estados vacío/carga/error, acciones por fila con nombre completo; en teléfono, tarjetas apiladas; menú «Ordenar por» con las vistas que se usan (más antiguos, registrados recientemente, editados recientemente).
 
 **Cuándo.** Consulta interna de registros. Una tabla de captura (filas que la persona agrega o quita) es el módulo repetibles con la clase .tabla-captura: entonces se copian los dos.
 
@@ -562,6 +609,7 @@ Tabla con caption, orden por columna accesible (palabras como en español, fecha
 - Dejar que una columna se encoja hasta partir botones, folios o fechas («Revisa / r», «10/10/20 / 26»).
 - Ordenar con el código de los caracteres: «Álvarez» y «Ñúñez» al final y las fechas por día.
 - Un encabezado que dice «descendente» sobre filas que ya no lo están (otra página).
+- Ofrecer sólo el orden por columna cuando la gente busca «lo más reciente» o «lo editado hoy».
 
 ### Etiquetas de estado (`estado`) · OPCIONAL
 

@@ -13,7 +13,7 @@
        un envío mal formado se rechaza con un error, nunca detiene el proceso;
      · que cada dato esté declarado (las claves __proto__, constructor y
        prototype nunca lo están) y tenga el tipo esperado: texto donde va
-       texto, lista sólo en opción múltiple, punto con números válidos;
+       texto, lista solo en opción múltiple, punto con números válidos;
      · obligatoriedad, respetando todas las condiciones data-si del campo y
        de sus ancestros, y «Otro»; los archivos obligatorios se buscan en
        payload.archivos, que es donde los manda el navegador;
@@ -62,7 +62,7 @@ const esTexto = (v) => typeof v === 'string' || (typeof v === 'number' && Number
 const INVISIBLES = /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/;
 /* Filas de un catálogo: un arreglo o el objeto documentado {filas, fuente, corte}. */
 const filasDe = (cat) => (Array.isArray(cat) ? cat : cat && Array.isArray(cat.filas) ? cat.filas : null);
-/* Una configuración parcial (sólo lo que cambia, como FORMKIT_CONFIG en el navegador) se fusiona con la base. */
+/* Una configuración parcial (solo lo que cambia, como FORMKIT_CONFIG en el navegador) se fusiona con la base. */
 function fusiona(base, extra) {
   if (!esObjetoPlano(extra) || !esObjetoPlano(base)) return extra === undefined ? base : extra;
   const out = { ...base };
@@ -71,7 +71,7 @@ function fusiona(base, extra) {
 }
 
 export function validaPayload(payload, esquema, opciones = {}) {
-  /* opciones.config: la configuración del formulario (FORMKIT_CONFIG), completa o sólo lo que cambia.
+  /* opciones.config: la configuración del formulario (FORMKIT_CONFIG), completa o solo lo que cambia.
      opciones.mensajes cambia textos sin pasar toda la configuración (por ejemplo, a «usted»). */
   const base = opciones.config ? fusiona(CFG, opciones.config) : CFG;
   const cfg = opciones.mensajes ? { ...base, mensajes: { ...base.mensajes, ...opciones.mensajes } } : base;
@@ -131,7 +131,7 @@ export function validaPayload(payload, esquema, opciones = {}) {
   const noAdmitido = (n, c) => errores.push({ campo: n, mensaje: `Formato de dato no admitido en «${c.etiqueta}».` });
 
   /* 0b. Datos que calcula la página: no se reciben del navegador; el servidor
-     los calcula por su cuenta y sólo los usa para condiciones y cruzadas. */
+     los calcula por su cuenta y solo los usa para condiciones y cruzadas. */
   const auxiliares = Object.entries(campos).filter(([, c]) => c.tipo === 'auxiliar').map(([n]) => n);
   for (const n of auxiliares) {
     if (Object.hasOwn(datos, n)) { errores.push({ campo: n, mensaje: 'Dato calculado: no se recibe del navegador.' }); delete datos[n]; }
@@ -194,7 +194,7 @@ export function validaPayload(payload, esquema, opciones = {}) {
     /* Todo lo demás es un solo valor de texto: una lista o un objeto donde va texto no se acepta. */
     if (!esTexto(v)) { noAdmitido(n, c); return; }
     v = String(v);
-    /* data-miles: la coma sólo separa miles; data-mayusculas: se guarda en mayúsculas, como se ve. */
+    /* data-miles: la coma solo separa miles; data-mayusculas: se guarda en mayúsculas, como se ve. */
     if (c.atributos?.miles !== undefined) v = v.replace(/,/g, '');
     if (c.atributos?.mayusculas !== undefined) v = v.toLocaleUpperCase(cfg.idioma || 'es-MX');
     datos[n] = v;
@@ -262,7 +262,7 @@ export function validaPayload(payload, esquema, opciones = {}) {
     if (b && (lat < b.latMin || lat > b.latMax || lon < b.lonMin || lon > b.lonMax)) errores.push({ campo: n, mensaje: b.mensaje });
   }
 
-  /* 3. «Otro»: texto sólo si «Otro» fue elegida (ya lo cubre la condición) y exigido si lo fue (ya lo cubre requerido). Se registra como señal si llegó texto sin elección. */
+  /* 3. «Otro»: texto solo si «Otro» fue elegida (ya lo cubre la condición) y exigido si lo fue (ya lo cubre requerido). Se registra como señal si llegó texto sin elección. */
 
   /* 4. Cruzadas. En un grupo repetible, la cruzada del patrón (grupo.#.campo) se
      aplica a cada fila, con los campos de esa fila. Sin nivel en el esquema, el de
@@ -307,7 +307,7 @@ export function validaPayload(payload, esquema, opciones = {}) {
   if (!meta.idempotencia) senales.push('Sin clave de idempotencia: no se puede reconocer un reenvío.');
 
   /* 6. Archivos (metadatos; la firma se comprueba sobre los bytes recibidos).
-     Sólo se aceptan en un campo de archivos declarado y activo. */
+     Solo se aceptan en un campo de archivos declarado y activo. */
   const A = cfg.archivos;
   const porCampo = Object.create(null);
   /* Copia de cada archivo para el sistema: sin la fecha ni la ubicación de captura si el campo no las pide. */

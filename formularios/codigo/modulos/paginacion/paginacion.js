@@ -9,7 +9,7 @@
    forma explícita, rango visible («Mostrando 21–40 de 312»), selector de
    tamaño de página, anuncio del cambio, foco devuelto al inicio de la lista
    y versión reducida en teléfono («Página X de N»). Los filtros y el orden
-   los conserva quien escucha el evento: el módulo sólo dice qué página.
+   los conserva quien escucha el evento: el módulo solo dice qué página.
 
    Contrato HTML:
      <nav class="paginacion" data-paginacion data-total="312" data-pagina="2"

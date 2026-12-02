@@ -16,7 +16,7 @@
      · nombre saneado (sin rutas ni caracteres de control; el servidor
        asigna el nombre definitivo);
      · imágenes: dimensiones mínimas; optimización a --lado px / calidad;
-       los metadatos EXIF (fecha y GPS) se leen y viajan sólo si la
+       los metadatos EXIF (fecha y GPS) se leen y viajan solo si la
        configuración lo pide (archivos.conservarExif, decisión C6); si no,
        la foto viaja sin ellos siempre que se puedan quitar.
    Un archivo soltado fuera de la zona no abre el navegador sobre él.
@@ -309,7 +309,7 @@
           e.textContent = a.estado === 'procesando' ? M.archOptimizando : a.estado === 'error' ? `${M.prefijoError} ${a.motivo}` : plantilla(a.optimizada ? M.archOptimizada : M.archPeso, { peso: pesoTxt(a.size) });
           cuerpo.append(n, e);
           li.appendChild(cuerpo);
-          /* Reintentar sólo tiene sentido ante un fallo de proceso, no ante un rechazo de regla. */
+          /* Reintentar solo tiene sentido ante un fallo de proceso, no ante un rechazo de regla. */
           if (a.estado === 'error' && a.archivoOriginal && !['firma', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
             const r = document.createElement('button'); r.type = 'button'; r.className = 'btn-enlace'; r.dataset.reintentar = String(i); r.textContent = M.archReintentar; li.appendChild(r);
           }
@@ -354,7 +354,7 @@
         if (lim) lim.textContent = plantilla(c.max === 1 ? M.archLimiteUno : M.archLimite, { admitidos: fmts.includes(',') ? M.archFormatos : M.archFormato, formatos: fmts, max: c.max, mb: c.mb });
         const etq = $('.etiqueta', el);
         if (etq) { etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`); const zt = $('.zona-carga-texto', zona); if (zt) zt.id = zt.id || ctx.idUnico(`zt-${el.dataset.campo}`); zona.setAttribute('aria-labelledby', `${etq.id}${zt ? ` ${zt.id}` : ''}`); }
-        /* La cámara se ofrece sólo donde existe: teléfonos y tabletas con puntero grueso. */
+        /* La cámara se ofrece solo donde existe: teléfonos y tabletas con puntero grueso. */
         if (btnCamara && camara && matchMedia('(pointer: coarse)').matches && c.extensiones.some((e) => A.optimiza.tipos.includes(e))) { btnCamara.hidden = false; if (!btnCamara.querySelector('.icono')) btnCamara.prepend(icono('camara')); }
 
         zona.addEventListener('click', () => entrada.click());
@@ -406,7 +406,7 @@
       ctx.alBorrador({
         escribe: () => conProveedor((p, el) => p.guarda && p.guarda(el.dataset.campo, (archivosPorCampo.get(el) || []).filter((a) => a.estado === 'listo' && a.fuente).map((a) => paraProveedor(a, configDe(el))))),
         restaura: () => conProveedor((p, el) => p.lee && Promise.resolve().then(() => p.lee(el.dataset.campo)).then((archivos) => { if (archivos && archivos.length) agrega(Array.from(archivos), el); }, () => FormKit.aviso($('[data-rechazos]', el) || el, { tono: 'advertencia', texto: M.archProveedorFallo }))),
-        /* Sin proveedor, el borrador sólo anota cuántos archivos había en cada campo (nunca su
+        /* Sin proveedor, el borrador solo anota cuántos archivos había en cada campo (nunca su
            contenido), para que el aviso de recuperado diga dónde volver a agregarlos. */
         estado: () => {
           if (ctx.opciones.borradorArchivos) return {};

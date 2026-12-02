@@ -294,7 +294,7 @@
   const ORDEN = ['opciones', 'otro', 'combo', 'fecha', 'cascadas', 'identificadores', 'repetibles', 'chips', 'toggle', 'escala', 'tooltip',
     'archivos', 'visor', 'mapa', 'enlace-mapa',
     'pasos', 'progreso', 'acordeon', 'pestanas', 'migas', 'version',
-    'revision', 'modal', 'acuse', 'copiar', 'descarga',
+    'revision', 'modal', 'cambios', 'trabajando', 'acuse', 'copiar', 'descarga',
     'tabla', 'paginacion'];
   const posicion = (n) => { const i = ORDEN.indexOf(n); return i < 0 ? ORDEN.length : i; };
   const nombreTipo = Object.fromEntries(GRUPOS);
@@ -381,6 +381,16 @@
       irreversible: true, si: 'Cancelar trámite', peligro: true
     });
     if (salida) salida.textContent = ok ? 'Confirmaste cancelar el trámite (simulado): el foco volvió al botón.' : 'Volviste sin cambios: no pasó nada y el foco volvió al botón.';
+  });
+  /* Aviso «trabajando»: una operación simulada de dos segundos y su éxito al centro. */
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-demo-trabajando]');
+    if (!b) return;
+    const archivos = b.dataset.demoTrabajando === 'archivos';
+    const espera = new Promise((ok) => setTimeout(ok, 2000));
+    FormKit.trabajando.durante(espera, archivos
+      ? { tipo: 'archivos', texto: 'Subiendo 2 archivos…', exito: 'Se subieron 2 archivos (simulado).' }
+      : { texto: 'Asignando número…', exito: 'Número EJ-2026-000124 asignado (simulado).' });
   });
   /* Aviso que responde a una acción: con título, icono de su tono y foco. */
   document.addEventListener('click', (e) => {

@@ -14,7 +14,7 @@
      · valida(v, a) recibe el dato ya normalizado y los atributos del campo
        (min, max, step, minlength, maxlength…) y devuelve '' o el mensaje;
      · el mensaje dice qué pasó y qué hacer, con ejemplo cuando ayuda;
-     · se rechaza sólo lo inválido con certeza (FRM-26): una validación
+     · se rechaza solo lo inválido con certeza (FRM-26): una validación
        estricta excluye a personas reales.
 
    Es un script sin dependencias que expone la configuración como global
@@ -170,7 +170,7 @@
       'TETA', 'VACA', 'VAGA', 'VAGO', 'VAKA', 'VUEI', 'VUEY', 'WUEI', 'WUEY'],
     vocales: 'AEIOU'
   };
-  /* Mayúsculas y sin acentos (la Ñ se conserva para tratarla aparte); sólo letras y espacios. */
+  /* Mayúsculas y sin acentos (la Ñ se conserva para tratarla aparte); solo letras y espacios. */
   function letrasDeNombre(t) {
     return String(t || '').toUpperCase()
       .replace(/Ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'Ñ')
@@ -270,7 +270,7 @@
       inputmode: 'numeric', autocomplete: 'postal-code',
       normaliza: (v) => soloDigitos(v),
       /* Con data-ambito="nacional" en el campo se acepta cualquier código del
-         país (domicilio fuera de la Ciudad); si no, sólo los del ámbito. */
+         país (domicilio fuera de la Ciudad); si no, solo los del ámbito. */
       valida: (v, a = {}, cfg = CONFIG) => {
         if (!/^\d{5}$/.test(v)) return cfg.mensajes.fmtCp;
         const am = a.ambito === 'nacional' ? null : cfg.ambito && cfg.ambito.cp;
@@ -559,13 +559,13 @@
     },
     optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82 },
     imagen: { anchoMin: 320, altoMin: 240 },
-    conservarExif: false,  /* decisión C6: la ubicación de la foto viaja sólo si el formulario la pide y la persona lo sabe */
+    conservarExif: false,  /* decisión C6: la ubicación de la foto viaja solo si el formulario la pide y la persona lo sabe */
     nombreMax: 120
   };
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.7.0',
+    version: '1.8.0',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -582,6 +582,8 @@
     archivos: ARCHIVOS,
     borrador: { ttlDias: 14, retardoMs: 600, visibleMs: 2500 },
     envio: { timeoutMs: 15000 },
+    /* Cuánto se queda a la vista el éxito del aviso «trabajando» antes de quitarse solo. */
+    trabajando: { exitoMs: 2500 },
     /* El acuse (folio y fecha, sin datos de la persona) se guarda en el dispositivo
        y se vuelve a mostrar si la persona recarga la página durante estas horas. */
     acuse: { horasVisible: 24 },
@@ -608,7 +610,7 @@
       curpNombre: 'La CURP no corresponde con el nombre y los apellidos que escribiste. Escríbelos tal como aparecen en tu CURP.',
       curpSinSegundo: 'Tu CURP indica que tienes segundo apellido. Escríbelo tal como aparece en tu CURP.',
       /* Formatos (fmt…) y cruzadas (cz…): un formulario que habla de usted los cambia aquí. */
-      fmtNombre: 'Escribe sólo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
+      fmtNombre: 'Escribe solo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
       fmtNombreLargo: 'El nombre es demasiado largo: usa hasta {max} caracteres.',
       fmtCorreoLargo: 'El correo es demasiado largo: usa hasta {max} caracteres.',
       fmtCorreoArroba: 'El correo necesita una sola arroba, con texto antes y después. Ejemplo: nombre@dominio.mx',
@@ -626,7 +628,7 @@
       fmtCurpDigito: 'El último carácter de la CURP no coincide con el resto. Revisa que la hayas copiado completa y sin cambiar letras por números.',
       fmtRfc: 'El RFC lleva 3 o 4 letras, 6 dígitos de fecha y 3 caracteres finales. Ejemplo: XAXX010101000',
       fmtRfcFecha: 'La fecha dentro del RFC no es una fecha real. Revísala.',
-      fmtNumero: 'Escribe sólo números; para decimales usa punto. Ejemplo: 12.5',
+      fmtNumero: 'Escribe solo números; para decimales usa punto. Ejemplo: 12.5',
       fmtNumeroMiles: 'Escribe el número sin comas, por ejemplo {numero}.',
       fmtNumeroEntero: 'Escribe un número entero, sin decimales.',
       fmtNumeroPaso: 'Usa múltiplos de {paso}.',
@@ -707,12 +709,13 @@
       borradorDescartarSi: 'Descartar borrador',
       acuseSinFolio: 'No llegó el folio. Guarda esta pantalla como constancia de tu envío.',
       archOptimizando: 'Optimizando…',
-      archOptimizada: '{peso} · optimizada',
-      archPeso: '{peso}',
+      /* Lo elegido todavía no sube (FRM-52): en una captura interna que guarda, FORMKIT_CONFIG.mensajes lo cambia a «al guardar». */
+      archOptimizada: 'Se subirá al enviar · {peso} · optimizada',
+      archPeso: 'Se subirá al enviar · {peso}',
       archQuitar: 'Quitar archivo {nombre}',
       archRechazoTitulo: 'No se agregó «{nombre}»:',
-      archRechazoMax: 'sólo se admiten {max} archivos.',
-      archRechazoMaxUno: 'sólo se admite un archivo.',
+      archRechazoMax: 'solo se admiten {max} archivos.',
+      archRechazoMaxUno: 'solo se admite un archivo.',
       archRechazoTipo: 'ese tipo de archivo no se admite. Los formatos son {formatos}.',
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
@@ -741,6 +744,16 @@
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
       tablaDescendente: 'descendente',
+      tablaOrdenadaVista: 'Ordenado: {vista}.',
+      /* Cambios sin guardar (módulo «cambios», FRM-89). */
+      cambiosTexto: 'Hay cambios sin guardar. Si cierras, se pierden.',
+      cambiosSeguir: 'Seguir editando',
+      cambiosCerrar: 'Cerrar sin guardar',
+      /* Aviso al centro mientras una operación tarda (módulo «trabajando», FRM-90). */
+      trabajandoTexto: 'Trabajando…',
+      trabajandoDetalle: 'No cierres esta ventana.',
+      trabajandoListo: 'Listo.',
+      trabajandoQuitar: 'Se cierra solo o con un clic.',
       cascadaEspera: 'Primero elige {padre}.',
       cascadaReiniciada: 'Se reinició «{etiqueta}» porque cambió «{padre}».',
       cascadaSinCatalogo: 'No se pudo cargar la lista; escribe el dato a mano.',
@@ -816,7 +829,7 @@
       borradorRecuperadoFalta: 'Por seguridad esto no se guarda en el equipo; vuelve a llenarlo: {campos}.',
       borradorArchivosFalta: 'Los archivos no se guardan en el equipo; vuelve a agregarlos en «{campos}».',
       borradorDescartado: 'Se descartó el borrador: el formulario empieza vacío.',
-      borradorOtraPestana: 'Este formulario también está abierto en otra pestaña o ventana. Usa sólo una: lo que se guarda en una reemplaza el borrador de la otra.',
+      borradorOtraPestana: 'Este formulario también está abierto en otra pestaña o ventana. Usa solo una: lo que se guarda en una reemplaza el borrador de la otra.',
       borradorEnviadoOtraPestana: 'Este formulario ya se envió desde otra pestaña o ventana, y aquí ya no se guarda el borrador. Si lo envías también desde aquí, llegará dos veces.',
       acuseCompartir: 'Folio: {folio}. Recibido el {fecha}.',
       cascadaElige: 'Elige una opción',
@@ -844,7 +857,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.7.0
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.8.0
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -857,7 +870,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    visibilidad condicional, validación individual y cruzada con el momento
    acordado (decisión C5), resumen de errores con foco, borrador local, envío
    sin duplicados y registro de módulos. Todo lo demás es un módulo opcional
-   (codigo/modulos/*) que se carga sólo si el formulario lo usa.
+   (codigo/modulos/*) que se carga solo si el formulario lo usa.
 
    Sin dependencias, sin manejadores en línea (eventos por delegación), sin
    valores fijos (todo viene de la configuración). Script clásico para que
@@ -886,7 +899,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   const esBorrador = (b) => !!b && typeof b === 'object' && typeof b.v === 'string' && typeof b.t === 'number' && !!b.datos && typeof b.datos === 'object';
   const vencido = (t, ttlDias) => Date.now() - t > ttlDias * MS_POR_DIA || t > Date.now() + MS_POR_DIA;
   /* Al abrir cualquier formulario se borran los borradores vencidos de todo el sitio, no
-     sólo el suyo: en un equipo compartido no queda nada de nadie más allá de su caducidad. */
+     solo el suyo: en un equipo compartido no queda nada de nadie más allá de su caducidad. */
   let purgado = false;
   function purgaBorradoresVencidos(ttlDias) {
     if (purgado) return;
@@ -937,7 +950,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   }
 
   /* Fusión profunda de la configuración base con los ajustes del formulario
-     (window.FORMKIT_CONFIG): el formulario sólo escribe lo que cambia. */
+     (window.FORMKIT_CONFIG): el formulario solo escribe lo que cambia. */
   function fusiona(base, extra) {
     if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return extra === undefined ? base : extra;
     const out = Array.isArray(base) ? [...base] : { ...base };
@@ -946,13 +959,25 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   }
 
   /* localStorage puede no existir o lanzar (ventana privada). El formulario
-     funciona sin él: sólo pierde el borrador y las sugerencias. */
+     funciona sin él: solo pierde el borrador y las sugerencias. */
   const memoria = new Map();
   const almacen = {
     lee(k) { try { return global.localStorage.getItem(k); } catch (e) { return memoria.has(k) ? memoria.get(k) : null; } },
     escribe(k, v) { try { global.localStorage.setItem(k, v); return true; } catch (e) { memoria.set(k, v); return false; } },
     borra(k) { try { global.localStorage.removeItem(k); } catch (e) { /* sin almacén */ } memoria.delete(k); }
   };
+
+  /* Cambia el texto de un botón sin quitarle sus iconos (FRM-37): «Guardar» → «Guardando…»
+     y de regreso. Con textContent el icono desaparecía. Devuelve el texto anterior. */
+  function textoBoton(b, texto) {
+    const nodos = []; const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('svg,.solo-lector')) nodos.push(n);
+    const anterior = nodos.map((n) => n.textContent).join('').trim();
+    const nuevo = document.createTextNode(texto);
+    if (nodos.length) { nodos[0].replaceWith(nuevo); for (const n of nodos.slice(1)) n.remove(); }
+    else b.appendChild(nuevo);
+    return anterior;
+  }
 
   /* Icono del sprite: <svg class="icono"><use href="#i-nombre"></use></svg> */
   function icono(nombre, clase = 'icono') {
@@ -979,7 +1004,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   }
 
   /* ---------- Anuncios para lector de pantalla ----------
-     Todo anuncio también se ve (FRM-40): lo que sólo oye el lector no existe
+     Todo anuncio también se ve (FRM-40): lo que solo oye el lector no existe
      para quien ve la pantalla. anuncia(texto, { visible: elemento }) escribe
      el texto también en ese elemento y lo muestra; sin él, lo anunciado ya
      debe estar en pantalla. El segundo argumento también puede ser true
@@ -1046,7 +1071,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
   /* ---------- Registro de módulos ----------
      Un módulo declara el selector que lo activa y una función iniciar(form,
-     ctx). El núcleo lo llama sólo si el formulario contiene ese selector. */
+     ctx). El núcleo lo llama solo si el formulario contiene ese selector. */
   const modulos = new Map();
   function registra(nombre, def) { modulos.set(nombre, def); }
 
@@ -1063,7 +1088,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
        FORMKIT_OPCIONES después de cargar lo ve aplicado) y una segunda llamada
        a iniciar le suma las suyas aparte, sin tocar las globales que comparten
        otros formularios. Encima, lo que escriben los módulos (el acuse
-       encadena alEnviar), sólo para este formulario. */
+       encadena alEnviar), solo para este formulario. */
     const base = opciones;
     const extra = {};
     const deModulos = {};
@@ -1130,7 +1155,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (t === 'casilla') return $('input[type="checkbox"]', el).checked ? 'si' : '';
       const c = controlPrincipal(n);
       if (!c) return '';
-      /* data-miles: la coma sólo separa miles en pantalla; el dato viaja sin ella. */
+      /* data-miles: la coma solo separa miles en pantalla; el dato viaja sin ella. */
       const v = String(c.value).trim();
       return el.hasAttribute('data-miles') ? v.replace(/,/g, '') : v;
     }
@@ -1170,11 +1195,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
     const esObligatorio = (n) => { const el = envoltura(n); return el.hasAttribute('data-requerido') || controlesDe(n).some((c) => c.required); };
 
-    /* Un campo cuenta sólo si está activo: visible y sin un ancestro
+    /* Un campo cuenta solo si está activo: visible y sin un ancestro
        condicional oculto. El inactivo no se valida, no se revisa y no viaja. */
     function activo(n) {
       let el = envoltura(n);
-      /* Un paso oculto no desactiva sus campos: sólo cambia qué se ve. */
+      /* Un paso oculto no desactiva sus campos: solo cambia qué se ve. */
       while (el && el !== form) { if (el.hidden && !el.hasAttribute('data-paso')) return false; el = el.parentElement; }
       return true;
     }
@@ -1252,7 +1277,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       for (const c of controlesDe(n)) {
         const ids = [...deBloque, ayuda && ayuda.textContent.trim() ? ayuda.id : '', err.id].filter(Boolean).join(' ');
         c.setAttribute('aria-describedby', ids);
-        /* aria-required sólo en controles de formulario: un botón (la zona de
+        /* aria-required solo en controles de formulario: un botón (la zona de
            carga de archivos) no lo admite; ahí lo dicen el asterisco y el error. */
         if (esObligatorio(n) && /^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName) && c.type !== 'radio' && c.type !== 'checkbox') c.setAttribute('aria-required', 'true');
         const f = cfg.formatos[el.dataset.formato];
@@ -1307,7 +1332,44 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const f = cfg.formatos[el.dataset.formato || 'texto'];
       if (cont && area) cont.textContent = `${(f ? f.normaliza(area.value) : area.value).length} / ${area.maxLength}`;
     }
-    function autoAlto(area) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
+    /* Texto largo que crece solo (FRM-15): con field-sizing lo hace el CSS; donde no existe,
+       aquí. El tope (--alto-texto-max) lo pone max-height; al llegar a él, data-tope da el
+       desplazamiento: antes, nunca hay barra. */
+    const crecePorCss = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+    function autoAlto(area) {
+      if (!crecePorCss) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight}px`; }
+      area.toggleAttribute('data-tope', area.scrollHeight > area.clientHeight + 1);
+    }
+
+    /* Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya
+       no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo
+       en title: nunca se corta lo elegido ni lo escrito (FRM-88). Se mide al cambiar, no
+       mientras se escribe, para que el renglón no salte a media palabra. */
+    let lienzoMedida = null;
+    function anchoDeTexto(c, texto) {
+      lienzoMedida = lienzoMedida || document.createElement('canvas').getContext('2d');
+      const st = getComputedStyle(c);
+      lienzoMedida.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      return lienzoMedida.measureText(texto).width;
+    }
+    function ajustaAncho(c) {
+      const el = c && c.closest && c.closest('[data-campo]');
+      if (!el || !el.parentElement || !el.parentElement.matches('.fila,.fila-3,.fila-2-1')) return;
+      if (!c.matches('select,input[type="text"],input[type="search"],input[type="email"],input[type="url"],input:not([type])')) return;
+      const texto = c.tagName === 'SELECT' ? (c.value && c.selectedOptions[0] ? c.selectedOptions[0].textContent.trim() : '') : c.value;
+      el.toggleAttribute('data-ancho-completo', false);
+      let cabe = true;
+      if (texto) {
+        if (c.tagName === 'SELECT') {
+          const st = getComputedStyle(c);
+          cabe = anchoDeTexto(c, texto) <= c.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+        } else cabe = c.scrollWidth <= c.clientWidth + 1;
+      }
+      el.toggleAttribute('data-ancho-completo', !cabe);
+      /* El title lo pone y lo quita el núcleo; uno escrito en el HTML no se toca. */
+      if (!cabe) { c.title = texto; c.dataset.tituloAuto = ''; } else if (c.dataset.tituloAuto !== undefined) { c.removeAttribute('title'); delete c.dataset.tituloAuto; }
+    }
+    const ajustaAnchos = () => { for (const c of $$('.fila > [data-campo] select, .fila > [data-campo] input, .fila-3 > [data-campo] select, .fila-3 > [data-campo] input, .fila-2-1 > [data-campo] select, .fila-2-1 > [data-campo] input', form)) ajustaAncho(c); };
 
     /* data-miles: un número se ve con separador de miles al salir del campo
        («20000.5» → «20,000.5»); lo que no es un número se deja como está para
@@ -1586,7 +1648,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     /* ----- Borrador local -----
        Se activa con data-borrador="clave" en el <form>. Versionado con
        data-borrador-version. Excluye campos data-sensible, los data-sin-borrador (lo que se
-       contesta en cada visita, como el consentimiento) y archivos (éstos, sólo con un proveedor
+       contesta en cada visita, como el consentimiento) y archivos (éstos, solo con un proveedor
        que dé la página: opciones.borradorArchivos, en archivos.js). */
     const claveBorrador = form.dataset.borrador || '';
     const versionBorrador = form.dataset.borradorVersion || '1';
@@ -1727,6 +1789,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       aplicaCondicionales();
       for (const s of $$('select', form)) s.toggleAttribute('data-vacio', !s.value);
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); }
+      ajustaAnchos();
     }
     window.addEventListener('pageshow', resincroniza);
 
@@ -1746,6 +1809,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       }
       aplicaCondicionales();
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
+      ajustaAnchos();
       if (FormKit.ganchos.restauraBorrador) FormKit.ganchos.restauraBorrador(form, b);
       avisaBorrador('restaura', b);
       /* A la vista: que se recuperó, dónde quedó la persona (lo dicen los módulos, como el de
@@ -1871,11 +1935,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const boton = botonEnviar();
       const avisoEnvio = $('[data-estado-envio]', form);
       if (avisoEnvio) avisoEnvio.hidden = true;
-      const textoOriginal = boton ? boton.textContent : '';
+      let textoOriginal = '';
       enviandoAhora = true;
       avisaEnviando(true);
       /* «Enviando…» se ve en el botón y se anuncia: el cambio de texto solo no lo oye el lector. */
-      if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); boton.textContent = M.enviando; }
+      if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); textoOriginal = textoBoton(boton, M.enviando); }
       anuncia(M.enviando);
       const control = new AbortController();
       let plazo = 0;
@@ -1919,7 +1983,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         clearTimeout(plazo);
         enviandoAhora = false;
         avisaEnviando(false);
-        if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); boton.textContent = textoOriginal; }
+        if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); textoBoton(boton, textoOriginal); }
       }
       /* Recibido. Desde aquí nada cuenta como envío fallido: si la página falla al
          mostrar el acuse, la persona no debe reenviar. El borrador se borra después
@@ -2005,6 +2069,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const err = $('.err', el);
         if (e.target.matches('input[type="radio"],input[type="checkbox"],select,input[type="date"],input[type="time"],input[type="file"]')) { if (estadoDe(n).tocado || (err && err.dataset.nivel)) validaYPinta(n); revalidaDependientes(n); revisaResumen(); }
         else if (err && err.dataset.nivel) { validaYPinta(n); revisaResumen(); }
+        ajustaAncho(e.target);
       }
       programaBorrador();
     });
@@ -2028,7 +2093,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     /* Lo que se ajusta mientras se escribe, antes de validar (fase de captura):
          · data-mayusculas: el texto queda en mayúsculas sin mover el cursor (nombres,
            razones sociales, oficios); el servidor repite la conversión;
-         · data-enteros: sólo dígitos; lo demás se descarta al escribir o pegar (con
+         · data-enteros: solo dígitos; lo demás se descarta al escribir o pegar (con
            data-miles se conserva la coma).
        También en «change»: lo que escribe la página o elige una lista con búsqueda no lanza «input»,
        y un número que escribe la página se ve con sus miles. */
@@ -2135,7 +2200,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   const FormKit = {
     version: BASE.version,
     config: fusiona(BASE, global.FORMKIT_CONFIG || {}),
-    registra, iniciar, anuncia, aviso, icono, almacen,
+    registra, iniciar, anuncia, aviso, icono, textoBoton, almacen,
     /* FormKit.marcaError(campo, mensaje): pinta el error junto al campo, en el formulario que lo tenga. */
     marcaError: marcaErrorGlobal,
     utilidades: { $, $$, plantilla, pesoTxt, normalizaBusqueda, idUnico, fusiona, fechaHora, relojDe, avisaFicticio },
@@ -2164,9 +2229,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
      · La opción lleva value="otro" (o el valor que declare data-otro-valor
        en el campo de texto) y va al final de la lista, nunca premarcada.
      · El campo de texto es un [data-campo] propio, con
-         data-si="<campo de opciones>=otro"   → sólo existe mientras «Otro» esté elegida
+         data-si="<campo de opciones>=otro"   → solo existe mientras «Otro» esté elegida
          data-otro-de="<campo de opciones>"   → este módulo lo gobierna
-         data-requerido                       → obligatorio sólo mientras exista
+         data-requerido                       → obligatorio solo mientras exista
        y una etiqueta visible («Especifica cuál»).
    La variante simple («Otro» sin especificación) no necesita este módulo:
    es una opción más.
@@ -2181,7 +2246,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
        sugiere sin bloquear;
      · el mensaje de obligatorio es propio («Escribe cuál es la otra opción»).
 
-   El servidor repite las dos reglas: texto de «Otro» sólo si «Otro» fue
+   El servidor repite las dos reglas: texto de «Otro» solo si «Otro» fue
    elegida, y texto obligatorio cuando sí lo fue (ver codigo/servidor).
    ========================================================= */
 (function () {
@@ -2211,7 +2276,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           if (!g) return;
           const v = valorDe(nombreOpciones);
           const abierto = Array.isArray(v) ? v.includes(valorOtro) : v === valorOtro;
-          /* aria-expanded sólo lo admite el select (rol combobox); en un radio o
+          /* aria-expanded solo lo admite el select (rol combobox); en un radio o
              casilla no está permitido (axe aria-allowed-attr): ahí basta
              aria-controls, que es global, y el anuncio del bloque al aparecer. */
           if (g.tagName === 'SELECT') g.setAttribute('aria-expanded', String(abierto));
@@ -2259,7 +2324,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    {filas, fuente, corte, es_ficticio} con ese arreglo en filas. Nunca se escribe a mano en
    el código: viene de la fuente oficial que declara codigo/catalogos.
 
-   Modo (decisión C4): cerrado por omisión (sólo valores del catálogo; la
+   Modo (decisión C4): cerrado por omisión (solo valores del catálogo; la
    vía de escape es la opción «Otro»). Con data-libre acepta lo escrito y lo
    dice con un renglón «No está en la lista: se guarda como lo escribiste».
    El servidor debe conocer el modo para rechazar valores fuera de catálogo.
@@ -2404,7 +2469,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           anuncia(visibles.length === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : visibles.length === 1 ? M.comboUno : plantilla(M.comboVarios, { n: visibles.length }));
         }
 
-        /* Sólo cuando la persona escribe en el campo: si la página lo llena
+        /* Solo cuando la persona escribe en el campo: si la página lo llena
            (al retomar un borrador), la lista no se abre ni anuncia ni tapa la
            pregunta siguiente. */
         entrada.addEventListener('input', () => { if (document.activeElement === entrada) pinta(); });
@@ -2605,7 +2670,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    identificadores.js · Módulo «identificadores» · nivel OPCIONAL
 
    Campos con formato cerrado (CURP, RFC, folios, claves). La validación
-   por capas vive en validaciones.config.js; este módulo añade lo que sólo
+   por capas vive en validaciones.config.js; este módulo añade lo que solo
    tiene sentido en pantalla:
      · mayúsculas y sin espacios mientras se escribe (lo que la persona ve
        es lo que se conserva);
@@ -2653,7 +2718,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         if (f === 'curp') deriva(campo, ctl);
       }
 
-      /* Rellena los campos derivados sólo con una CURP válida; los vacía si
+      /* Rellena los campos derivados solo con una CURP válida; los vacía si
          deja de serlo. Nunca en silencio: anuncia y muestra la ayuda. */
       function deriva(campo, ctl) {
         if (!campo.dataset.deriva) return;
@@ -3076,7 +3141,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         conError.add(i); ir(i, { foco: false }); muestraResumen(pasos[i], fallos.filter((x) => pasos[i].contains(envoltura(x.campo))), 'servidor'); pintaBarra();
         return true;
       };
-      /* Enter en un campo intermedio avanza; sólo en el último paso envía. */
+      /* Enter en un campo intermedio avanza; solo en el último paso envía. */
       FormKit.ganchos.submit = (f, enviar) => { if (f !== form) return false; if (actual < pasos.length - 1) $('[data-accion="siguiente"]', pasos[actual])?.click(); else enviar(); return true; };
 
       form.addEventListener('click', (e) => {
@@ -3560,6 +3625,250 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 }());
 
 
+/* ===== codigo/modulos/cambios/cambios.js ===== */
+/* =========================================================
+   cambios.js · Módulo «cambios» · nivel RECOMENDADO
+
+   Cambios sin guardar (FRM-89). Al abrir un formulario de captura se toma
+   su huella; si al cerrar cambió, aparece una barra con «Seguir editando» y
+   «Cerrar sin guardar». Nunca se pierde lo capturado en silencio.
+
+   Contrato HTML: data-cambios en el <dialog> que contiene el formulario
+   (o en un <form> que ocupa la página).
+     <dialog class="dialogo" id="d-registro" data-cambios aria-labelledby="t-registro">
+       <h2 class="titulo-bloque dialogo-titulo" id="t-registro">Registro</h2>
+       <form …>…</form>
+       <button type="button" class="btn btn-secundario" data-cierra-dialogo>Cerrar</button>
+     </dialog>
+   · En un <dialog>: la huella se toma cada vez que se abre; Escape, el botón
+     data-cierra-dialogo y el clic fuera de la caja muestran la barra si hay
+     cambios, en lugar de cerrar.
+   · En un <form> de página: la huella se toma al cargar y, si hay cambios,
+     el navegador pregunta antes de salir de la página.
+   La barra va dentro del diálogo (un modal tapa lo de fuera), con el foco
+   en «Seguir editando», la salida segura.
+   Desde código: FormKit.cambios.huella(contenedor) después de llenar el
+   formulario o de guardar con éxito; FormKit.cambios.hay(contenedor).
+   Un envío recibido de FormKit dentro del contenedor vuelve a tomar la huella.
+   Cuenta los controles con nombre (sin los ocultos) y la lista de archivos
+   del módulo «archivos».
+   ========================================================= */
+(function () {
+  'use strict';
+  const { $, $$ } = FormKit.utilidades;
+  const huellas = new WeakMap();
+
+  function valores(c) {
+    const partes = [];
+    for (const x of $$('input,select,textarea', c)) {
+      if (!x.name || x.type === 'hidden' || x.type === 'button' || x.type === 'submit' || x.closest('[data-trampa]')) continue;
+      let v;
+      if (x.type === 'checkbox' || x.type === 'radio') v = x.checked;
+      else if (x.type === 'file') v = [...(x.files || [])].map((f) => f.name);
+      else if (x.tagName === 'SELECT' && x.multiple) v = [...x.selectedOptions].map((o) => o.value);
+      else v = x.value;
+      partes.push([x.name, v]);
+    }
+    if (FormKit.archivos && FormKit.archivos.de) for (const el of $$('[data-archivos]', c)) {
+      const campo = el.closest('[data-campo]');
+      if (campo) partes.push([`arch:${campo.dataset.campo}`, (FormKit.archivos.de(campo) || []).map((a) => `${a.nombre}:${a.size}`)]);
+    }
+    return JSON.stringify(partes);
+  }
+  const huella = (c) => { huellas.set(c, valores(c)); quitaBarra(c); };
+  const hay = (c) => huellas.has(c) && huellas.get(c) !== valores(c);
+
+  function quitaBarra(c) { const b = $('.cambios-barra', c); if (b) b.remove(); }
+  function cierraDialogo(d) { quitaBarra(d); if (d.close) d.close(); else d.removeAttribute('open'); }
+
+  function muestraBarra(c) {
+    const M = FormKit.config.mensajes;
+    let b = $('.cambios-barra', c);
+    if (!b) {
+      b = document.createElement('div');
+      b.className = 'cambios-barra';
+      b.setAttribute('role', 'alert');
+      const p = document.createElement('p'); p.className = 'cambios-texto';
+      p.append(FormKit.icono('alerta'), document.createTextNode(M.cambiosTexto));
+      const acc = document.createElement('div'); acc.className = 'cambios-acciones';
+      const seguir = document.createElement('button'); seguir.type = 'button'; seguir.className = 'btn btn-secundario'; seguir.dataset.cambiosSeguir = ''; seguir.textContent = M.cambiosSeguir;
+      const cerrar = document.createElement('button'); cerrar.type = 'button'; cerrar.className = 'btn btn-peligro-contorno'; cerrar.dataset.cambiosCerrar = ''; cerrar.textContent = M.cambiosCerrar;
+      acc.append(seguir, cerrar);
+      b.append(p, acc);
+      seguir.addEventListener('click', () => { quitaBarra(c); const primero = $('input:not([type="hidden"]),select,textarea', c); if (primero) primero.focus(); });
+      cerrar.addEventListener('click', () => {
+        c.dispatchEvent(new CustomEvent('formkit:cambios-descartados', { bubbles: true }));
+        if (c.tagName === 'DIALOG') cierraDialogo(c); else { quitaBarra(c); huellas.set(c, valores(c)); }
+      });
+      c.prepend(b);
+    }
+    $('[data-cambios-seguir]', b).focus();
+  }
+
+  /* El diálogo que se abre toma su huella; el que se intenta cerrar con cambios, muestra la barra. */
+  function preparaDialogo(d) {
+    new MutationObserver(() => { if (d.open) huella(d); else quitaBarra(d); }).observe(d, { attributes: true, attributeFilter: ['open'] });
+    if (d.open) huella(d);
+    d.addEventListener('cancel', (e) => { if (hay(d)) { e.preventDefault(); muestraBarra(d); } });
+  }
+
+  function iniciar() {
+    for (const c of $$('[data-cambios]')) {
+      if (c.dataset.cambiosListo !== undefined) continue;
+      c.dataset.cambiosListo = '';
+      if (c.tagName === 'DIALOG') preparaDialogo(c); else huella(c);
+      /* Un envío recibido dentro del contenedor es un guardado: la huella nueva es lo guardado. */
+      c.addEventListener('formkit:enviado', () => huella(c), true);
+    }
+    if (document.documentElement.dataset.cambiosEscucha !== undefined) return;
+    document.documentElement.dataset.cambiosEscucha = '';
+    /* Fase de captura: se adelanta al cierre del módulo «modal» (botón y clic en el velo). */
+    document.addEventListener('click', (e) => {
+      const ce = e.target.closest && e.target.closest('[data-cierra-dialogo]');
+      let d = ce ? ce.closest('dialog[data-cambios]') : null;
+      if (!d && e.target instanceof HTMLDialogElement && e.target.matches('[data-cambios]')) {
+        const r = e.target.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d = e.target;
+      }
+      if (d && hay(d)) { e.preventDefault(); e.stopImmediatePropagation(); muestraBarra(d); }
+    }, true);
+    window.addEventListener('beforeunload', (e) => {
+      if ($$('form[data-cambios]').some((f) => hay(f))) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  FormKit.cambios = { huella, hay, cierra: cierraDialogo, inicia: iniciar };
+  FormKit.registra('cambios', { selector: '[data-cambios]', fueraDelFormulario: true, iniciar });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+}());
+
+
+/* ===== codigo/modulos/trabajando/trabajando.js ===== */
+/* =========================================================
+   trabajando.js · Módulo «trabajando» · nivel RECOMENDADO
+
+   Aviso grande al centro, encima de todo, mientras dura una operación que
+   tarda: subir archivos, crear un documento desde una plantilla, asignar un
+   número, generar un informe (FRM-90). Deshabilitar el botón no basta: la
+   persona no sabe si el sistema sigue trabajando y vuelve a pulsar o cierra
+   la ventana. Mientras trabaja no se cierra con Escape ni con un clic.
+   Al terminar puede mostrar el éxito en el mismo lugar, con palomita: se
+   quita solo (trabajando.exitoMs) o con un clic o una tecla.
+
+   Dos animaciones: hoja con flecha que sube (tipo «archivos») y círculo que
+   gira (lo demás). Con movimiento reducido no hay animación: el icono queda
+   fijo y el texto dice que el sistema sigue trabajando.
+
+   Desde código:
+     const t = FormKit.trabajando({ texto: 'Subiendo 2 archivos…', tipo: 'archivos' });
+     t.texto('Subiendo 1 de 2…');           // cambia el texto y lo anuncia
+     await t.listo('Se guardaron 2 archivos.'); // éxito al centro; resuelve al quitarse
+     t.cierra();                             // sin éxito (por ejemplo, ante un error)
+   O, con una promesa:
+     await FormKit.trabajando.durante(guardar(), { texto: 'Guardando…', exito: 'Registro guardado.' });
+   Si la promesa falla, el aviso se quita y el error sigue su camino: el
+   mensaje va junto al campo o en el aviso del formulario o del diálogo
+   abierto, nunca dentro de este aviso.
+   CUÁNDO NO: para lo que tarda menos de un segundo (basta el botón con
+   aria-busy, FRM-37) ni para errores.
+   ========================================================= */
+(function () {
+  'use strict';
+  const { idUnico } = FormKit.utilidades;
+
+  function abre(cfg = {}) {
+    const M = FormKit.config.mensajes;
+    const conf = FormKit.config.trabajando || {};
+    const d = document.createElement('dialog');
+    d.className = 'trabajando';
+    d.dataset.tipo = cfg.tipo === 'archivos' ? 'archivos' : 'general';
+    d.setAttribute('aria-busy', 'true');
+    const idT = idUnico('trab-t');
+    d.setAttribute('aria-labelledby', idT);
+
+    const figura = document.createElement('div');
+    figura.className = 'trabajando-figura';
+    if (d.dataset.tipo === 'archivos') {
+      /* La hoja se dibuja con CSS; la flecha es «abajo» del sprite, girada hacia arriba. */
+      const hoja = document.createElement('span'); hoja.className = 'trabajando-hoja';
+      hoja.appendChild(FormKit.icono('abajo', 'icono trabajando-flecha'));
+      figura.appendChild(hoja);
+    }
+    else { const g = document.createElement('span'); g.className = 'trabajando-giro'; figura.appendChild(g); }
+    const ok = FormKit.icono('ok', 'icono trabajando-ok');
+    figura.appendChild(ok);
+
+    const titulo = document.createElement('p'); titulo.className = 'trabajando-texto'; titulo.id = idT; titulo.textContent = cfg.texto || M.trabajandoTexto;
+    const detalle = document.createElement('p'); detalle.className = 'trabajando-detalle'; detalle.textContent = cfg.detalle === undefined ? M.trabajandoDetalle : cfg.detalle;
+    detalle.hidden = !detalle.textContent;
+    d.append(figura, titulo, detalle);
+
+    let estado = 'trabajando';
+    let alCerrar = null;
+    const cerrado = new Promise((r) => { alCerrar = r; });
+    /* Mientras trabaja, Escape no lo quita: el navegador lanza «cancel» y se ignora. */
+    d.addEventListener('cancel', (e) => { if (estado === 'trabajando') e.preventDefault(); });
+    /* El clic no sigue al documento: el módulo «modal» cierra los diálogos al tocar el velo. */
+    const quitaAlTocar = (e) => { e.stopPropagation(); if (estado === 'listo') cierra(); };
+    d.addEventListener('click', quitaAlTocar);
+    d.addEventListener('keydown', (e) => { if (estado === 'listo') { e.preventDefault(); cierra(); } });
+    d.addEventListener('close', () => cierra());
+
+    const anterior = document.activeElement;
+    document.body.appendChild(d);
+    /* showModal deja inerte lo de atrás; sin controles dentro, el foco queda en el diálogo. */
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    FormKit.anuncia(`${titulo.textContent} ${detalle.hidden ? '' : detalle.textContent}`.trim());
+
+    let temporizador = 0;
+    function cierra() {
+      if (estado === 'cerrado') return;
+      estado = 'cerrado';
+      clearTimeout(temporizador);
+      if (d.open && d.close) d.close(); else d.removeAttribute('open');
+      d.remove();
+      /* El foco vuelve a donde estaba, si sigue en la página. */
+      if (anterior && anterior.isConnected && anterior.focus) anterior.focus();
+      alCerrar();
+    }
+    return {
+      elemento: d,
+      texto(t) { if (estado !== 'trabajando') return; titulo.textContent = t; FormKit.anuncia(t); },
+      listo(t, { ms } = {}) {
+        if (estado !== 'trabajando') return cerrado;
+        estado = 'listo';
+        d.removeAttribute('aria-busy');
+        d.dataset.estado = 'listo';
+        titulo.textContent = t || M.trabajandoListo;
+        detalle.textContent = M.trabajandoQuitar;
+        detalle.hidden = false;
+        FormKit.anuncia(titulo.textContent);
+        temporizador = setTimeout(cierra, ms || conf.exitoMs || 2500);
+        return cerrado;
+      },
+      cierra() { cierra(); return cerrado; },
+      cerrado
+    };
+  }
+
+  /* Con una promesa: aviso mientras corre, éxito si se pide, y el error sigue su camino. */
+  async function durante(promesa, cfg = {}) {
+    const t = abre(cfg);
+    try {
+      const r = await promesa;
+      if (cfg.exito) await t.listo(cfg.exito); else t.cierra();
+      return r;
+    } catch (e) {
+      t.cierra();
+      throw e;
+    }
+  }
+
+  FormKit.trabajando = Object.assign(abre, { durante });
+  FormKit.registra('trabajando', { selector: '[data-trabajando]', fueraDelFormulario: true, iniciar() {} });
+}());
+
+
 /* ===== codigo/modulos/copiar/copiar.js ===== */
 /* =========================================================
    copiar.js · Módulo «copiar» · nivel RECOMENDADO
@@ -3569,7 +3878,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
      <button type="button" class="btn-enlace" data-compartir data-compartir-titulo="…" data-compartir-texto="…">Compartir</button>
    Si el portapapeles no está disponible, selecciona el texto y lo dice; si
    compartir no existe, copia lo mismo que compartiría (texto y enlace). Con
-   data-compartir-url="" se comparte sólo el texto (el acuse comparte su folio,
+   data-compartir-url="" se comparte solo el texto (el acuse comparte su folio,
    no la dirección del formulario). Los campos de solo lectura con
    data-copiable reciben su botón «Copiar» automáticamente.
    ========================================================= */
@@ -3607,7 +3916,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         }
         const sh = e.target.closest('[data-compartir]');
         if (sh) {
-          /* data-compartir-url="" comparte sólo el texto (el acuse: el folio, no la dirección del formulario). */
+          /* data-compartir-url="" comparte solo el texto (el acuse: el folio, no la dirección del formulario). */
           const url = sh.dataset.compartirUrl !== undefined ? sh.dataset.compartirUrl : location.href;
           const datos = { title: sh.dataset.compartirTitulo || document.title, text: sh.dataset.compartirTexto || '', ...(url ? { url } : {}) };
           if (navigator.share) { try { await navigator.share(datos); confirma(sh, M.compartido, true); } catch (err) { /* la persona canceló */ } }
@@ -3624,7 +3933,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         }
       }
       /* Confirmación visible en el propio botón y anunciada; vuelve al texto
-         original pasado un momento. Se toca sólo el último nodo de texto: el
+         original pasado un momento. Se toca solo el último nodo de texto: el
          icono se conserva. */
       function confirma(b, texto, ok) {
         anuncia(texto, !ok);
@@ -3695,7 +4004,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const original = texto ? texto.textContent : '';
         if (texto) texto.textContent = ` ${M.descargaBoton}`;
         anuncia(M.descargaPreparando);
-        /* Si falla, se dice en un aviso junto al botón, no sólo al lector (FRM-40). */
+        /* Si falla, se dice en un aviso junto al botón, no solo al lector (FRM-40). */
         const previo = b.nextElementSibling && b.nextElementSibling.matches('[data-descarga-aviso]') ? b.nextElementSibling : null;
         if (previo) previo.hidden = true;
         try {
@@ -3721,14 +4030,14 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
    Pestañas (patrón ARIA tabs): una lista de botones con role="tab" y un
    panel por pestaña. Teclado: flechas izquierda/derecha mueven y activan,
-   Inicio/Fin saltan a los extremos; sólo la pestaña activa está en el orden
+   Inicio/Fin saltan a los extremos; solo la pestaña activa está en el orden
    de tabulación (tabindex rotatorio). CUÁNDO: vistas alternativas del mismo
    contenido (consulta interna, ayuda). CUÁNDO NO: para dividir un
    formulario en partes que deben llenarse todas —eso son pasos—, porque lo
    que está en una pestaña no activa pasa inadvertido.
 
    Grupos anidados: un grupo puede ir dentro del panel de otro; cada uno
-   atiende sólo sus pestañas (las de su propia lista) y sus paneles.
+   atiende solo sus pestañas (las de su propia lista) y sus paneles.
 
    Contrato HTML:
      <div class="pestanas" data-pestanas>
@@ -3752,14 +4061,14 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       for (const cont of $$('[data-pestanas]')) {
         if (cont.dataset.listo !== undefined) continue; /* ya iniciado por otro formulario de la página */
         cont.dataset.listo = '';
-        /* Sólo las pestañas propias: las de un grupo anidado en uno de sus paneles son de ése. */
+        /* Solo las pestañas propias: las de un grupo anidado en uno de sus paneles son de ése. */
         const tabs = $$('[role="tab"]', cont).filter((t) => t.closest('[data-pestanas]') === cont);
         /* Si las pestañas no caben, el borde del lado que tiene más se desvanece: se nota que hay
            más y que la lista se desliza. */
         const lista = tabs.length ? tabs[0].closest('[role="tablist"]') : null;
         const desborde = () => { const max = lista.scrollWidth - lista.clientWidth; lista.toggleAttribute('data-mas-antes', lista.scrollLeft > 1); lista.toggleAttribute('data-mas-despues', lista.scrollLeft < max - 1); };
         if (lista) { lista.addEventListener('scroll', desborde, { passive: true }); window.addEventListener('resize', desborde); setTimeout(desborde, 0); }
-        /* anunciar: sólo cuando la persona cambia de pestaña; al cargar la página no se dice nada. */
+        /* anunciar: solo cuando la persona cambia de pestaña; al cargar la página no se dice nada. */
         const activa = (tab, foco = true, anunciar = true) => {
           for (const t of tabs) {
             const es = t === tab;
@@ -3769,7 +4078,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
             if (panel) panel.hidden = !es;
           }
           if (foco) tab.focus();
-          /* La pestaña elegida se ve completa aunque la lista se deslice (sólo de lado: la página no se mueve). */
+          /* La pestaña elegida se ve completa aunque la lista se deslice (solo de lado: la página no se mueve). */
           if (lista) {
             const dx = tab.getBoundingClientRect().left - lista.getBoundingClientRect().left;
             if (dx < 0) lista.scrollLeft += dx; else if (dx + tab.offsetWidth > lista.clientWidth) lista.scrollLeft += dx + tab.offsetWidth - lista.clientWidth;
@@ -3849,7 +4158,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    forma explícita, rango visible («Mostrando 21–40 de 312»), selector de
    tamaño de página, anuncio del cambio, foco devuelto al inicio de la lista
    y versión reducida en teléfono («Página X de N»). Los filtros y el orden
-   los conserva quien escucha el evento: el módulo sólo dice qué página.
+   los conserva quien escucha el evento: el módulo solo dice qué página.
 
    Contrato HTML:
      <nav class="paginacion" data-paginacion data-total="312" data-pagina="2"
@@ -3941,7 +4250,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
    Ayuda desplegable junto a una etiqueta: un botón «?» con nombre
    accesible que muestra y oculta un texto corto. Se abre con clic o toque y
-   con Enter/espacio (no sólo al pasar el cursor, que el dedo no tiene);
+   con Enter/espacio (no solo al pasar el cursor, que el dedo no tiene);
    Escape lo cierra; el texto queda enlazado al botón con aria-describedby
    mientras está abierto. CUÁNDO NO: para instrucciones necesarias para
    llenar el campo (van en la ayuda visible), para repetir lo que la ayuda
@@ -4003,7 +4312,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
      · estados vacío, de carga y de error con mensajes útiles;
      · acciones por fila con nombre accesible que identifica la fila.
    La tabla de captura (filas editables) es el módulo «repetibles» con la
-   clase .tabla-captura: aquí sólo se le da forma.
+   clase .tabla-captura: aquí solo se le da forma.
 
    Se inicia solo al cargar la página, haya o no formulario (una página de
    pura consulta también lo usa). Cuando la página pinta o vuelve a pintar
@@ -4023,14 +4332,26 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    Una celda con data-etiqueta escrito en el HTML conserva ese rótulo. El
    contenido de cada celda va en .tabla-valor (lo pone el módulo). En
    computadora no se parten botones, folios (.mono) ni etiquetas, y la
-   columna de acciones (encabezado sólo para el lector) toma el ancho de sus
+   columna de acciones (encabezado solo para el lector) toma el ancho de sus
    botones. Desde código: FormKit.tabla.inicia() para tablas agregadas
    después y FormKit.tabla.estado(marco, 'cargando' | 'error' | '', texto).
+   Menú «Ordenar por» (FRM-91): un <select data-tabla-ordenar> dentro del
+   marco, con su etiqueta, ofrece las vistas que de verdad se usan. Cada
+   opción dice por qué ordenar y en qué sentido:
+     <label class="etiqueta" for="orden">Ordenar por</label>
+     <select class="control select" id="orden" data-tabla-ordenar>
+       <option value="antiguos" data-columna="Fecha de registro" data-sentido="asc">Más antiguos</option>
+       <option value="recientes" data-columna="Fecha de registro" data-sentido="desc">Registrados recientemente</option>
+       <option value="editados" data-atributo="editado" data-sentido="desc">Editados recientemente</option>
+     </select>
+   data-columna es el texto del encabezado; data-atributo, un dato de la
+   fila que no se muestra (<tr data-editado="2026-11-28T10:15">). Ordenar
+   desde un encabezado pone el menú en la vista que coincide, o en blanco.
    ========================================================= */
 (function () {
   'use strict';
   const { $, $$, plantilla } = FormKit.utilidades;
-  /* Un encabezado cuyo texto es sólo para el lector de pantalla (.solo-lector) no se muestra en teléfono. */
+  /* Un encabezado cuyo texto es solo para el lector de pantalla (.solo-lector) no se muestra en teléfono. */
   const soloLector = (th) => { const c = th.cloneNode(true); for (const s of $$('.solo-lector', c)) s.remove(); return !c.textContent.trim(); };
   const textoDe = (th) => th.textContent.replace(/\s+/g, ' ').trim();
 
@@ -4089,6 +4410,34 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const filas = $$('tbody tr', tabla).sort((a, b) => compara(val(a), val(b)) * (asc ? 1 : -1));
       const tb = $('tbody', tabla); for (const f of filas) tb.appendChild(f);
     }
+    /* Menú «Ordenar por»: la vista elegida se conserva al repintar. */
+    const menu = $('[data-tabla-ordenar]', marco);
+    function ordenaPorVista(op) {
+      const asc = op.dataset.sentido !== 'desc';
+      if (op.dataset.columna) {
+        const th = ths().find((t) => textoDe(t) === op.dataset.columna);
+        if (th) ordena(th, asc);
+        return;
+      }
+      const atr = `data-${op.dataset.atributo}`;
+      for (const o of ths()) if (o.hasAttribute('aria-sort')) o.setAttribute('aria-sort', 'none');
+      const filas = $$('tbody tr', tabla).sort((a, b) => compara(claveDe(a.getAttribute(atr) || ''), claveDe(b.getAttribute(atr) || '')) * (asc ? 1 : -1));
+      const tb = $('tbody', tabla); for (const f of filas) tb.appendChild(f);
+    }
+    const opcionElegida = () => (menu && menu.value && menu.selectedOptions[0]) || null;
+    if (menu) menu.addEventListener('change', () => {
+      const op = opcionElegida();
+      if (!op) return;
+      ordenaPorVista(op);
+      FormKit.anuncia(plantilla(M.tablaOrdenadaVista, { vista: op.textContent.trim() }));
+    });
+    /* Ordenar desde un encabezado: el menú dice la vista que coincide, o queda en blanco. */
+    const sincronizaMenu = (th, asc) => {
+      if (!menu) return;
+      const op = [...menu.options].find((o) => o.dataset.columna === textoDe(th) && (o.dataset.sentido === 'desc') === !asc);
+      menu.value = op ? op.value : '';
+    };
+
     function preparaOrden() {
       ths().forEach((th) => {
         if (!th.hasAttribute('data-ordenable') || $('.tabla-orden', th)) return;
@@ -4102,6 +4451,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         b.addEventListener('click', () => {
           const asc = th.getAttribute('aria-sort') !== 'ascending';
           ordena(th, asc);
+          sincronizaMenu(th, asc);
           FormKit.anuncia(plantilla(M.tablaOrdenada, { columna: texto, sentido: asc ? M.tablaAscendente : M.tablaDescendente }));
         });
       });
@@ -4112,7 +4462,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     const repinta = () => {
       preparaOrden();
       const th = ths().find((t) => /^(ascending|descending)$/.test(t.getAttribute('aria-sort') || ''));
+      const op = opcionElegida();
       if (th) ordena(th, th.getAttribute('aria-sort') === 'ascending');
+      else if (op) ordenaPorVista(op);
       etiquetaCeldas();
     };
     repinta();
@@ -4159,7 +4511,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
      rechazo    · rojo  · error    · cerrado sin éxito: rechazado,
                                      cancelado, vencido;
      terminado  · gris  · archivo  · terminado: concluido, archivado.
-   La palabra dice el estado; el color y el icono sólo lo refuerzan. Un
+   La palabra dice el estado; el color y el icono solo lo refuerzan. Un
    sistema no inventa tonos: cada estado suyo cae en una de las cinco.
 
    Se inicia solo al cargar la página: a la etiqueta que no trae su icono se
@@ -4228,7 +4580,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
      · nombre saneado (sin rutas ni caracteres de control; el servidor
        asigna el nombre definitivo);
      · imágenes: dimensiones mínimas; optimización a --lado px / calidad;
-       los metadatos EXIF (fecha y GPS) se leen y viajan sólo si la
+       los metadatos EXIF (fecha y GPS) se leen y viajan solo si la
        configuración lo pide (archivos.conservarExif, decisión C6); si no,
        la foto viaja sin ellos siempre que se puedan quitar.
    Un archivo soltado fuera de la zona no abre el navegador sobre él.
@@ -4521,7 +4873,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           e.textContent = a.estado === 'procesando' ? M.archOptimizando : a.estado === 'error' ? `${M.prefijoError} ${a.motivo}` : plantilla(a.optimizada ? M.archOptimizada : M.archPeso, { peso: pesoTxt(a.size) });
           cuerpo.append(n, e);
           li.appendChild(cuerpo);
-          /* Reintentar sólo tiene sentido ante un fallo de proceso, no ante un rechazo de regla. */
+          /* Reintentar solo tiene sentido ante un fallo de proceso, no ante un rechazo de regla. */
           if (a.estado === 'error' && a.archivoOriginal && !['firma', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
             const r = document.createElement('button'); r.type = 'button'; r.className = 'btn-enlace'; r.dataset.reintentar = String(i); r.textContent = M.archReintentar; li.appendChild(r);
           }
@@ -4566,7 +4918,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         if (lim) lim.textContent = plantilla(c.max === 1 ? M.archLimiteUno : M.archLimite, { admitidos: fmts.includes(',') ? M.archFormatos : M.archFormato, formatos: fmts, max: c.max, mb: c.mb });
         const etq = $('.etiqueta', el);
         if (etq) { etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`); const zt = $('.zona-carga-texto', zona); if (zt) zt.id = zt.id || ctx.idUnico(`zt-${el.dataset.campo}`); zona.setAttribute('aria-labelledby', `${etq.id}${zt ? ` ${zt.id}` : ''}`); }
-        /* La cámara se ofrece sólo donde existe: teléfonos y tabletas con puntero grueso. */
+        /* La cámara se ofrece solo donde existe: teléfonos y tabletas con puntero grueso. */
         if (btnCamara && camara && matchMedia('(pointer: coarse)').matches && c.extensiones.some((e) => A.optimiza.tipos.includes(e))) { btnCamara.hidden = false; if (!btnCamara.querySelector('.icono')) btnCamara.prepend(icono('camara')); }
 
         zona.addEventListener('click', () => entrada.click());
@@ -4618,7 +4970,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       ctx.alBorrador({
         escribe: () => conProveedor((p, el) => p.guarda && p.guarda(el.dataset.campo, (archivosPorCampo.get(el) || []).filter((a) => a.estado === 'listo' && a.fuente).map((a) => paraProveedor(a, configDe(el))))),
         restaura: () => conProveedor((p, el) => p.lee && Promise.resolve().then(() => p.lee(el.dataset.campo)).then((archivos) => { if (archivos && archivos.length) agrega(Array.from(archivos), el); }, () => FormKit.aviso($('[data-rechazos]', el) || el, { tono: 'advertencia', texto: M.archProveedorFallo }))),
-        /* Sin proveedor, el borrador sólo anota cuántos archivos había en cada campo (nunca su
+        /* Sin proveedor, el borrador solo anota cuántos archivos había en cada campo (nunca su
            contenido), para que el aviso de recuperado diga dónde volver a agregarlos. */
         estado: () => {
           if (ctx.opciones.borradorArchivos) return {};
@@ -4651,7 +5003,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    documento; en pantallas más chicas se abre a pantalla completa como
    diálogo (Escape cierra y el foco vuelve al botón que lo abrió).
 
-   Usa pdf.js (vendor/pdfjs-dist, sin CDN) y lo carga sólo al abrir el
+   Usa pdf.js (vendor/pdfjs-dist, sin CDN) y lo carga solo al abrir el
    primer PDF. Si no se puede cargar (por ejemplo, la página se abrió con
    doble clic, sin servidor), muestra el documento con el visor del
    navegador y lo dice.
@@ -4914,7 +5266,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
      · no se pide geolocalización del dispositivo salvo data-geolocalizacion; una
        ubicación de más de FORMKIT_CONFIG.mapa.aproximadaM metros (100) se dice aproximada;
      · el complemento de gestos se declara en FORMKIT_CONFIG.mapa.gestos (su dirección) y
-       el módulo lo carga sólo si Leaflet cargó;
+       el módulo lo carga solo si Leaflet cargó;
      · coordenadas en EPSG:4326, orden lon, lat al enviar, 6 decimales.
 
    Contrato HTML:
@@ -4945,7 +5297,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         /* La revisión dice lo mismo que se envía: un punto sin confirmar se ve como tal. */
         textoDe: (el) => { const s = estadoDe.get(el); if (!s || !s.punto) return ''; const t = `${s.punto.lat.toFixed(5)}, ${s.punto.lon.toFixed(5)}`; return s.exigeConfirmar && !s.confirmado ? `${t} · ${FormKit.config.mensajes.mapaSinConfirmar}` : t; },
         enBorrador: true,
-        /* En el borrador sólo hay un punto si ya contaba (confirmado, si se pide): se recupera así.
+        /* En el borrador solo hay un punto si ya contaba (confirmado, si se pide): se recupera así.
            Sin Leaflet (el mapa no cargó) el punto se conserva igual: se envía y la revisión lo dice. */
         restaura: (el, v) => {
           const s = estadoDe.get(el);
@@ -4965,7 +5317,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
          aproximadaM: desde cuántos metros de imprecisión «Usar mi ubicación» avisa que es aproximada. */
       const conf = Object.assign({ teselas: '', atribucion: '', zoom: 11, centro: [19.4326, -99.1332], gestos: '', aproximadaM: 100 }, (window.FORMKIT_CONFIG || {}).mapa || {});
       const bbox = cfg.ambito.coordenadas;
-      /* El complemento de gestos se carga aquí y sólo si Leaflet cargó: escrito en el HTML después
+      /* El complemento de gestos se carga aquí y solo si Leaflet cargó: escrito en el HTML después
          de Leaflet, sin Leaflet daba «L is not defined». Si la página ya lo cargó, se usa ése. */
       const gestos = new Promise((listo) => {
         if (!L || window.leafletGestureHandling || !conf.gestos) { listo(); return; }
@@ -5081,7 +5433,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    o la longitud sin signo menos (el teclado numérico del iPhone no lo trae).
 
    Del enlace se toma el lugar marcado (el último !3d…!4d…), luego el punto
-   pedido (q=, ll=, /place/) y sólo al final el centro de la pantalla (@,
+   pedido (q=, ll=, /place/) y solo al final el centro de la pantalla (@,
    center=), con aviso: el centro puede quedar a cientos de metros del lugar.
    Los enlaces cortos (maps.app.goo.gl, goo.gl/maps, g.co/kgs) no traen
    coordenadas: resolverlos exige consultar a Google y ninguna página pide
@@ -5094,7 +5446,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
        <input class="control" id="enlace" type="url" inputmode="url" autocomplete="off" spellcheck="false">
        <div data-enlace-mapa-estado></div>
      </div>
-   El enlace no lleva data-campo ni name: no viaja en el envío. Sólo viajan
+   El enlace no lleva data-campo ni name: no viaja en el envío. Solo viajan
    las coordenadas, en el campo destino.
    ========================================================= */
 (function () {
@@ -5465,7 +5817,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         caja.setAttribute('aria-label', plantilla(M.chipsHistorial, { etiqueta: ctx.etiquetaDe(n).toLowerCase() }));
         antesDelControl(ctl, caja);
 
-        /* Sólo una lista de textos: un historial alterado o de otra versión no detiene el formulario. */
+        /* Solo una lista de textos: un historial alterado o de otra versión no detiene el formulario. */
         const lee = () => { try { const v = JSON.parse(almacen.lee(clave(n)) || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x) : []; } catch (e) { return []; } };
         const escribe = (lista) => almacen.escribe(clave(n), JSON.stringify(lista.slice(0, cfg.chips.max)));
 

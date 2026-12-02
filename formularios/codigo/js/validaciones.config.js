@@ -12,7 +12,7 @@
      · valida(v, a) recibe el dato ya normalizado y los atributos del campo
        (min, max, step, minlength, maxlength…) y devuelve '' o el mensaje;
      · el mensaje dice qué pasó y qué hacer, con ejemplo cuando ayuda;
-     · se rechaza sólo lo inválido con certeza (FRM-26): una validación
+     · se rechaza solo lo inválido con certeza (FRM-26): una validación
        estricta excluye a personas reales.
 
    Es un script sin dependencias que expone la configuración como global
@@ -168,7 +168,7 @@
       'TETA', 'VACA', 'VAGA', 'VAGO', 'VAKA', 'VUEI', 'VUEY', 'WUEI', 'WUEY'],
     vocales: 'AEIOU'
   };
-  /* Mayúsculas y sin acentos (la Ñ se conserva para tratarla aparte); sólo letras y espacios. */
+  /* Mayúsculas y sin acentos (la Ñ se conserva para tratarla aparte); solo letras y espacios. */
   function letrasDeNombre(t) {
     return String(t || '').toUpperCase()
       .replace(/Ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'Ñ')
@@ -268,7 +268,7 @@
       inputmode: 'numeric', autocomplete: 'postal-code',
       normaliza: (v) => soloDigitos(v),
       /* Con data-ambito="nacional" en el campo se acepta cualquier código del
-         país (domicilio fuera de la Ciudad); si no, sólo los del ámbito. */
+         país (domicilio fuera de la Ciudad); si no, solo los del ámbito. */
       valida: (v, a = {}, cfg = CONFIG) => {
         if (!/^\d{5}$/.test(v)) return cfg.mensajes.fmtCp;
         const am = a.ambito === 'nacional' ? null : cfg.ambito && cfg.ambito.cp;
@@ -557,13 +557,13 @@
     },
     optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82 },
     imagen: { anchoMin: 320, altoMin: 240 },
-    conservarExif: false,  /* decisión C6: la ubicación de la foto viaja sólo si el formulario la pide y la persona lo sabe */
+    conservarExif: false,  /* decisión C6: la ubicación de la foto viaja solo si el formulario la pide y la persona lo sabe */
     nombreMax: 120
   };
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.7.0',
+    version: '1.8.0',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -580,6 +580,8 @@
     archivos: ARCHIVOS,
     borrador: { ttlDias: 14, retardoMs: 600, visibleMs: 2500 },
     envio: { timeoutMs: 15000 },
+    /* Cuánto se queda a la vista el éxito del aviso «trabajando» antes de quitarse solo. */
+    trabajando: { exitoMs: 2500 },
     /* El acuse (folio y fecha, sin datos de la persona) se guarda en el dispositivo
        y se vuelve a mostrar si la persona recarga la página durante estas horas. */
     acuse: { horasVisible: 24 },
@@ -606,7 +608,7 @@
       curpNombre: 'La CURP no corresponde con el nombre y los apellidos que escribiste. Escríbelos tal como aparecen en tu CURP.',
       curpSinSegundo: 'Tu CURP indica que tienes segundo apellido. Escríbelo tal como aparece en tu CURP.',
       /* Formatos (fmt…) y cruzadas (cz…): un formulario que habla de usted los cambia aquí. */
-      fmtNombre: 'Escribe sólo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
+      fmtNombre: 'Escribe solo letras, espacios, apóstrofe, guion o punto. Ejemplo: María José',
       fmtNombreLargo: 'El nombre es demasiado largo: usa hasta {max} caracteres.',
       fmtCorreoLargo: 'El correo es demasiado largo: usa hasta {max} caracteres.',
       fmtCorreoArroba: 'El correo necesita una sola arroba, con texto antes y después. Ejemplo: nombre@dominio.mx',
@@ -624,7 +626,7 @@
       fmtCurpDigito: 'El último carácter de la CURP no coincide con el resto. Revisa que la hayas copiado completa y sin cambiar letras por números.',
       fmtRfc: 'El RFC lleva 3 o 4 letras, 6 dígitos de fecha y 3 caracteres finales. Ejemplo: XAXX010101000',
       fmtRfcFecha: 'La fecha dentro del RFC no es una fecha real. Revísala.',
-      fmtNumero: 'Escribe sólo números; para decimales usa punto. Ejemplo: 12.5',
+      fmtNumero: 'Escribe solo números; para decimales usa punto. Ejemplo: 12.5',
       fmtNumeroMiles: 'Escribe el número sin comas, por ejemplo {numero}.',
       fmtNumeroEntero: 'Escribe un número entero, sin decimales.',
       fmtNumeroPaso: 'Usa múltiplos de {paso}.',
@@ -705,12 +707,13 @@
       borradorDescartarSi: 'Descartar borrador',
       acuseSinFolio: 'No llegó el folio. Guarda esta pantalla como constancia de tu envío.',
       archOptimizando: 'Optimizando…',
-      archOptimizada: '{peso} · optimizada',
-      archPeso: '{peso}',
+      /* Lo elegido todavía no sube (FRM-52): en una captura interna que guarda, FORMKIT_CONFIG.mensajes lo cambia a «al guardar». */
+      archOptimizada: 'Se subirá al enviar · {peso} · optimizada',
+      archPeso: 'Se subirá al enviar · {peso}',
       archQuitar: 'Quitar archivo {nombre}',
       archRechazoTitulo: 'No se agregó «{nombre}»:',
-      archRechazoMax: 'sólo se admiten {max} archivos.',
-      archRechazoMaxUno: 'sólo se admite un archivo.',
+      archRechazoMax: 'solo se admiten {max} archivos.',
+      archRechazoMaxUno: 'solo se admite un archivo.',
       archRechazoTipo: 'ese tipo de archivo no se admite. Los formatos son {formatos}.',
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
@@ -739,6 +742,16 @@
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
       tablaDescendente: 'descendente',
+      tablaOrdenadaVista: 'Ordenado: {vista}.',
+      /* Cambios sin guardar (módulo «cambios», FRM-89). */
+      cambiosTexto: 'Hay cambios sin guardar. Si cierras, se pierden.',
+      cambiosSeguir: 'Seguir editando',
+      cambiosCerrar: 'Cerrar sin guardar',
+      /* Aviso al centro mientras una operación tarda (módulo «trabajando», FRM-90). */
+      trabajandoTexto: 'Trabajando…',
+      trabajandoDetalle: 'No cierres esta ventana.',
+      trabajandoListo: 'Listo.',
+      trabajandoQuitar: 'Se cierra solo o con un clic.',
       cascadaEspera: 'Primero elige {padre}.',
       cascadaReiniciada: 'Se reinició «{etiqueta}» porque cambió «{padre}».',
       cascadaSinCatalogo: 'No se pudo cargar la lista; escribe el dato a mano.',
@@ -814,7 +827,7 @@
       borradorRecuperadoFalta: 'Por seguridad esto no se guarda en el equipo; vuelve a llenarlo: {campos}.',
       borradorArchivosFalta: 'Los archivos no se guardan en el equipo; vuelve a agregarlos en «{campos}».',
       borradorDescartado: 'Se descartó el borrador: el formulario empieza vacío.',
-      borradorOtraPestana: 'Este formulario también está abierto en otra pestaña o ventana. Usa sólo una: lo que se guarda en una reemplaza el borrador de la otra.',
+      borradorOtraPestana: 'Este formulario también está abierto en otra pestaña o ventana. Usa solo una: lo que se guarda en una reemplaza el borrador de la otra.',
       borradorEnviadoOtraPestana: 'Este formulario ya se envió desde otra pestaña o ventana, y aquí ya no se guarda el borrador. Si lo envías también desde aquí, llegará dos veces.',
       acuseCompartir: 'Folio: {folio}. Recibido el {fecha}.',
       cascadaElige: 'Elige una opción',

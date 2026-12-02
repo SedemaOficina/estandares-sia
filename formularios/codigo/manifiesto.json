@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -17,11 +17,15 @@
         "nivel": "BASE"
       },
       {
-        "pieza": "Texto corto, correo, teléfono, numérico, texto largo con contador",
+        "pieza": "Texto corto, correo, teléfono, numérico, texto largo con contador que crece solo hasta 60 % de la pantalla",
         "nivel": "BASE"
       },
       {
         "pieza": "Lista desplegable simple (select)",
+        "nivel": "BASE"
+      },
+      {
+        "pieza": "Campo de una línea que no cabe en su renglón: se ensancha al renglón completo y lleva el texto en title (data-ancho-completo)",
         "nivel": "BASE"
       },
       {
@@ -53,7 +57,7 @@
         "nivel": "BASE"
       },
       {
-        "pieza": "Botones (principal, secundario, peligro relleno y de contorno, atrás, enlace, icono)",
+        "pieza": "Botones (principal, secundario, peligro relleno y de contorno, atrás, enlace, icono); FormKit.textoBoton() cambia el texto sin quitar el icono",
         "nivel": "BASE"
       },
       {
@@ -86,12 +90,12 @@
       }
     ],
     "tamano": {
-      "tokens.css": 8460,
-      "base.css": 6961,
-      "nucleo.css": 21007,
-      "validaciones.config.js": 52162,
+      "tokens.css": 8862,
+      "base.css": 6960,
+      "nucleo.css": 21504,
+      "validaciones.config.js": 53011,
       "iconos.js": 6047,
-      "formkit.core.js": 76436
+      "formkit.core.js": 79771
     }
   },
   "modulos": [
@@ -121,7 +125,7 @@
         "js": null
       },
       "tamano": {
-        "css": 5175,
+        "css": 5173,
         "js": 0
       }
     },
@@ -152,7 +156,7 @@
       },
       "tamano": {
         "css": 0,
-        "js": 4313
+        "js": 4309
       }
     },
     {
@@ -180,7 +184,7 @@
       },
       "tamano": {
         "css": 1466,
-        "js": 13069
+        "js": 13067
       }
     },
     {
@@ -237,7 +241,7 @@
       },
       "tamano": {
         "css": 0,
-        "js": 4538
+        "js": 4536
       }
     },
     {
@@ -266,7 +270,7 @@
         "js": "codigo/modulos/repetibles/repetibles.js"
       },
       "tamano": {
-        "css": 1103,
+        "css": 1102,
         "js": 9747
       }
     },
@@ -347,8 +351,8 @@
         "js": "codigo/modulos/pasos/pasos.js"
       },
       "tamano": {
-        "css": 4569,
-        "js": 13774
+        "css": 4567,
+        "js": 13773
       }
     },
     {
@@ -411,7 +415,7 @@
         "js": "codigo/modulos/acuse/acuse.js"
       },
       "tamano": {
-        "css": 2250,
+        "css": 2249,
         "js": 7352
       }
     },
@@ -440,7 +444,7 @@
         "js": "codigo/modulos/resultado/resultado.js"
       },
       "tamano": {
-        "css": 2546,
+        "css": 2545,
         "js": 6458
       }
     },
@@ -475,6 +479,64 @@
       }
     },
     {
+      "nombre": "cambios",
+      "titulo": "Cambios sin guardar",
+      "nivel": "RECOMENDADO",
+      "tipo": "retroalimentacion",
+      "proposito": "Toma la huella de un formulario de captura al abrirlo; si al cerrarlo cambió, muestra dentro una barra con «Seguir editando» y «Cerrar sin guardar». En un formulario de página, el navegador pregunta antes de salir.",
+      "cuando": "Captura interna en un diálogo o panel que se abre y se cierra (alta y edición de registros), y formularios de página sin borrador.",
+      "cuandoNo": "Formularios del público con borrador en el dispositivo (FRM-42): el borrador ya conserva lo escrito.",
+      "dependencias": [
+        "modal"
+      ],
+      "js": true,
+      "accesibilidad": "La barra tiene rol de alerta y el foco va a «Seguir editando», la salida segura; Escape, el botón de cerrar y el clic fuera de la caja llevan a la misma barra.",
+      "movil": "Botones apilados a todo lo ancho dentro de la hoja inferior.",
+      "escritorio": "Botones en fila dentro del diálogo.",
+      "errores": [
+        "Cerrar en silencio y perder lo capturado.",
+        "Usar confirm() del navegador.",
+        "Poner la barra fuera del diálogo, donde el velo la tapa.",
+        "No volver a tomar la huella después de guardar, y preguntar por cambios que ya se guardaron."
+      ],
+      "archivos": {
+        "css": "codigo/modulos/cambios/cambios.css",
+        "js": "codigo/modulos/cambios/cambios.js"
+      },
+      "tamano": {
+        "css": 913,
+        "js": 6409
+      }
+    },
+    {
+      "nombre": "trabajando",
+      "titulo": "Aviso de operación en curso y de éxito",
+      "nivel": "RECOMENDADO",
+      "tipo": "retroalimentacion",
+      "proposito": "FormKit.trabajando(): aviso grande al centro, encima de todo, mientras una operación tarda (subir archivos, crear un documento, asignar un número, generar un informe), que no se cierra con Escape; hoja con flecha que sube para archivos y círculo que gira para lo demás. Al terminar, el éxito con palomita en el mismo lugar, que se quita solo o con un clic.",
+      "cuando": "Toda operación que puede tardar más de un segundo, sobre todo si no se debe interrumpir ni repetir.",
+      "cuandoNo": "Lo que tarda menos de un segundo (basta el botón con aria-busy); errores (van junto al campo o en el aviso del formulario).",
+      "dependencias": [],
+      "js": true,
+      "accesibilidad": "<dialog> modal con aria-busy mientras trabaja; el texto se anuncia al abrir, al cambiar y al terminar; el foco vuelve a donde estaba. Con movimiento reducido no hay animación.",
+      "movil": "Caja centrada con margen a los lados.",
+      "escritorio": "Caja centrada de 420 px.",
+      "errores": [
+        "Deshabilitar el botón y nada más.",
+        "Dejar que Escape o un clic quiten el aviso mientras la operación sigue.",
+        "Mostrar el error dentro del aviso en lugar de junto al campo.",
+        "Una animación que no se detiene con movimiento reducido."
+      ],
+      "archivos": {
+        "css": "codigo/modulos/trabajando/trabajando.css",
+        "js": "codigo/modulos/trabajando/trabajando.js"
+      },
+      "tamano": {
+        "css": 2838,
+        "js": 5870
+      }
+    },
+    {
       "nombre": "copiar",
       "titulo": "Copiar y compartir",
       "nivel": "RECOMENDADO",
@@ -498,7 +560,7 @@
       },
       "tamano": {
         "css": 542,
-        "js": 4537
+        "js": 4534
       }
     },
     {
@@ -524,7 +586,7 @@
       },
       "tamano": {
         "css": 434,
-        "js": 4179
+        "js": 4178
       }
     },
     {
@@ -575,8 +637,8 @@
         "js": "codigo/modulos/pestanas/pestanas.js"
       },
       "tamano": {
-        "css": 1665,
-        "js": 5064
+        "css": 1664,
+        "js": 5059
       }
     },
     {
@@ -601,7 +663,7 @@
         "js": null
       },
       "tamano": {
-        "css": 2540,
+        "css": 2538,
         "js": 0
       }
     },
@@ -654,8 +716,8 @@
         "js": "codigo/modulos/paginacion/paginacion.js"
       },
       "tamano": {
-        "css": 2306,
-        "js": 6172
+        "css": 2305,
+        "js": 6171
       }
     },
     {
@@ -709,7 +771,7 @@
       },
       "tamano": {
         "css": 1511,
-        "js": 2945
+        "js": 2944
       }
     },
     {
@@ -717,7 +779,7 @@
       "titulo": "Tabla de consulta y de captura",
       "nivel": "OPCIONAL",
       "tipo": "consulta",
-      "proposito": "Tabla con caption, orden por columna accesible (palabras como en español, fechas día/mes/año como fechas), estados vacío/carga/error, acciones por fila con nombre completo; en teléfono, tarjetas apiladas.",
+      "proposito": "Tabla con caption, orden por columna accesible (palabras como en español, fechas día/mes/año como fechas), estados vacío/carga/error, acciones por fila con nombre completo; en teléfono, tarjetas apiladas; menú «Ordenar por» con las vistas que se usan (más antiguos, registrados recientemente, editados recientemente).",
       "cuando": "Consulta interna de registros. Una tabla de captura (filas que la persona agrega o quita) es el módulo repetibles con la clase .tabla-captura: entonces se copian los dos.",
       "cuandoNo": "Maquetar.",
       "dependencias": [],
@@ -733,15 +795,16 @@
         "Mostrar en teléfono el rótulo de una columna cuyo encabezado es sólo para lector de pantalla.",
         "Dejar que una columna se encoja hasta partir botones, folios o fechas («Revisa / r», «10/10/20 / 26»).",
         "Ordenar con el código de los caracteres: «Álvarez» y «Ñúñez» al final y las fechas por día.",
-        "Un encabezado que dice «descendente» sobre filas que ya no lo están (otra página)."
+        "Un encabezado que dice «descendente» sobre filas que ya no lo están (otra página).",
+        "Ofrecer sólo el orden por columna cuando la gente busca «lo más reciente» o «lo editado hoy»."
       ],
       "archivos": {
         "css": "codigo/modulos/tabla/tabla.css",
         "js": "codigo/modulos/tabla/tabla.js"
       },
       "tamano": {
-        "css": 4667,
-        "js": 8470
+        "css": 4663,
+        "js": 10897
       }
     },
     {
@@ -769,8 +832,8 @@
         "js": "codigo/modulos/estado/estado.js"
       },
       "tamano": {
-        "css": 1490,
-        "js": 3004
+        "css": 1489,
+        "js": 3003
       }
     },
     {
@@ -799,8 +862,8 @@
         "js": "codigo/modulos/archivos/archivos.js"
       },
       "tamano": {
-        "css": 3211,
-        "js": 29079
+        "css": 3210,
+        "js": 29075
       }
     },
     {
@@ -829,7 +892,7 @@
       },
       "tamano": {
         "css": 3228,
-        "js": 12740
+        "js": 12739
       }
     },
     {
@@ -858,7 +921,7 @@
       },
       "tamano": {
         "css": 2973,
-        "js": 13123
+        "js": 13120
       }
     },
     {
@@ -887,7 +950,7 @@
       },
       "tamano": {
         "css": 0,
-        "js": 8173
+        "js": 8171
       }
     },
     {
@@ -913,7 +976,7 @@
         "js": "codigo/modulos/cascadas/cascadas.js"
       },
       "tamano": {
-        "css": 539,
+        "css": 538,
         "js": 9118
       }
     },
@@ -940,10 +1003,10 @@
         "js": "codigo/modulos/chips/chips.js"
       },
       "tamano": {
-        "css": 2048,
-        "js": 9992
+        "css": 2045,
+        "js": 9991
       }
     }
   ],
-  "generado": "2026-11-04T06:18:49.944Z"
+  "generado": "2026-12-02T16:23:47.222Z"
 }

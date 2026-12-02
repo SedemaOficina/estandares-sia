@@ -1,4 +1,4 @@
-# Estándar de formularios web del SIA · versión 1.7.0
+# Estándar de formularios web del SIA · versión 1.8.0
 
 Paquete genérico de estilos, componentes, validaciones y reglas para construir formularios web del Sistema de Información Ambiental de la Secretaría del Medio Ambiente de la Ciudad de México. Es un **manual para quien programa**: se copia lo que el formulario necesita, se declara cada campo con atributos y se verifica con las herramientas incluidas. Funciona en teléfono y en escritorio, sin dependencias y sin pedir nada a terceros.
 
@@ -22,7 +22,7 @@ Si prefieres no elegir módulos, `dist/formkit.css` y `dist/formkit.js` traen to
 
 | Carpeta | Qué contiene |
 |---|---|
-| `codigo/` | Núcleo (tokens, base, núcleo, validaciones, iconos, core), 30 módulos, tipografías, plantillas, catálogo de ejemplo, validador para el servidor, `manifiesto.json` |
+| `codigo/` | Núcleo (tokens, base, núcleo, validaciones, iconos, core), 32 módulos, tipografías, plantillas, catálogo de ejemplo, validador para el servidor, `manifiesto.json` |
 | `guia-visual/` | Guía interactiva: árbol de decisión, fundamentos, fichas vivas con HTML para copiar, probador de validaciones, pares «sí y no», cuatro formularios de ejemplo a distintos anchos. `artefacto.html` es la misma guía autocontenida |
 | `docs/` | 01 reglas (87, generado) · 02 guía de estilo · 03 guía de decisión · 04 catálogo de componentes (generado) · 05 validaciones · 06 código y contrato HTML · 07 bibliotecas y tipografías · 08 verificación y cierre · 09 trazabilidad y decisiones |
 | `reglas/reglas.json` | Fuente única de las reglas FRM-01 a FRM-87 con nivel BASE / RECOMENDADO / OPCIONAL |

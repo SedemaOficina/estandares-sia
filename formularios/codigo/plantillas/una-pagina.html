@@ -7,7 +7,7 @@
 <meta name="description" content="Plantilla de formulario de una sola página del estándar de formularios del SIA (SEDEMA). Contenido ficticio.">
 <link rel="icon" href="data:,">
 <!-- Núcleo y módulos. En producción, las hojas y los guiones del estándar van juntos en un archivo de cada uno:
-     node herramientas/juntar.mjs (docs/08, presupuesto de peso). Aquí van separados para copiar sólo lo que se usa. -->
+     node herramientas/juntar.mjs (docs/08, presupuesto de peso). Aquí van separados para copiar solo lo que se usa. -->
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="../css/base.css">
 <link rel="stylesheet" href="../css/nucleo.css">
@@ -44,13 +44,13 @@
     </ol>
   </nav>
 
-  <!-- Se ve sólo si la página no terminó de cargar (falta un archivo del estándar): el núcleo lo oculta al arrancar. -->
+  <!-- Se ve solo si la página no terminó de cargar (falta un archivo del estándar): el núcleo lo oculta al arrancar. -->
   <div class="aviso aviso-advertencia" data-carga-pendiente>
     <svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg>
     <div class="aviso-texto"><p><strong class="aviso-titulo">La página no terminó de cargar.</strong> Recárgala; si sigue igual, inténtalo más tarde o con otro navegador. Mientras tanto, el botón «Enviar registro» no envía nada.</p></div>
   </div>
 
-  <!-- Borrador recuperado: sólo aparece si hay uno vigente en este dispositivo. «No guardar en este equipo» lo borra y no guarda nada mientras la pestaña siga abierta (equipos compartidos). -->
+  <!-- Borrador recuperado: solo aparece si hay uno vigente en este dispositivo. «No guardar en este equipo» lo borra y no guarda nada mientras la pestaña siga abierta (equipos compartidos). -->
   <div class="franja" data-franja-borrador hidden>
     <p class="franja-texto">Hay un borrador guardado el <span data-borrador-fecha></span>. Guardar el avance no es enviar el registro.</p>
     <button type="button" class="btn btn-secundario" data-borrador="recuperar">Recuperar borrador</button>
@@ -70,7 +70,7 @@
     <p class="bajada">Un formulario corto cabe en una página: sin pasos ni barra. Los campos con <span aria-hidden="true">*</span> son obligatorios.</p>
 
     <!-- Datos de identificación: el bloque listo de la guía visual («Bloques listos»), sin el prefijo b_ en los nombres.
-         La ayuda de bloque vale para todos sus campos; cada campo dice sólo lo propio. Aquí nombre y apellidos van en una fila; la acomodación de la página la decide quien arma (FRM-13). -->
+         La ayuda de bloque vale para todos sus campos; cada campo dice solo lo propio. Aquí nombre y apellidos van en una fila; la acomodación de la página la decide quien arma (FRM-13). -->
     <div>
       <p class="ayuda-bloque">Escríbelos como aparecen en tu acta de nacimiento o en tu identificación oficial.</p>
       <div class="fila-3">
@@ -211,7 +211,7 @@
     </div>
 
     <div class="priv">
-      <p class="priv-parrafo">La Secretaría usa estos datos sólo para operar el programa. <button type="button" class="btn-enlace" data-abre-dialogo="dialogo-privacidad">Leer el aviso de privacidad</button></p>
+      <p class="priv-parrafo">La Secretaría usa estos datos solo para operar el programa. <button type="button" class="btn-enlace" data-abre-dialogo="dialogo-privacidad">Leer el aviso de privacidad</button></p>
     </div>
     <div class="destacado" data-campo="aviso" data-requerido data-sin-borrador data-uso="Dejar constancia de que se informó a la persona.">
       <label class="casilla"><input class="casilla-input" type="checkbox" name="aviso" value="si"><span class="casilla-texto"><span class="etiqueta destacado-nombre">Leí el aviso de privacidad y acepto el tratamiento de mis datos</span></span></label>
@@ -253,7 +253,7 @@
 
 <dialog class="dialogo" id="dialogo-privacidad" aria-labelledby="titulo-privacidad">
   <h2 class="titulo-bloque dialogo-titulo" id="titulo-privacidad">Aviso de privacidad simplificado</h2>
-  <p class="priv-parrafo">La Secretaría del Medio Ambiente recaba estos datos para operar el programa de ejemplo. Las sugerencias de alcaldía y el borrador se guardan sólo en este dispositivo. El borrador no guarda tu CURP, tus datos de contacto, los de quienes te acompañan, contraseñas ni archivos, y se borra solo a los 14 días o al enviar.</p>
+  <p class="priv-parrafo">La Secretaría del Medio Ambiente recaba estos datos para operar el programa de ejemplo. Las sugerencias de alcaldía y el borrador se guardan solo en este dispositivo. El borrador no guarda tu CURP, tus datos de contacto, los de quienes te acompañan, contraseñas ni archivos, y se borra solo a los 14 días o al enviar.</p>
   <p class="priv-parrafo">Fundamento: <span class="pendiente">[Art. __, fracc. __]</span>. Pendiente de verificación.</p>
   <div class="dialogo-cierre"><button type="button" class="btn btn-primario" data-cierra-dialogo>Cerrar</button></div>
 </dialog>

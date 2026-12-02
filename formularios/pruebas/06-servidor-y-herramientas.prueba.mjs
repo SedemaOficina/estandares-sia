@@ -236,7 +236,7 @@ test('servidor · combo con el catálogo documentado {filas}, y mensajes de arch
   assert.deepEqual(v({ especie: 'Jacaranda' }).errores, [], 'el objeto {filas} se acepta');
   assert.ok(v({ especie: 'Pino' }).errores.some((x) => x.campo === 'especie'), 'y sigue cerrado al catálogo');
   const dos = v({ especie: 'Fresno' }, [{ campo: 'retrato', nombre: 'a.jpg', size: 10, sha256_original: 'a' }, { campo: 'retrato', nombre: 'b.jpg', size: 10, sha256_original: 'b' }]);
-  assert.ok(dos.errores.some((x) => /sólo se admite un archivo/.test(x.mensaje)), `singular cuando el máximo es 1: ${JSON.stringify(dos.errores)}`);
+  assert.ok(dos.errores.some((x) => /solo se admite un archivo/.test(x.mensaje)), `singular cuando el máximo es 1: ${JSON.stringify(dos.errores)}`);
   assert.equal(globalThis.FORMKIT_VALIDACIONES.formatosArchivo(['jpg', 'jpeg', 'png']), 'JPEG, PNG', 'JPEG una sola vez');
 });
 

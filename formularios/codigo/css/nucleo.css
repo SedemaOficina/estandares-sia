@@ -91,7 +91,10 @@
 /* El campo de fecha de iPhone trae un ancho mínimo propio y se salía de la
    tarjeta; sin la apariencia del sistema respeta el ancho de la columna. */
 .control[type="date"],.control[type="time"]{-webkit-appearance:none;appearance:none;text-align:left}
-.control-texto{min-height:var(--alto-texto-min);overflow:hidden;line-height:var(--interlineado-cuerpo);resize:none}
+/* Texto largo: crece solo con lo escrito (field-sizing; formkit.core.js da el respaldo
+   donde no existe) hasta --alto-texto-max; solo pasado el tope aparece desplazamiento. */
+.control-texto{min-height:var(--alto-texto-min);max-height:var(--alto-texto-max);overflow:hidden;field-sizing:content;line-height:var(--interlineado-cuerpo);resize:none}
+.control-texto[data-tope]{overflow-y:auto}
 .control-corto{max-width:var(--ancho-tarjeta-min)}
 
 /* El select se dibuja igual que los demás campos. La flecha es un borde
@@ -248,7 +251,7 @@
 
 /* ---------- Avisos ----------
    Un aviso es algo que hay que leer, no una alarma: neutro con filete. El
-   rojo es sólo para lo que impide continuar; el verde, para que el sistema
+   rojo es solo para lo que impide continuar; el verde, para que el sistema
    confirme; el ámbar, para atención sin bloqueo. Lleva siempre el icono de
    su tono y palabras; el que pasa de una frase lleva título (.aviso-titulo),
    que dice de un vistazo si algo salió bien, quedó pendiente o se rechazó. */
@@ -298,7 +301,7 @@
 .resumen-errores-lista li{padding:var(--e-1) 0} /* separa los enlaces para cumplir los 24 px de WCAG 2.5.8 */
 .resumen-errores-enlace{font-weight:var(--peso-semi);color:var(--error)}
 /* «Borrador guardado»: el sistema avisa en verde, discreto, con aria-live. Su renglón está
-   reservado y sólo cambia la opacidad: aparecer y desaparecer no mueve el formulario (un clic
+   reservado y solo cambia la opacidad: aparecer y desaparecer no mueve el formulario (un clic
    a media aparición caía en otro lugar). */
 .guardado{min-height:calc(var(--t-sm) * var(--interlineado-cuerpo) + var(--e-2));padding-bottom:var(--e-2);font-size:var(--t-sm);color:var(--ok);opacity:0;transition:opacity var(--dur-media)}
 
@@ -389,7 +392,7 @@
 .err[data-nivel="advertencia"]{color:var(--pend-txt)}
 
 /* Solo lectura frente a deshabilitado: ambos se distinguen del campo normal
-   y entre sí sin depender sólo del color. Solo lectura: borde discontinuo,
+   y entre sí sin depender solo del color. Solo lectura: borde discontinuo,
    texto pleno, se puede seleccionar y se envía. Deshabilitado: borde tenue,
    texto atenuado, no se envía. */
 .control[readonly]{background:var(--solo-lectura-bg);border-style:dashed;cursor:default}
@@ -453,6 +456,8 @@
   .fila{grid-template-columns:1fr 1fr}
   .fila-3{grid-template-columns:1fr 1fr 1fr}
   .fila-2-1{grid-template-columns:2fr 1fr}
+  /* Un campo cuyo texto ya no cabe en su columna toma el renglón completo (FRM-88). */
+  .fila > .campo[data-ancho-completo],.fila-3 > .campo[data-ancho-completo],.fila-2-1 > .campo[data-ancho-completo]{grid-column:1 / -1}
   .acciones{flex-direction:row;justify-content:space-between}
   .btn:not(.btn-ancho){width:auto}
   .btn-primario{margin-left:auto}
@@ -471,7 +476,7 @@
 }
 
 /* Modo de contraste forzado: el sistema impone sus colores; lo que hoy es
-   sólo fondo lleva borde para seguir viéndose. */
+   solo fondo lleva borde para seguir viéndose. */
 @media (forced-colors: active){
   .destacado:has(.casilla-input:checked){outline:var(--b-3) solid Highlight}
 }

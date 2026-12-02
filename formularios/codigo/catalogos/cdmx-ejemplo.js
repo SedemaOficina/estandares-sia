@@ -1,7 +1,7 @@
 /* =========================================================
    cdmx-ejemplo.js · Catálogo FICTICIO alcaldía → colonia → código postal
 
-   Sirve sólo para la guía visual, las plantillas y las pruebas. Los nombres
+   Sirve solo para la guía visual, las plantillas y las pruebas. Los nombres
    de colonia son inventados; los códigos postales caen en el rango de cada
    alcaldía pero NO corresponden a colonias reales. Un formulario de
    producción sustituye este archivo por una copia derivada del catálogo

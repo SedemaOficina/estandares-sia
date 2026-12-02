@@ -3,7 +3,7 @@
 
    Ayuda desplegable junto a una etiqueta: un botón «?» con nombre
    accesible que muestra y oculta un texto corto. Se abre con clic o toque y
-   con Enter/espacio (no sólo al pasar el cursor, que el dedo no tiene);
+   con Enter/espacio (no solo al pasar el cursor, que el dedo no tiene);
    Escape lo cierra; el texto queda enlazado al botón con aria-describedby
    mientras está abierto. CUÁNDO NO: para instrucciones necesarias para
    llenar el campo (van en la ayuda visible), para repetir lo que la ayuda
