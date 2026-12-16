@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barra lateral SEDEMA · Estándar de navegación v1.4</title>
+<style>
+/* Tipografías autoalojadas, como en tokens.css (FRM-77): sin CDN. */
+@font-face{font-family:'Cabin';font-style:normal;font-weight:600;font-display:swap;src:url('../formularios/codigo/fuentes/cabin-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Cabin';font-style:normal;font-weight:700;font-display:swap;src:url('../formularios/codigo/fuentes/cabin-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url('../formularios/codigo/fuentes/roboto-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url('../formularios/codigo/fuentes/roboto-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url('../formularios/codigo/fuentes/roboto-latin-700-normal.woff2') format('woff2')}
+/* =====================================================================
+   ESTÁNDAR DE BARRA LATERAL SEDEMA · v1.4 (2026-12-16)
+   Orden fijo de bloques: variables → base → estructura → componentes →
+   estados → utilidades → @media. Un selector, una declaración.
+   La zona «DEMO» (al final) NO forma parte del estándar.
+   v1.4: variables y trazo alineados con tokens.css y .icono del Estándar
+   de formularios 1.8.0. Los íconos de navegación son PROPUESTA de ampliación
+   del sprite (FRM-72); hasta aprobarse viven en este archivo.
+   ===================================================================== */
+
+/* 1. VARIABLES ------------------------------------------------------- */
+:root {
+  /* Copiados de tokens.css del Estándar de formularios v1.8.0.
+     En producción NO se declaran aquí: se enlaza tokens.css (FRM-67). */
+  --guinda: #9D2148;
+  --dorado: #B28E5C;
+  --gris: #55585A;
+  --texto: #2B2D2E;
+  --blanco: #FFFFFF;
+  --fondo: #F4F5F6;
+  --guinda-cl: #F7F1F3;
+  --linea: #DCDEE0;
+  --foco: #1A73C7;
+  --foco-ancho: 3px;
+  --foco-sep: 2px;
+  --pend: #8A5200;
+  --pend-bg: #FFF3CD;
+  --pend-txt: #6B4A00;
+  --fuente-titulo: 'Cabin', 'Roboto', Arial, sans-serif;
+  --fuente-cuerpo: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  --r-ctrl: 6px;
+  --e-3: 12px;
+  --icono: 20px;
+  --b-2: 2px;
+  --objetivo-min: 44px;
+  --dur-rapida: .15s;
+
+  /* PROPUESTOS para tokens.css (la barra los necesita y no existen). */
+  --ancho-barra: 264px;
+  --ancho-barra-plegada: 72px;
+  --z-barra-lateral: 100;
+  --dur-barra: var(--dur-rapida) ease;
+
+  /* Propios de la integración de cada proyecto (no son del Estándar). */
+  --sb-arriba: 0px;
+  --sb-reserva-abajo: 0px;
+}
+
+/* 2. REINICIO Y BASE ------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente-cuerpo);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+/* 3. ESTRUCTURA ------------------------------------------------------ */
+.app {
+  display: grid;
+  grid-template-columns: var(--ancho-barra) minmax(0, 1fr);
+  min-height: 100vh;
+  transition: grid-template-columns var(--dur-barra);
+}
+
+.app[data-sb="colapsada"] {
+  grid-template-columns: var(--ancho-barra-plegada) minmax(0, 1fr);
+}
+
+.sb {
+  position: sticky;
+  top: var(--sb-arriba);
+  z-index: var(--z-barra-lateral);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--sb-arriba) - var(--sb-reserva-abajo));
+  background: var(--blanco);
+  border-right: 1px solid var(--linea);
+}
+
+.sb-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
+  padding: 12px var(--e-3);
+  border-bottom: 3px solid var(--guinda);
+}
+
+.sb-cuerpo {
+  flex: 1 1 auto;
+  padding: 8px var(--e-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sb-pie {
+  padding: 8px var(--e-3) 12px;
+  border-top: 1px solid var(--dorado);
+}
+
+.sb-grupo + .sb-grupo {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea);
+}
+
+.sb-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-sublista {
+  margin: 2px 0 4px;
+  padding: 0 0 0 calc(var(--icono) + 12px + 12px);
+  list-style: none;
+}
+
+.contenido {
+  grid-column: 2;
+  min-width: 0;
+  padding: 32px 40px;
+}
+
+/* 4. COMPONENTES ----------------------------------------------------- */
+.sb-logo {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+
+.sb-sistema {
+  margin: 0;
+  padding: 10px var(--e-3) 4px;
+  font-family: var(--fuente-titulo);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--guinda);
+}
+
+.sb-titulo {
+  margin: 8px 0 4px;
+  padding: 0 12px;
+  font-family: var(--fuente-titulo);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.sb-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--objetivo-min);
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  color: var(--gris);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-ctrl);
+  cursor: pointer;
+}
+
+.sb-sub {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 12px;
+  font-size: 15px;
+  line-height: 1.25;
+  text-decoration: none;
+  color: var(--gris);
+  border-radius: var(--r-ctrl);
+}
+
+.icono {
+  flex: 0 0 var(--icono);
+  width: var(--icono);
+  height: var(--icono);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--b-2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sb-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sb-chevron {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--b-2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-barra);
+}
+
+.sb-insignia {
+  flex: 0 0 auto;
+  min-width: 24px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--pend-txt);
+  background: var(--pend-bg);
+  border-radius: 12px;
+}
+
+.sb-aviso {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pend);
+}
+
+.sb-colapsar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  color: var(--gris);
+  background: transparent;
+  border: 1px solid var(--gris);
+  border-radius: var(--r-ctrl);
+  cursor: pointer;
+}
+
+.sb-abrir {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--gris);
+  background: var(--blanco);
+  border: 1px solid var(--gris);
+  border-radius: var(--r-ctrl);
+  cursor: pointer;
+}
+
+.sb-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 12px;
+  text-decoration: none;
+  color: var(--texto);
+  border-radius: var(--r-ctrl);
+}
+
+.sb-avatar {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-family: var(--fuente-titulo);
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--guinda);
+  border-radius: 50%;
+}
+
+.sb-cuenta-txt {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.sb-cuenta-nombre {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-cuenta-rol {
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.sb-entrar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--objetivo-min);
+  padding: 0 12px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #FFFFFF;
+  background: var(--guinda);
+  border-radius: var(--r-ctrl);
+}
+
+.sb-version {
+  padding: 4px 12px 0;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--gris);
+}
+
+.sb-tip {
+  position: fixed;
+  z-index: 300;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #FFFFFF;
+  background: var(--texto);
+  border-radius: 6px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.saltar {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  color: #FFFFFF;
+  background: var(--guinda);
+  border-radius: var(--r-ctrl);
+}
+
+/* 5. ESTADOS --------------------------------------------------------- */
+.sb-item:hover,
+.sb-sub:hover,
+.sb-id:hover {
+  background: var(--fondo);
+}
+
+.sb-item[aria-current="page"],
+.sb-sub[aria-current="page"],
+.sb-id[aria-current="page"] {
+  font-weight: 700;
+  color: var(--guinda);
+  background: var(--guinda-cl);
+}
+
+.sb-item[data-activo="padre"] {
+  font-weight: 700;
+  color: var(--guinda);
+}
+
+.sb-item[aria-current="page"]::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 4px;
+  content: "";
+  background: var(--guinda);
+  border-radius: 0 4px 4px 0;
+}
+
+.sb-item[aria-expanded="true"] .sb-chevron {
+  transform: rotate(180deg);
+}
+
+.sb-insignia[data-urgente] {
+  color: var(--blanco);
+  background: var(--pend);
+}
+
+.sb-item:focus-visible,
+.sb-sub:focus-visible,
+.sb-id:focus-visible,
+.sb-colapsar:focus-visible,
+.sb-entrar:focus-visible,
+.sb-abrir:focus-visible,
+.saltar:focus-visible {
+  outline: var(--foco-ancho) solid var(--foco);
+  outline-offset: var(--foco-sep);
+}
+
+.saltar:focus-visible {
+  top: 8px;
+}
+
+/* Colapsada: sólo íconos. El texto sigue en el DOM (nombre accesible). */
+.app[data-sb="colapsada"] .sb-logo,
+.app[data-sb="colapsada"] .sb-sistema,
+.app[data-sb="colapsada"] .sb-cuerpo .sb-titulo,
+.app[data-sb="colapsada"] .sb-cuerpo .sb-texto,
+.app[data-sb="colapsada"] .sb-cuerpo .sb-chevron,
+.app[data-sb="colapsada"] .sb-cuerpo .sb-sublista,
+.app[data-sb="colapsada"] .sb-salir .sb-texto,
+.app[data-sb="colapsada"] .sb-cuenta-txt,
+.app[data-sb="colapsada"] .sb-entrar-txt,
+.app[data-sb="colapsada"] .sb-version {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app[data-sb="colapsada"] .sb-cabecera {
+  justify-content: center;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.app[data-sb="colapsada"] .sb-colapsar {
+  margin-left: 0;
+}
+
+.app[data-sb="colapsada"] .sb-colapsar .icono {
+  transform: rotate(180deg);
+}
+
+.app[data-sb="colapsada"] .sb-cuerpo .sb-item,
+.app[data-sb="colapsada"] .sb-salir {
+  justify-content: center;
+  padding: 0;
+}
+
+.app[data-sb="colapsada"] .sb-cuerpo .sb-insignia {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  min-width: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+.app[data-sb="colapsada"] .sb-id {
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.app[data-sb="colapsada"] .sb-entrar {
+  padding: 0;
+}
+
+/* 6. UTILIDADES ------------------------------------------------------ */
+[hidden] {
+  display: none;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 7. @MEDIA ---------------------------------------------------------- */
+
+/* Uso diario, 1024–1599 px: plegada por defecto; al abrirla va ENCIMA del contenido */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  .app[data-uso="diario"][data-sb="expandida"] {
+    grid-template-columns: var(--ancho-barra-plegada) minmax(0, 1fr);
+  }
+
+  .app[data-uso="diario"][data-sb="expandida"] .sb {
+    position: fixed;
+    top: var(--sb-arriba);
+    left: 0;
+    width: var(--ancho-barra);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18);
+  }
+}
+
+/* < 1024 px: un renglón con «Menú»; la lista se despliega dentro de la página */
+@media (max-width: 1023px) {
+  .app,
+  .app[data-sb="colapsada"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sb {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .sb-cabecera {
+    min-height: 64px;
+  }
+
+  .sb-cuerpo,
+  .sb-pie {
+    display: none;
+  }
+
+  .app[data-movil="abierta"] .sb-cuerpo,
+  .app[data-movil="abierta"] .sb-pie {
+    display: block;
+  }
+
+  .sb-colapsar {
+    display: none;
+  }
+
+  .sb-abrir {
+    display: inline-flex;
+  }
+
+  .contenido {
+    grid-column: 1;
+    padding: 20px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app,
+  .sb-chevron {
+    transition: none !important;
+  }
+}
+
+/* =====================================================================
+   DEMO · NO FORMA PARTE DEL ESTÁNDAR (se borra al adoptar)
+   ===================================================================== */
+.demo-titulo { margin: 0 0 8px; font-family: var(--fuente-titulo); font-size: 28px; color: var(--guinda); }
+.demo-nota { max-width: 62ch; color: var(--gris); }
+.demo-panel { max-width: 62ch; margin-top: 24px; padding: 16px 20px; background: #FFFFFF; border: 1px solid var(--linea); border-radius: var(--r-ctrl); }
+.demo-panel label { display: block; margin: 12px 0 6px; font-weight: 700; }
+.demo-panel label:first-child { margin-top: 0; }
+.demo-panel select { min-height: 44px; padding: 0 10px; font: inherit; }
+</style>
+</head>
+<body>
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- Íconos de trazo, un solo sprite. currentColor: el ícono toma el color del texto. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></symbol>
+  <symbol id="i-registros" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></symbol>
+  <symbol id="i-mapa" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.8a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.2" r="2.3"/></symbol>
+  <symbol id="i-reportes" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/></symbol>
+  <symbol id="i-admin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></symbol>
+  <symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6"/><path d="M12 16.8v.1"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H10"/><path d="M14.5 8 19 12l-4.5 4M19 12H9.5"/></symbol>
+  <symbol id="i-colapsar" viewBox="0 0 24 24"><path d="M12.5 7 7.5 12l5 5M18 7l-5 5 5 5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+  <symbol id="i-entrar" viewBox="0 0 24 24"><path d="M14 4.5h3.5A1.5 1.5 0 0 1 19 6v12a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M9.5 8 5 12l4.5 4M5 12h9.5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<div class="app" data-sb="expandida" data-movil="cerrada" data-uso="diario">
+
+  <!-- ============ BARRA LATERAL (estándar) ============ -->
+  <aside class="sb" aria-label="Barra lateral">
+    <div class="sb-cabecera">
+      <img class="sb-logo" src="assets/logo-sedema-620.png" width="620" height="125" alt="Gobierno de la Ciudad de México · Secretaría del Medio Ambiente">
+      <button class="sb-colapsar" type="button" aria-expanded="true" aria-controls="sb-nav" aria-label="Contraer menú">
+        <svg class="icono" aria-hidden="true"><use href="#i-colapsar"/></svg>
+      </button>
+      <button class="sb-abrir" type="button" aria-expanded="false" aria-controls="sb-nav">
+        <svg class="icono" aria-hidden="true"><use href="#i-menu"/></svg> Menú
+      </button>
+    </div>
+    <p class="sb-sistema">Sistema de Acreditaciones</p>
+
+    <nav class="sb-cuerpo" id="sb-nav" aria-label="Principal"></nav>
+
+    <div class="sb-pie">
+      <div class="sb-cuenta"></div>
+      <p class="sb-version">v1.4 · 2026-12-16</p>
+      <p class="solo-lectores" id="sb-estado" role="status"></p>
+    </div>
+  </aside>
+
+  <!-- Etiqueta emergente (solo barra colapsada). Vive fuera de la barra para que el desplazamiento interno no la recorte. -->
+  <div class="sb-tip" role="tooltip" hidden></div>
+
+  <!-- ============ CONTENIDO (demo) ============ -->
+  <div class="contenido" id="contenido" tabindex="-1">
+    <h1 class="demo-titulo">Demostración del estándar</h1>
+    <p class="demo-nota">Esta pantalla solo existe para probar la barra lateral. Cambia los parámetros para verificar el revelado progresivo, el perfil de uso y el tipo de pantalla.</p>
+    <div class="demo-panel">
+      <label for="demo-sesion">Sesión de prueba (solo demo)</label>
+      <select id="demo-sesion">
+        <option value="si" selected>Sesión iniciada</option>
+        <option value="no">Sin sesión (público)</option>
+      </select>
+      <label for="demo-rol">Rol de prueba (solo demo)</label>
+      <select id="demo-rol">
+        <option value="consulta">Consulta</option>
+        <option value="captura" selected>Captura</option>
+        <option value="responsable">Responsable del sistema</option>
+      </select>
+      <label for="demo-uso">Perfil de uso del proyecto (CONFIG.uso)</label>
+      <select id="demo-uso">
+        <option value="diario" selected>Uso diario (personal)</option>
+        <option value="ocasional">Uso ocasional (personas solicitantes)</option>
+      </select>
+      <label for="demo-tipo">Tipo de pantalla (CONFIG.tipoPantalla)</label>
+      <select id="demo-tipo">
+        <option value="bandeja" selected>Bandeja</option>
+        <option value="trabajo">Trabajo (tablas, visores)</option>
+      </select>
+    </div>
+    <p class="demo-nota" id="demo-ruta" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   TABLA ÚNICA DE NAVEGACIÓN (elemento → condición)
+   Es lo único que se edita por proyecto. Todo lo demás es el estándar.
+   - roles: quién lo ve. El SERVIDOR revalida cada ruta igual.
+   - badge / urgentes: pendientes y, de ellos, los atrasados.
+   - hijos: máximo un nivel de submenú.
+   - Nombres: 1–3 palabras, sustantivo primero, iguales en todos los perfiles.
+   ===================================================================== */
+const MENU = [
+  { grupo: 'Trabajo', items: [
+    { id: 'inicio',    texto: 'Inicio',    icono: 'inicio',    href: '#/inicio',    roles: ['publico','consulta','captura','responsable'] },
+    { id: 'registros', texto: 'Registros', icono: 'registros', href: '#/registros', roles: ['captura','responsable'], badge: 3, urgentes: 1, unidad: 'por revisar',
+      hijos: [
+        { id: 'registros-nuevo',     texto: 'Nuevo registro', href: '#/registros/nuevo',     roles: ['captura','responsable'] },
+        { id: 'registros-revision',  texto: 'En revisión',    href: '#/registros/revision',  roles: ['captura','responsable'] },
+        { id: 'registros-concluidos',texto: 'Concluidos',     href: '#/registros/concluidos',roles: ['captura','responsable'] }
+      ] },
+    { id: 'mapa',      texto: 'Mapa',      icono: 'mapa',      href: '#/mapa',      roles: ['consulta','captura','responsable'] }
+  ]},
+  { grupo: 'Consulta', items: [
+    { id: 'reportes',  texto: 'Reportes',  icono: 'reportes',  href: '#/reportes',  roles: ['consulta','captura','responsable'] }
+  ]},
+  { grupo: 'Sistema', items: [
+    { id: 'admin',     texto: 'Administración', icono: 'admin', href: '#/admin',    roles: ['responsable'] },
+    { id: 'ayuda',     texto: 'Ayuda',     icono: 'ayuda',     href: '#/ayuda',     roles: ['publico','consulta','captura','responsable'] }
+  ]}
+];
+
+const ROLES = { consulta: 'Consulta', captura: 'Captura', responsable: 'Responsable del sistema' };
+
+/* SESIÓN Y CONFIGURACIÓN: el proyecto las entrega desde el servidor; nunca se deciden en el navegador.
+   El perfil/rol NUNCA viaja en la URL. */
+const SESION = { autenticada: true, nombre: 'Persona de Ejemplo', rol: 'captura' };
+const CONFIG = {
+  uso: 'diario',                   // 'diario' (personal) | 'ocasional' (personas solicitantes)
+  tipoPantalla: 'bandeja',         // 'bandeja' | 'trabajo' (tablas anchas, visores: arrancan plegadas)
+  urlLogin: '#/entrar',            // SIA: ruta de inicio de sesión · Apps Script: la propia cuenta de Google
+  urlPerfil: '#/perfil',
+  antesDeSalir: null,              // función opcional: devuelve false si hay cambios sin guardar
+  alSalir: null                    // función opcional: cierra la sesión en el servidor
+};
+
+/* ---------------------------------------------------------------------
+   MOTOR DE LA BARRA (no se modifica por proyecto)
+   --------------------------------------------------------------------- */
+(function () {
+  const app    = document.querySelector('.app');
+  const nav    = document.getElementById('sb-nav');
+  const btnCol = document.querySelector('.sb-colapsar');
+  const btnAbr = document.querySelector('.sb-abrir');
+  const aside  = document.querySelector('.sb');
+  const cuenta = document.querySelector('.sb-cuenta');
+  const estado = document.getElementById('sb-estado');
+  const tip    = document.querySelector('.sb-tip');
+  const MQ_CHICO = window.matchMedia('(max-width: 1023px)');
+  const MQ_ANCHO = window.matchMedia('(min-width: 1600px)');
+  const CLAVE  = 'sb-estado';
+
+  const rolActivo = () => SESION.autenticada ? SESION.rol : 'publico';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const svg = (id, clase) => `<svg class="${clase}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const rutaActual = () => location.hash || '#/inicio';
+  const iniciales = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+
+  /* ---- Preferencia de plegado: una por tipo de pantalla, solo se guarda desde 1600 px ---- */
+  function leerPref() {
+    try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; }   // Apps Script: puede estar bloqueado
+  }
+  function escribirPref(plegada) {
+    const p = leerPref(); p[CONFIG.tipoPantalla] = plegada;
+    try { localStorage.setItem(CLAVE, JSON.stringify(p)); } catch (e) { /* sin almacenamiento */ }
+  }
+  function estadoPorDefecto() {
+    if (MQ_CHICO.matches) return 'expandida';
+    if (!MQ_ANCHO.matches) return CONFIG.uso === 'diario' ? 'colapsada' : 'expandida';
+    const p = leerPref()[CONFIG.tipoPantalla];
+    if (typeof p === 'boolean') return p ? 'colapsada' : 'expandida';
+    return CONFIG.tipoPantalla === 'trabajo' ? 'colapsada' : 'expandida';
+  }
+  const encima = () => !MQ_CHICO.matches && !MQ_ANCHO.matches && CONFIG.uso === 'diario';
+
+  function fijarEstado(nuevo, guardar) {
+    app.dataset.sb = MQ_CHICO.matches ? 'expandida' : nuevo;
+    const colapsada = app.dataset.sb === 'colapsada';
+    btnCol.setAttribute('aria-expanded', String(!colapsada));
+    btnCol.setAttribute('aria-label', colapsada ? 'Expandir menú' : 'Contraer menú');
+    ocultarTip();
+    if (guardar && MQ_ANCHO.matches) escribirPref(colapsada);
+  }
+
+  /* ---- Menú ---- */
+  function insignia(i) {                       // número + palabras solo para lectores de pantalla
+    if (!i.badge) return '';
+    return `<span class="sb-insignia"${i.urgentes ? ' data-urgente' : ''}>${i.badge}<span class="solo-lectores"> ${esc(i.unidad || 'pendientes')}</span></span>`;
+  }
+  function aviso(i) {                          // la urgencia se dice con palabras, no solo con color
+    const u = i.urgentes || 0;
+    return u ? `<span class="sb-aviso">${u} ${u === 1 ? 'atrasada' : 'atrasadas'}</span>` : '';
+  }
+
+  function pintar() {
+    const ruta = rutaActual();
+    const foco = nav.contains(document.activeElement) ? document.activeElement : null;
+    const marca = foco ? (foco.getAttribute('href') ? `[href="${foco.getAttribute('href')}"]` : `[data-id="${foco.dataset.id}"]`) : null;
+    let html = '';
+    MENU.forEach((g, gi) => {
+      const items = g.items.filter(i => i.roles.includes(rolActivo()));
+      if (!items.length) return;                       // grupo vacío no se muestra
+      html += `<div class="sb-grupo"><p class="sb-titulo" id="sb-g${gi}">${esc(g.grupo)}</p>` +
+              `<ul class="sb-lista" aria-labelledby="sb-g${gi}">`;
+      items.forEach(i => {
+        const hijos = (i.hijos || []).filter(h => h.roles.includes(rolActivo()));
+        const activoPadre = ruta === i.href || hijos.some(h => h.href === ruta);
+        if (hijos.length) {
+          html += `<li><button class="sb-item" type="button" data-id="${i.id}" data-etiqueta="${esc(i.texto)}"` +
+                  ` aria-expanded="${activoPadre}" aria-controls="sb-sub-${i.id}"${activoPadre ? ' data-activo="padre"' : ''}>` +
+                  `${svg(i.icono,'icono')}<span class="sb-texto">${esc(i.texto)}${aviso(i)}</span>${insignia(i)}` +
+                  `${svg('chevron','sb-chevron')}</button>` +
+                  `<ul class="sb-sublista" id="sb-sub-${i.id}"${activoPadre ? '' : ' hidden'}>` +
+                  hijos.map(h => `<li><a class="sb-sub" href="${h.href}"${ruta === h.href ? ' aria-current="page"' : ''}>${esc(h.texto)}</a></li>`).join('') +
+                  `</ul></li>`;
+        } else {
+          html += `<li><a class="sb-item" href="${i.href}" data-etiqueta="${esc(i.texto)}"${ruta === i.href ? ' aria-current="page"' : ''}>` +
+                  `${svg(i.icono,'icono')}<span class="sb-texto">${esc(i.texto)}${aviso(i)}</span>${insignia(i)}</a></li>`;
+        }
+      });
+      html += '</ul></div>';
+    });
+    nav.innerHTML = html;
+    if (marca) { const n = nav.querySelector(marca); if (n) n.focus(); }   // no perder el foco al repintar
+    const perfil = cuenta.querySelector('.sb-id');
+    if (perfil) { if (ruta === CONFIG.urlPerfil) perfil.setAttribute('aria-current', 'page'); else perfil.removeAttribute('aria-current'); }
+    document.getElementById('demo-ruta').textContent = 'Ruta actual: ' + ruta;
+  }
+
+  /* ---- Cuenta: variante directa (2 acciones). Con 3 o más, ver ESTANDAR §5A (variante con panel). ---- */
+  function pintarCuenta() {
+    if (!SESION.autenticada) {
+      cuenta.innerHTML = `<a class="sb-entrar" href="${esc(CONFIG.urlLogin)}" data-etiqueta="Iniciar sesión">` +
+        `${svg('entrar', 'icono')}<span class="sb-entrar-txt">Iniciar sesión</span></a>`;
+      return;
+    }
+    const ini = iniciales(SESION.nombre);
+    cuenta.innerHTML =
+      `<a class="sb-id" href="${esc(CONFIG.urlPerfil)}" data-etiqueta="${esc(SESION.nombre)}">` +
+        `<span class="solo-lectores">Mi perfil: </span>` +
+        `<span class="sb-avatar" aria-hidden="true">${ini ? esc(ini) : svg('usuario', 'icono')}</span>` +
+        `<span class="sb-cuenta-txt"><span class="sb-cuenta-nombre">${esc(SESION.nombre)}</span><span class="sb-cuenta-rol">${esc(ROLES[SESION.rol])}</span></span></a>` +
+      `<button class="sb-item sb-salir" type="button" data-accion="salir" data-etiqueta="Cerrar sesión">` +
+        `${svg('salir', 'icono')}<span class="sb-texto">Cerrar sesión</span></button>`;
+  }
+
+  function cerrarSesion() {
+    if (CONFIG.antesDeSalir && CONFIG.antesDeSalir() === false) return;   // cambios sin guardar: la pantalla avisa y no se sale en silencio
+    if (CONFIG.alSalir) CONFIG.alSalir();
+    SESION.autenticada = false;
+    pintarCuenta();
+    pintar();
+    estado.textContent = 'Sesión cerrada.';
+    cuenta.querySelector('.sb-entrar').focus();
+  }
+
+  /* ---- Etiqueta emergente (solo colapsada, solo escritorio) ---- */
+  function mostrarTip(e) {
+    const el = e.target.closest('[data-etiqueta]');
+    if (!el || app.dataset.sb !== 'colapsada' || MQ_CHICO.matches) return;
+    if (e.type === 'focusin' && !el.matches(':focus-visible')) return;     // no con clic de ratón
+    const r = el.getBoundingClientRect();
+    tip.textContent = el.dataset.etiqueta;
+    tip.style.left = (r.right + 10) + 'px';
+    tip.style.top  = (r.top + r.height / 2) + 'px';
+    tip.hidden = false;
+  }
+  function ocultarTip() { tip.hidden = true; }
+
+  /* ---- Pantallas angostas: lista dentro de la página ---- */
+  function abrirMovil(abrir, devolverFoco) {
+    app.dataset.movil = abrir ? 'abierta' : 'cerrada';
+    btnAbr.setAttribute('aria-expanded', String(abrir));
+    if (!abrir && devolverFoco) btnAbr.focus();
+  }
+
+  /* ---- Eventos ---- */
+  btnCol.addEventListener('click', () => fijarEstado(app.dataset.sb === 'colapsada' ? 'expandida' : 'colapsada', true));
+  btnAbr.addEventListener('click', () => abrirMovil(app.dataset.movil !== 'abierta', false));
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (app.dataset.movil === 'abierta') { abrirMovil(false, true); return; }
+    if (encima() && app.dataset.sb === 'expandida') { fijarEstado('colapsada', false); btnCol.focus(); }
+  });
+
+  document.addEventListener('click', e => {      // modo «encima»: clic fuera la cierra
+    if (encima() && app.dataset.sb === 'expandida' && !aside.contains(e.target)) fijarEstado('colapsada', false);
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (encima() && app.dataset.sb === 'expandida') fijarEstado('colapsada', false);   // al cambiar de pantalla
+    pintar();
+  });
+
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('button.sb-item');
+    if (b) {
+      if (app.dataset.sb === 'colapsada') fijarEstado('expandida', false);   // el submenú no cabe en el riel
+      const abrir = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(abrir));
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !abrir;
+      return;
+    }
+    if (e.target.closest('a') && MQ_CHICO.matches) abrirMovil(false, true);
+  });
+
+  cuenta.addEventListener('click', e => { if (e.target.closest('[data-accion="salir"]')) cerrarSesion(); });
+
+  [nav, cuenta].forEach(el => {
+    el.addEventListener('mouseover', mostrarTip);
+    el.addEventListener('focusin', mostrarTip);
+    el.addEventListener('mouseout', ocultarTip);
+    el.addEventListener('focusout', ocultarTip);
+  });
+
+  const alCambiarAncho = () => { if (MQ_CHICO.matches) abrirMovil(false, false); fijarEstado(estadoPorDefecto(), false); };
+  MQ_CHICO.addEventListener('change', alCambiarAncho);
+  MQ_ANCHO.addEventListener('change', alCambiarAncho);
+
+  /* ---- DEMO: simula lo que el servidor entrega ---- */
+  document.getElementById('demo-rol').addEventListener('change', e => { SESION.rol = e.target.value; pintarCuenta(); pintar(); });
+  document.getElementById('demo-sesion').addEventListener('change', e => { SESION.autenticada = e.target.value === 'si'; pintarCuenta(); pintar(); });
+  document.getElementById('demo-uso').addEventListener('change', e => { CONFIG.uso = e.target.value; app.dataset.uso = CONFIG.uso; fijarEstado(estadoPorDefecto(), false); });
+  document.getElementById('demo-tipo').addEventListener('change', e => { CONFIG.tipoPantalla = e.target.value; fijarEstado(estadoPorDefecto(), false); });
+
+  /* ---- Arranque ---- */
+  app.dataset.uso = CONFIG.uso;
+  SESION.rol = document.getElementById('demo-rol').value;
+  pintarCuenta();
+  pintar();
+  fijarEstado(estadoPorDefecto(), false);
+})();
+</script>
+</body>
+</html>

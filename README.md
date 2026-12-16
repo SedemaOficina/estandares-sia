@@ -8,6 +8,7 @@ Los dos estándares viven juntos porque comparten lo mismo: colores, letra, boto
 |---|---|---|
 | [Formularios](formularios/README.md) | 1.8.0 | En uso |
 | [Geovisores (mapas)](geovisores/README.md) | 0.1.2 | Fase 1: reglas, estilo y tokens, en revisión |
+| [Barra lateral de navegación](barra-lateral/README.md) | 1.4 | Estándar nuevo; tokens e iconos en propuesta |
 
 ## Ver la guía visual
 
@@ -31,6 +32,7 @@ La portada pregunta «¿Qué vas a construir?» y lleva a la guía de formulario
 | `guia-visual/` | Portada común: qué vas a construir, lo que comparten los dos estándares y la lista de pendientes (`pendientes.js`). |
 | `formularios/` | Estándar de formularios: reglas FRM, núcleo y módulos, bloques listos (identificación, domicilio, edad, redes sociales), plantillas, validador para el servidor, guía visual, pruebas y capturas de verificación. |
 | `geovisores/` | Estándar de visores de mapas: reglas GEO, tokens y temas del mapa, rampas de datos probadas para daltonismo, mapas base, guía visual. |
+| `barra-lateral/` | Estándar de la barra lateral de navegación: reglas, implementación de referencia, página de prueba y propuesta de cambio a los formularios. |
 | `herramientas/` | `verificar.mjs`: revisa los dos estándares y la portada con un solo veredicto; `secretos.mjs`: que no se publique una llave ni un respaldo. |
 | `.github/` y `.githooks/` | La verificación que corre sola en GitHub con cada subida y en la computadora antes de cada commit. |
 
