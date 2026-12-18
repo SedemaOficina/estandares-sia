@@ -19,6 +19,9 @@
    pruebas/paginas/correcciones-18.html: el campo que no cabe se ensancha,
    el texto largo crece hasta su tope, «Se subirá al enviar», el icono del
    botón con «Enviando…», cambios sin guardar, aviso «trabajando» y «Ordenar por».
+   De 1.9.0 (bloque A), sobre pruebas/paginas/correcciones-19.html: lo
+   pegado se limpia antes del largo, PDF con contraseña, combo libre con
+   formato, varios botones de envío y rechazo con mensaje y enlace.
    ========================================================= */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -1058,5 +1061,107 @@ test('«Ordenar por»: por columna o por un dato oculto, se conserva al repintar
   await p.click('#marco th:nth-child(1) button');
   assert.equal(await p.inputValue('#orden'), '', 'o en blanco si ninguna coincide');
   assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+/* ----- 1.9.0, bloque A: lo que encontró el Sistema de acreditaciones de poda, sobre
+   pruebas/paginas/correcciones-19.html ----- */
+const abre19 = (perfil = PERFILES.escritorio) => abrePagina(navegador, servidor.url, 'pruebas/paginas/correcciones-19.html', { contexto: perfil.contexto });
+const pega = (p, sel, texto) => p.evaluate(([s, t]) => {
+  const el = document.querySelector(s);
+  el.focus();
+  el.setSelectionRange(el.value.length, el.value.length);
+  const dt = new DataTransfer();
+  dt.setData('text/plain', t);
+  el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+}, [sel, texto]);
+
+test('lo pegado se limpia antes de medir el largo: fecha con espacios, CURP, RFC y folio fiscal (P152, P155)', async () => {
+  const p = await abre19();
+  await pega(p, '#nacimiento', ' 1990 - 05 - 15 ');
+  assert.equal(await p.inputValue('#nacimiento'), '15/05/1990', 'la fecha AAAA-MM-DD con espacios queda como día/mes/año, no como otra fecha');
+  await p.fill('#nacimiento', '');
+  await pega(p, '#nacimiento', '15-05-1990');
+  assert.equal(await p.inputValue('#nacimiento'), '15/05/1990', 'DD-MM-AAAA también');
+  await pega(p, '#curp', ' PUEF 900515-HDFRJL04 ');
+  assert.equal(await p.inputValue('#curp'), 'PUEF900515HDFRJL04', 'la CURP con espacios y guion no se corta en 18');
+  await pega(p, '#rfc', 'ÑAÑ-850101-AB1');
+  assert.equal(await p.inputValue('#rfc'), 'ÑAÑ850101AB1', 'el RFC con guiones conserva la Ñ y no se corta');
+  await pega(p, '#folio', ' 6f9619ff 8b86 d011 b42d 00c04fc964ff ');
+  assert.equal(await p.inputValue('#folio'), '6F9619FF-8B86-D011-B42D-00C04FC964FF', 'el folio fiscal pegado con espacios queda completo');
+  await p.keyboard.press('Tab');
+  for (const c of ['nacimiento', 'curp', 'rfc', 'folio']) assert.equal(await error(p, c), '', `${c}: sin error tras pegar`);
+  await pega(p, '#curp', 'PUEF900515HDFRJL04EXTRA');
+  assert.equal(await p.inputValue('#curp'), 'PUEF900515HDFRJL04', 'lo que sobra después de limpiar sí se corta en el máximo');
+  await pega(p, '#nota', 'texto con espacios largos');
+  assert.equal(await p.inputValue('#nota'), '', 'un campo sin formato con limpieza pega como siempre (el navegador decide)');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('la lista con opción de escribir valida su data-formato (P156)', async () => {
+  const p = await abre19();
+  await p.fill('#cp', '123'); await p.keyboard.press('Tab');
+  assert.match(await error(p, 'cp'), /5 dígitos/, 'un código de 3 dígitos no pasa en una lista libre con formato');
+  await p.fill('#cp', '01000'); await p.keyboard.press('Tab');
+  assert.equal(await error(p, 'cp'), '', 'lo que no está en la lista pero cumple el formato se acepta');
+  await p.context().close();
+});
+
+test('un PDF con contraseña se rechaza al cargarlo, y el servidor lo detecta igual (P153)', async () => {
+  const p = await abre19();
+  const cifrado = Buffer.from('%PDF-1.7\n1 0 obj<< /Type /Catalog >>endobj\ntrailer\n<< /Root 1 0 R /Encrypt 5 0 R /Size 6 >>\n%%EOF\n');
+  await p.setInputFiles('[data-campo="oficio"] input[type="file"]', { name: 'oficio.pdf', mimeType: 'application/pdf', buffer: cifrado });
+  await p.waitForSelector('[data-campo="oficio"] .arch[data-estado="error"]');
+  assert.match(await p.locator('[data-campo="oficio"] .arch[data-estado="error"] .arch-estado').textContent(), /contraseña/, 'el archivo queda en error y dice que tiene contraseña');
+  await p.click('[data-campo="oficio"] .arch-quitar');
+  const limpio = Buffer.from('%PDF-1.7\n1 0 obj<< /Type /Catalog >>endobj\ntrailer\n<< /Root 1 0 R /Size 2 >>\n%%EOF\n');
+  await p.setInputFiles('[data-campo="oficio"] input[type="file"]', { name: 'oficio.pdf', mimeType: 'application/pdf', buffer: limpio });
+  await p.waitForSelector('[data-campo="oficio"] .arch[data-estado="listo"]');
+  const { pdfCifrado } = await import('../codigo/servidor/validar.mjs');
+  assert.equal(pdfCifrado(cifrado), true, 'validar.mjs: con /Encrypt');
+  assert.equal(pdfCifrado(limpio), false, 'validar.mjs: sin /Encrypt');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+const llena19 = async (p) => {
+  await p.fill('#cp', '06000');
+  await p.keyboard.press('Tab');
+};
+
+test('con dos botones de envío, los dos quedan ocupados mientras se envía y el pulsado dice «Enviando…» (P157)', async () => {
+  const p = await abre19();
+  let suelta;
+  const espera = new Promise((ok) => { suelta = ok; });
+  let envios = 0;
+  await p.route('**/api/prueba-19', async (r) => { envios++; await espera; await r.fulfill({ status: 200, contentType: 'application/json', body: '{"folio":"PRUEBA-19"}' }); });
+  await llena19(p);
+  await p.click('#sin-confirmar');
+  await p.waitForFunction(() => document.getElementById('sin-confirmar').getAttribute('aria-busy') === 'true');
+  assert.equal(await p.getAttribute('#crear', 'aria-disabled'), 'true', 'el otro botón también queda ocupado');
+  assert.match(await p.textContent('#sin-confirmar'), /Enviando/, 'el que se pulsó dice «Enviando…»');
+  assert.doesNotMatch(await p.textContent('#crear'), /Enviando/, 'el otro conserva su texto');
+  await p.click('#crear', { force: true });
+  suelta();
+  await p.waitForFunction(() => !document.getElementById('crear').hasAttribute('aria-disabled'));
+  assert.equal(envios, 1, 'un solo envío');
+  await p.context().close();
+});
+
+test('un rechazo del servidor con {mensaje, enlace} se muestra con sus palabras y su enlace (P158)', async () => {
+  const p = await abre19();
+  await p.route('**/api/prueba-19', (r) => r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ mensaje: 'La solicitud ya cambió de estado.', enlace: { href: '/bandeja.html', texto: 'Ver la bandeja' } }) }));
+  await llena19(p);
+  await p.click('#crear');
+  await p.waitForSelector('[data-estado-envio]:not([hidden])');
+  const aviso = p.locator('[data-estado-envio] .aviso-texto');
+  assert.match(await aviso.textContent(), /La solicitud ya cambió de estado\./, 'el mensaje del servidor, no el genérico');
+  assert.equal(await aviso.locator('a').getAttribute('href'), `${new URL(servidor.url).origin}/bandeja.html`, 'con su enlace');
+  await p.unroute('**/api/prueba-19');
+  await p.route('**/api/prueba-19', (r) => r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ mensaje: 'No se puede.', enlace: { href: 'javascript:alert(1)', texto: 'Clic' } }) }));
+  await p.click('#crear');
+  await p.waitForFunction(() => /No se puede/.test(document.querySelector('[data-estado-envio] .aviso-texto').textContent));
+  assert.equal(await aviso.locator('a').count(), 0, 'un enlace que no es http(s) no se pinta');
   await p.context().close();
 });

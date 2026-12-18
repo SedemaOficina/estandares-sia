@@ -1,5 +1,23 @@
 # Historial de cambios
 
+## 1.9.0 · en preparación
+
+Lo que el Sistema de acreditaciones de poda y dictaminación resolvía por su cuenta, para que lo corrija el estándar (propuesta del 18 dic 2026). Se arma en tres bloques; éste es el **bloque A**: lo que podía guardar un dato equivocado o mandar dos envíos. Los bloques B (accesibilidad) y C (acomodo, herramientas y piezas nuevas) van después; la versión se publica al terminar los tres.
+
+**Lo pegado se limpia antes de medir el largo (P152, P155).** En CURP, RFC, folio fiscal y fecha día/mes/año, lo pegado pierde espacios, guiones y puntos y sólo después se corta en `maxlength`. Antes el navegador cortaba primero: « PUEF 900515-HDFRJL04 » perdía letras y « 2026 - 10 - 21 » se convertía en otra fecha válida. La fecha `DD-MM-AAAA` pegada también se reconoce. Cada formato declara su `limpiaPegado`.
+
+**PDF con contraseña (P153).** Se rechaza al cargarlo, con el motivo («el PDF tiene contraseña y nadie podría abrirlo»): el visor y quien revisa no podían abrirlo. `validar.mjs` exporta `pdfCifrado(bytes)` para repetir la revisión en el servidor sobre los bytes recibidos.
+
+**La lista con opción de escribir valida su formato (P156).** Un combo `data-libre` con `data-formato` ya no acepta cualquier cosa: lo escrito se valida con el formato, como en cualquier campo. El servidor ya lo hacía.
+
+**Varios botones de envío (P157).** Mientras se envía, todos los botones de envío del formulario quedan ocupados y el que se pulsó dice «Enviando…». Antes sólo el primero se veía ocupado (el doble envío ya lo impedía la 1.6).
+
+**Rechazo con mensaje y enlace (P158).** Un rechazo del servidor `{mensaje, enlace: {href, texto}}` se muestra con sus palabras y su enlace en el aviso de envío, no como «No se pudo enviar». El enlace sólo se pinta si va a una página `http(s)`.
+
+**Pruebas.** Cinco casos nuevos en `07-correcciones`, sobre la página nueva `pruebas/paginas/correcciones-19.html`, y cinco mutaciones nuevas en `npm run mutaciones`.
+
+**Si tu proyecto** limpiaba lo pegado antes de la escritura guiada, subía los `maxlength` para que cupiera lo pegado, rechazaba por su cuenta los PDF con `/Encrypt`, validaba el formato de un combo libre, bloqueaba a mano el segundo botón de envío o pintaba él mismo el mensaje de un rechazo, puede quitarlo al pasar a la 1.9.0.
+
 ## 1.8.0 · 2026-12-02
 
 Reglas de interfaz aprendidas en los sistemas de captura interna de la Secretaría, aprobadas el 2 dic 2026 para subirse al estándar en lugar de resolverse en cada proyecto. Dos módulos nuevos, cuatro piezas del núcleo, una vista en la tabla y la ortografía de «solo».

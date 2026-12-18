@@ -59,6 +59,26 @@
   const isoDeDma = (v) => { const p = partesDma(v); return p && esFechaReal(p.a, p.m, p.d) ? `${String(p.a).padStart(4, '0')}-${dosCifras(p.m)}-${dosCifras(p.d)}` : ''; };
   /* «1985-07-23» → «23/07/1985». */
   const dmaDeIso = (iso) => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+  /* ¿El PDF tiene contraseña? (P153) Su diccionario /Encrypt va en el tráiler o en el flujo de
+     referencias cruzadas: se busca en los bytes, como texto latino. El mismo código corre en el
+     navegador al cargar y en el servidor sobre los bytes recibidos (validar.mjs lo exporta). */
+  function pdfCifrado(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    let t = '';
+    for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return /\/Encrypt\s*(?:\d+\s+\d+\s+R|<<)/.test(t);
+  }
+  /* Una fecha pegada (P152): sin espacios, «2026-10-21», « 2026 - 10 - 21 », «2026/10/21» o «21-10-2026» quedan como
+     «21/10/2026»; lo que no se reconoce como fecha completa pasa sin espacios a la escritura guiada. */
+  function limpiaFechaPegada(v) {
+    const t = String(v ?? '').replace(/\s/g, '');
+    const dos = (n) => n.padStart(2, '0');
+    let m = t.match(/^(\d{4})[/.\-](\d{1,2})[/.\-](\d{1,2})$/);
+    if (m) return `${dos(m[3])}/${dos(m[2])}/${m[1]}`;
+    m = t.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+    if (m) return `${dos(m[1])}/${dos(m[2])}/${m[3]}`;
+    return t;
+  }
   /* Escritura guiada, sin calendario: al completar el día pasa al mes y al
      completar el mes pasa al año, poniendo las diagonales. Un primer dígito
      que no puede empezar un día de dos cifras (4 a 9) o un mes (2 a 9) se
@@ -280,6 +300,8 @@
       descripcion: 'CURP: 18 caracteres',
       inputmode: 'text', autocomplete: 'off',
       normaliza: (v) => sinAcentos(recorta(v)).toUpperCase().replace(/\s/g, ''),
+      /* Lo pegado se limpia antes de medir el largo (P155): «PUEF 900515 HDFRJL04» o con guiones cabe en 18. */
+      limpiaPegado: (v) => sinAcentos(v).toUpperCase().replace(/[\s.\-]/g, ''),
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes, C = cfg.curp || CURP;
         if (v.length !== C.largo) return plantilla(M.fmtCurpLargo, { largo: C.largo, n: v.length });
@@ -297,6 +319,7 @@
       descripcion: 'RFC: 12 caracteres (persona moral) o 13 (persona física). Estructura a confirmar con el emisor [Fuente: __]',
       inputmode: 'text', autocomplete: 'off',
       normaliza: (v) => sinAcentosSalvoEnie(recorta(v)).toUpperCase().replace(/[\s-]/g, ''),
+      limpiaPegado: (v) => sinAcentosSalvoEnie(v).toUpperCase().replace(/[\s.\-]/g, ''),
       valida: (v, a = {}, cfg = CONFIG) => {
         if (!/^([A-ZÑ&]{3,4})(\d{6})([A-Z0-9]{3})$/.test(v)) return cfg.mensajes.fmtRfc;
         const aa = Number(v.slice(-9, -7)), mm = Number(v.slice(-7, -5)), dd = Number(v.slice(-5, -3));
@@ -348,6 +371,7 @@
       descripcion: 'Fecha real escrita como día/mes/año (DD/MM/AAAA), sin calendario; para la fecha de nacimiento',
       inputmode: 'numeric', autocomplete: 'off',
       normaliza: (v) => { const iso = isoDeDma(v); return iso ? dmaDeIso(iso) : recorta(v); },
+      limpiaPegado: limpiaFechaPegada,
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes;
         const iso = isoDeDma(v);
@@ -413,6 +437,7 @@
         const solo = t.replace(/-/g, '');
         return /^[0-9A-F]{32}$/.test(solo) ? `${solo.slice(0, 8)}-${solo.slice(8, 12)}-${solo.slice(12, 16)}-${solo.slice(16, 20)}-${solo.slice(20)}` : t;
       },
+      limpiaPegado: (v) => CONFIG.formatos['folio-fiscal'].normaliza(v),
       valida: (v, a = {}, cfg = CONFIG) => (/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(v) ? '' : cfg.mensajes.fmtFolioFiscal)
     },
     contrasena: {
@@ -716,6 +741,7 @@
       archRechazoMaxUno: 'solo se admite un archivo.',
       archRechazoTipo: 'ese tipo de archivo no se admite. Los formatos son {formatos}.',
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
+      archRechazoContrasena: 'el PDF tiene contraseña y nadie podría abrirlo. Guárdalo sin contraseña y vuelve a cargarlo.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
       archMasDe: 'más de {mb} MB',
       archFalloAlEnviar: 'No se agregó «{nombre}»: {motivo} Revísalo antes de enviar.',
@@ -842,5 +868,5 @@
     }
   };
 
-  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, guiaFechaDma, hoyISO, ahoraHM, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
+  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, limpiaFechaPegada, pdfCifrado, guiaFechaDma, hoyISO, ahoraHM, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
 }));

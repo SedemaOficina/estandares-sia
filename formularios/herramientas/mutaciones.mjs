@@ -48,7 +48,12 @@ export const MUTACIONES = [
   { id: '1.8 botón', que: '«Enviando…» vuelve a borrar el icono del botón (FRM-37)', archivo: 'codigo/js/formkit.core.js', de: 'textoOriginal = textoBoton(boton, M.enviando);', a: 'textoOriginal = boton.textContent; boton.textContent = M.enviando;', prueba: [P07, 'FRM-52, FRM-37'] },
   { id: '1.8 cambios', que: 'Escape cierra el diálogo aunque haya cambios sin guardar (FRM-89)', archivo: 'codigo/modulos/cambios/cambios.js', de: "if (hay(d)) { e.preventDefault(); muestraBarra(d); }", a: 'void 0;', prueba: [P07, 'FRM-89'] },
   { id: '1.8 trabajando', que: 'Escape quita el aviso «trabajando» mientras la operación sigue (FRM-90)', archivo: 'codigo/modulos/trabajando/trabajando.js', de: "if (estado === 'trabajando') e.preventDefault();", a: 'void 0;', prueba: [P07, 'FRM-90\\)'] },
-  { id: '1.8 orden', que: 'La vista de «Ordenar por» se pierde al repintar (FRM-91)', archivo: 'codigo/modulos/tabla/tabla.js', de: '      else if (op) ordenaPorVista(op);', a: '', prueba: [P07, 'FRM-91'] }
+  { id: '1.8 orden', que: 'La vista de «Ordenar por» se pierde al repintar (FRM-91)', archivo: 'codigo/modulos/tabla/tabla.js', de: '      else if (op) ordenaPorVista(op);', a: '', prueba: [P07, 'FRM-91'] },
+  { id: '1.9 pegado', que: 'Lo pegado vuelve a cortarse por el largo máximo antes de limpiarse (P152, P155)', archivo: 'codigo/js/formkit.core.js', de: '      if (!f || !f.limpiaPegado || !texto) return;', a: '      return;', prueba: [P07, 'P152, P155'] },
+  { id: '1.9 contraseña', que: 'Un PDF con contraseña vuelve a aceptarse (P153)', archivo: 'codigo/modulos/archivos/archivos.js', de: "if (e === 'pdf' && cfg.pdfCifrado(buf))", a: 'if (false)', prueba: [P07, 'P153'] },
+  { id: '1.9 combo', que: 'La lista con opción de escribir vuelve a ignorar data-formato (P156)', archivo: 'codigo/modulos/combo/combo.js', de: "return f ? f.valida(f.normaliza(v), atributos, FormKit.config) || '' : '';", a: "return '';", prueba: [P07, 'P156'] },
+  { id: '1.9 botones', que: 'El segundo botón de envío vuelve a quedar activo mientras se envía (P157)', archivo: 'codigo/js/formkit.core.js', de: "      for (const b of otros) b.setAttribute('aria-disabled', 'true');", a: '', prueba: [P07, 'P157'] },
+  { id: '1.9 rechazo', que: 'Un rechazo {mensaje} vuelve a mostrarse como «No se pudo enviar» (P158)', archivo: 'codigo/js/formkit.core.js', de: "else if (cuerpo && typeof cuerpo.mensaje === 'string' && cuerpo.mensaje) e.errores = [{ mensaje: cuerpo.mensaje }];", a: 'void 0;', prueba: [P07, 'P158'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

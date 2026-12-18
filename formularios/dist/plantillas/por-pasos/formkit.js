@@ -25,6 +25,21 @@
   const CON_MILES = /^-?\d{1,3}(,\d{3})+(\.\d+)?$/;
   const isoDeDma = (v) => { const p = partesDma(v); return p && esFechaReal(p.a, p.m, p.d) ? `${String(p.a).padStart(4, '0')}-${dosCifras(p.m)}-${dosCifras(p.d)}` : ''; };
   const dmaDeIso = (iso) => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+  function pdfCifrado(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    let t = '';
+    for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return /\/Encrypt\s*(?:\d+\s+\d+\s+R|<<)/.test(t);
+  }
+  function limpiaFechaPegada(v) {
+    const t = String(v ?? '').replace(/\s/g, '');
+    const dos = (n) => n.padStart(2, '0');
+    let m = t.match(/^(\d{4})[/.\-](\d{1,2})[/.\-](\d{1,2})$/);
+    if (m) return `${dos(m[3])}/${dos(m[2])}/${m[1]}`;
+    m = t.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+    if (m) return `${dos(m[1])}/${dos(m[2])}/${m[3]}`;
+    return t;
+  }
   function guiaFechaDma(texto) {
     const seg = ['', '', ''];
     const cerrado = [false, false];
@@ -187,6 +202,7 @@
       descripcion: 'CURP: 18 caracteres',
       inputmode: 'text', autocomplete: 'off',
       normaliza: (v) => sinAcentos(recorta(v)).toUpperCase().replace(/\s/g, ''),
+      limpiaPegado: (v) => sinAcentos(v).toUpperCase().replace(/[\s.\-]/g, ''),
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes, C = cfg.curp || CURP;
         if (v.length !== C.largo) return plantilla(M.fmtCurpLargo, { largo: C.largo, n: v.length });
@@ -203,6 +219,7 @@
       descripcion: 'RFC: 12 caracteres (persona moral) o 13 (persona física). Estructura a confirmar con el emisor [Fuente: __]',
       inputmode: 'text', autocomplete: 'off',
       normaliza: (v) => sinAcentosSalvoEnie(recorta(v)).toUpperCase().replace(/[\s-]/g, ''),
+      limpiaPegado: (v) => sinAcentosSalvoEnie(v).toUpperCase().replace(/[\s.\-]/g, ''),
       valida: (v, a = {}, cfg = CONFIG) => {
         if (!/^([A-ZÑ&]{3,4})(\d{6})([A-Z0-9]{3})$/.test(v)) return cfg.mensajes.fmtRfc;
         const aa = Number(v.slice(-9, -7)), mm = Number(v.slice(-7, -5)), dd = Number(v.slice(-5, -3));
@@ -248,6 +265,7 @@
       descripcion: 'Fecha real escrita como día/mes/año (DD/MM/AAAA), sin calendario; para la fecha de nacimiento',
       inputmode: 'numeric', autocomplete: 'off',
       normaliza: (v) => { const iso = isoDeDma(v); return iso ? dmaDeIso(iso) : recorta(v); },
+      limpiaPegado: limpiaFechaPegada,
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes;
         const iso = isoDeDma(v);
@@ -307,6 +325,7 @@
         const solo = t.replace(/-/g, '');
         return /^[0-9A-F]{32}$/.test(solo) ? `${solo.slice(0, 8)}-${solo.slice(8, 12)}-${solo.slice(12, 16)}-${solo.slice(16, 20)}-${solo.slice(20)}` : t;
       },
+      limpiaPegado: (v) => CONFIG.formatos['folio-fiscal'].normaliza(v),
       valida: (v, a = {}, cfg = CONFIG) => (/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(v) ? '' : cfg.mensajes.fmtFolioFiscal)
     },
     contrasena: {
@@ -577,6 +596,7 @@
       archRechazoMaxUno: 'solo se admite un archivo.',
       archRechazoTipo: 'ese tipo de archivo no se admite. Los formatos son {formatos}.',
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
+      archRechazoContrasena: 'el PDF tiene contraseña y nadie podría abrirlo. Guárdalo sin contraseña y vuelve a cargarlo.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
       archMasDe: 'más de {mb} MB',
       archFalloAlEnviar: 'No se agregó «{nombre}»: {motivo} Revísalo antes de enviar.',
@@ -699,7 +719,7 @@
       mapaAproximada: 'Tu ubicación es aproximada (unos {metros} m a la redonda): revisa que el punto esté en el sitio y muévelo si hace falta.'
     }
   };
-  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, guiaFechaDma, hoyISO, ahoraHM, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
+  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, limpiaFechaPegada, pdfCifrado, guiaFechaDma, hoyISO, ahoraHM, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
 }));
 /* ../js/iconos.js */
 window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symbol id=\"i-alerta\" viewBox=\"0 0 24 24\"><path d=\"M12 3 2.5 20h19L12 3z\"/><path d=\"M12 9v5\"/><path d=\"M12 17.5h.01\"/></symbol> <symbol id=\"i-error\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v6\"/><path d=\"M12 16.5h.01\"/></symbol> <symbol id=\"i-ok\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.5 2.5 2.5L16 9.5\"/></symbol> <symbol id=\"i-info\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6\"/><path d=\"M12 7.5h.01\"/></symbol> <symbol id=\"i-ayuda\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7\"/><path d=\"M12 17h.01\"/></symbol> <symbol id=\"i-cerrar\" viewBox=\"0 0 24 24\"><path d=\"m6 6 12 12\"/><path d=\"M18 6 6 18\"/></symbol> <symbol id=\"i-palomita\" viewBox=\"0 0 24 24\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol> <symbol id=\"i-flecha-izq\" viewBox=\"0 0 24 24\"><path d=\"M19 12H5\"/><path d=\"m11 6-6 6 6 6\"/></symbol> <symbol id=\"i-flecha-der\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/><path d=\"m13 6 6 6-6 6\"/></symbol> <symbol id=\"i-abajo\" viewBox=\"0 0 24 24\"><path d=\"m6 9 6 6 6-6\"/></symbol> <symbol id=\"i-descarga\" viewBox=\"0 0 24 24\"><path d=\"M12 4v11\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M4 19h16\"/></symbol> <symbol id=\"i-copiar\" viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h9\"/></symbol> <symbol id=\"i-compartir\" viewBox=\"0 0 24 24\"><circle cx=\"18\" cy=\"5\" r=\"2.5\"/><circle cx=\"6\" cy=\"12\" r=\"2.5\"/><circle cx=\"18\" cy=\"19\" r=\"2.5\"/><path d=\"m8.3 10.8 7.4-4.6\"/><path d=\"m8.3 13.2 7.4 4.6\"/></symbol> <symbol id=\"i-eliminar\" viewBox=\"0 0 24 24\"><path d=\"M4 7h16\"/><path d=\"M9 7V4h6v3\"/><path d=\"M6 7l1 13h10l1-13\"/></symbol> <symbol id=\"i-editar\" viewBox=\"0 0 24 24\"><path d=\"M4 20h4l11-11-4-4L4 16v4z\"/><path d=\"m13 7 4 4\"/></symbol> <symbol id=\"i-ubicacion\" viewBox=\"0 0 24 24\"><path d=\"M12 21s-6-6.3-6-11a6 6 0 0 1 12 0c0 4.7-6 11-6 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.2\"/></symbol> <symbol id=\"i-fecha\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/><path d=\"M8 3v4\"/><path d=\"M16 3v4\"/></symbol> <symbol id=\"i-adjunto\" viewBox=\"0 0 24 24\"><path d=\"m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.6 1.6 0 0 1-2.3-2.3L15 7\"/></symbol> <symbol id=\"i-camara\" viewBox=\"0 0 24 24\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></symbol> <symbol id=\"i-buscar\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"m20 20-4.5-4.5\"/></symbol> <symbol id=\"i-mas\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></symbol> <symbol id=\"i-cargando\" viewBox=\"0 0 24 24\"><path d=\"M12 3a9 9 0 1 0 9 9\"/></symbol> <symbol id=\"i-reloj\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></symbol> <symbol id=\"i-externo\" viewBox=\"0 0 24 24\"><path d=\"M14 4h6v6\"/><path d=\"M20 4 10 14\"/><path d=\"M19 14v5H5V5h5\"/></symbol> <symbol id=\"i-archivo\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9\"/><path d=\"M10 13h4\"/></symbol> <symbol id=\"i-facebook\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.45 2.91h-2.33V22c4.78-.79 8.44-4.93 8.44-9.94Z\"/></symbol> <symbol id=\"i-x\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M17.53 3h3.03l-6.62 7.57L21.75 21h-6.09l-4.77-6.24L5.42 21H2.38l7.08-8.09L2.25 3h6.24l4.31 5.7L17.53 3Zm-1.07 16.17h1.68L7.62 4.73H5.82l10.64 14.44Z\"/></symbol> <symbol id=\"i-instagram\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16Zm0 3.29a6.55 6.55 0 1 0 0 13.1 6.55 6.55 0 0 0 0-13.1Zm0 10.8a4.25 4.25 0 1 1 0-8.5 4.25 4.25 0 0 1 0 8.5Zm8.34-11.06a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0Z\"/></symbol> <symbol id=\"i-tiktok\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.1v12.4a2.59 2.59 0 1 1-1.84-2.48V9.75a5.72 5.72 0 1 0 4.94 5.66V9.01a7.35 7.35 0 0 0 4.3 1.38V7.28a4.29 4.29 0 0 1-3.24-1.46Z\"/></symbol> <symbol id=\"i-youtube\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M23.5 6.5a3.02 3.02 0 0 0-2.12-2.14C19.5 3.85 12 3.85 12 3.85s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.5C0 8.39 0 12 0 12s0 3.61.5 5.5a3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14C24 15.61 24 12 24 12s0-3.61-.5-5.5ZM9.6 15.57V8.43L15.82 12 9.6 15.57Z\"/></symbol> </svg>";
@@ -1478,6 +1498,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
             const e = new Error(`HTTP ${r.status}`);
             const cuerpo = await r.json().catch(() => null);
             if (cuerpo && Array.isArray(cuerpo.errores)) e.errores = cuerpo.errores;
+            else if (cuerpo && typeof cuerpo.mensaje === 'string' && cuerpo.mensaje) e.errores = [{ mensaje: cuerpo.mensaje }];
+            if (cuerpo && cuerpo.enlace) e.enlace = cuerpo.enlace;
             throw e;
           }
           const texto = await r.text().catch(() => '');
@@ -1491,29 +1513,39 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       return true;
     }
     function botonEnviar() { return $('[data-accion="enviar"],button[type="submit"]', form); }
+    function botonesEnviar() { return $$('[data-accion="enviar"],button[type="submit"]', form); }
     let enviandoAhora = false;
     const avisaEnviando = (enviando) => form.dispatchEvent(new CustomEvent('formkit:enviando', { detail: { enviando } }));
-    async function enviar() {
+    async function enviar(pulsado = null) {
       if (enviandoAhora) return false;
       for (const b of $$('[data-ver-contrasena][aria-pressed="true"]', form)) verContrasena(b, false);
       const porModulo = FormKit.ganchos.validaTodo ? FormKit.ganchos.validaTodo(form) : null;
       const fallos = porModulo || validaContenedor(form);
       if (fallos.length) { if (!porModulo) muestraResumen(form, fallos); return false; }
-      const boton = botonEnviar();
+      const boton = (pulsado && botonesEnviar().includes(pulsado)) ? pulsado : botonEnviar();
+      const otros = botonesEnviar().filter((b) => b !== boton);
       const avisoEnvio = $('[data-estado-envio]', form);
       if (avisoEnvio) avisoEnvio.hidden = true;
       let textoOriginal = '';
       enviandoAhora = true;
       avisaEnviando(true);
       if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); textoOriginal = textoBoton(boton, M.enviando); }
+      for (const b of otros) b.setAttribute('aria-disabled', 'true');
       anuncia(M.enviando);
       const control = new AbortController();
       let plazo = 0;
-      const pintaAvisoEnvio = (texto) => {
-        if (!avisoEnvio) { anuncia(texto, true); return; }
+      const enlaceSeguro = (x) => {
+        if (!x || typeof x.href !== 'string' || typeof x.texto !== 'string' || !x.texto.trim()) return null;
+        try { const u = new URL(x.href, global.location.href); return /^https?:$/.test(u.protocol) ? { href: u.href, texto: x.texto.trim() } : null; } catch (err) { return null; }
+      };
+      const pintaAvisoEnvio = (texto, enlace = null) => {
+        const ir = enlaceSeguro(enlace);
+        if (!avisoEnvio) { anuncia(ir ? `${texto} ${ir.texto}` : texto, true); return; }
         let t = $('.aviso-texto', avisoEnvio);
         if (!t) { t = document.createElement('span'); t.className = 'aviso-texto'; avisoEnvio.appendChild(t); }
-        t.textContent = texto; avisoEnvio.hidden = false;
+        t.textContent = texto;
+        if (ir) { const a = document.createElement('a'); a.href = ir.href; a.textContent = ir.texto; t.append(' ', a); }
+        avisoEnvio.hidden = false;
         form.dispatchEvent(new CustomEvent('formkit:muestra', { detail: { elemento: avisoEnvio } }));
         avisoEnvio.focus();
       };
@@ -1531,11 +1563,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         if (porCampo.length) {
           const fallos = porCampo.map((x) => ({ campo: x.campo, mensaje: x.mensaje }));
           if (!(FormKit.ganchos.erroresServidor && FormKit.ganchos.erroresServidor(form, fallos))) muestraResumen(form, fallos, 'servidor');
-          if (sinCampo) pintaAvisoEnvio(sinCampo);
+          if (sinCampo) pintaAvisoEnvio(sinCampo, e && e.enlace);
           if (opciones.alFallar) opciones.alFallar(e, form);
           return false;
         }
-        pintaAvisoEnvio(sinCampo || (e && e.limite ? M.envioLimite : control.signal.aborted ? M.envioTimeout : M.envioError));
+        pintaAvisoEnvio(sinCampo || (e && e.limite ? M.envioLimite : control.signal.aborted ? M.envioTimeout : M.envioError), sinCampo ? e && e.enlace : null);
         if (opciones.alFallar) opciones.alFallar(e, form);
         return false;
       } finally {
@@ -1543,6 +1575,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         enviandoAhora = false;
         avisaEnviando(false);
         if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); textoBoton(boton, textoOriginal); }
+        for (const b of otros) b.removeAttribute('aria-disabled');
       }
       terminado = true;
       idempotencia = '';
@@ -1559,7 +1592,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (franja) { franja.hidden = true; franjaPendiente = false; }
       return true;
     }
-    form.addEventListener('submit', (e) => { e.preventDefault(); if (!(FormKit.ganchos.submit && FormKit.ganchos.submit(form, enviar))) enviar(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); const envia = () => enviar(e.submitter); if (!(FormKit.ganchos.submit && FormKit.ganchos.submit(form, envia))) envia(); });
     function revalidaDependientes(n) {
       for (const d of declarantesDe(n)) if (activo(d) && valorDe(d)) validaYPinta(d);
       for (const el of $$('[data-min-segun],[data-max-segun]', form)) {
@@ -1582,7 +1615,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (!b || !form.contains(b)) return;
       if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (b.dataset.irCampo) { e.preventDefault(); enfocaCampo(b.dataset.irCampo); return; }
-      if (b.dataset.accion === 'enviar' && b.type !== 'submit') enviar();
+      if (b.dataset.accion === 'enviar' && b.type !== 'submit') enviar(b);
     });
     form.addEventListener('input', (e) => {
       const el = e.target.closest('[data-campo]');
@@ -1643,6 +1676,25 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     };
     form.addEventListener('input', ajustaAlEscribir, true);
     form.addEventListener('change', ajustaAlEscribir, true);
+    form.addEventListener('paste', (e) => {
+      const c = e.target;
+      const el = c && c.closest && c.closest('[data-campo]');
+      if (!el || !form.contains(el) || c.readOnly || c.disabled || !c.matches('input[type="text"],input[type="search"],input:not([type])')) return;
+      const f = cfg.formatos[el.dataset.formato];
+      const texto = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+      if (!f || !f.limpiaPegado || !texto) return;
+      e.preventDefault();
+      const ini = c.selectionStart ?? c.value.length;
+      const fin = c.selectionEnd ?? ini;
+      const alFinal = fin >= c.value.length;
+      const antes = f.limpiaPegado(c.value.slice(0, ini), cfg) + f.limpiaPegado(texto, cfg);
+      let v = f.limpiaPegado(c.value.slice(0, ini) + texto + c.value.slice(fin), cfg);
+      if (c.maxLength > 0) v = v.slice(0, c.maxLength);
+      c.value = v;
+      const pos = alFinal ? v.length : Math.min(v.length, antes.length);
+      try { c.setSelectionRange(pos, pos); } catch (x) { /* tipos sin selección */ }
+      c.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: texto }));
+    });
     for (const c of $$('[data-enteros] input', form)) if (!c.hasAttribute('inputmode')) c.setAttribute('inputmode', 'numeric');
     for (const c of $$('[data-mayusculas] input,[data-mayusculas] textarea', form)) if (!c.hasAttribute('autocapitalize')) c.setAttribute('autocapitalize', 'characters');
     const ocultaAvisoEnvio = () => { const a = $('[data-estado-envio]', form); if (a && !a.hidden) a.hidden = true; };
@@ -1775,9 +1827,12 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         textoDe: (el) => { const i = el.querySelector('[data-combo] input'); return i ? i.value.trim() : ''; },
         enBorrador: true,
         restaura: (el, v) => { const i = el.querySelector('[data-combo] input'); if (i) i.value = v || ''; },
-        valida: (el, v) => {
+        valida: (el, v, atributos = {}) => {
           const wrap = el.querySelector('[data-combo]');
-          if (wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo')) return '';
+          if (wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo')) {
+            const f = FormKit.config.formatos[el.dataset.formato];
+            return f ? f.valida(f.normaliza(v), atributos, FormKit.config) || '' : '';
+          }
           const lista = catalogo(wrap);
           const n = FormKit.utilidades.normalizaBusqueda(v);
           return lista.some((o) => FormKit.utilidades.normalizaBusqueda(o.nombre) === n) ? '' : FormKit.config.plantilla(FormKit.config.mensajes.soloLista, { etiqueta: etiquetaDe(el) });
@@ -2411,6 +2466,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         a.promesa = f.arrayBuffer().then(async (buf) => {
           const e = ext(f.name);
           if (!firmaCoincide(buf, e)) throw Object.assign(new Error('firma'), { motivo: M.archRechazoFirma });
+          if (e === 'pdf' && cfg.pdfCifrado(buf)) throw Object.assign(new Error('contrasena'), { motivo: M.archRechazoContrasena });
           a.sha256_original = await huellaDe(buf);
           if (a.sha256_original && lista.some((x) => x !== a && x.estado !== 'error' && x.sha256_original === a.sha256_original)) throw Object.assign(new Error('duplicado'), { motivo: M.archRechazoDuplicado });
           const esFoto = A.optimiza.tipos.includes(e);
@@ -2493,7 +2549,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           e.textContent = a.estado === 'procesando' ? M.archOptimizando : a.estado === 'error' ? `${M.prefijoError} ${a.motivo}` : plantilla(a.optimizada ? M.archOptimizada : M.archPeso, { peso: pesoTxt(a.size) });
           cuerpo.append(n, e);
           li.appendChild(cuerpo);
-          if (a.estado === 'error' && a.archivoOriginal && !['firma', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
+          if (a.estado === 'error' && a.archivoOriginal && !['firma', 'contrasena', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
             const r = document.createElement('button'); r.type = 'button'; r.className = 'btn-enlace'; r.dataset.reintentar = String(i); r.textContent = M.archReintentar; li.appendChild(r);
           }
           const q = document.createElement('button'); q.type = 'button'; q.className = 'btn-icono arch-quitar'; q.dataset.quitar = String(i);

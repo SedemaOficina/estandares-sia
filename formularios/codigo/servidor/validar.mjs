@@ -53,6 +53,11 @@
 await import('../js/validaciones.config.js');
 const CFG = globalThis.FORMKIT_VALIDACIONES;
 
+/* El servidor repite sobre los bytes recibidos la revisión del navegador: un PDF con
+   contraseña se rechaza (P153). Uso: if (pdfCifrado(bytes)) rechazar con
+   CFG.mensajes.archRechazoContrasena. */
+export const pdfCifrado = (bytes) => CFG.pdfCifrado(bytes);
+
 const TIEMPO_MINIMO_MS = 3000; /* señal, no veredicto: nadie llena un formulario en menos */
 const CLAVES_PROHIBIDAS = new Set(['__proto__', 'constructor', 'prototype']);
 

@@ -93,9 +93,9 @@
       "tokens.css": 8862,
       "base.css": 6960,
       "nucleo.css": 21504,
-      "validaciones.config.js": 53011,
+      "validaciones.config.js": 54766,
       "iconos.js": 6047,
-      "formkit.core.js": 79771
+      "formkit.core.js": 83042
     }
   },
   "modulos": [
@@ -184,7 +184,7 @@
       },
       "tamano": {
         "css": 1466,
-        "js": 13067
+        "js": 13442
       }
     },
     {
@@ -863,7 +863,7 @@
       },
       "tamano": {
         "css": 3210,
-        "js": 29075
+        "js": 29337
       }
     },
     {
@@ -1008,5 +1008,5 @@
       }
     }
   ],
-  "generado": "2026-12-02T16:23:47.222Z"
+  "generado": "2026-12-18T15:44:56.908Z"
 }

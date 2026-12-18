@@ -44,10 +44,15 @@
         textoDe: (el) => { const i = el.querySelector('[data-combo] input'); return i ? i.value.trim() : ''; },
         enBorrador: true,
         restaura: (el, v) => { const i = el.querySelector('[data-combo] input'); if (i) i.value = v || ''; },
-        valida: (el, v) => {
+        valida: (el, v, atributos = {}) => {
           const wrap = el.querySelector('[data-combo]');
-          /* Libre, o cerrada pero sin catálogo (no cargó): se acepta lo escrito y el aviso lo dice. */
-          if (wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo')) return '';
+          /* Libre, o cerrada pero sin catálogo (no cargó): se acepta lo escrito y el aviso lo dice.
+             Si el campo declara data-formato, lo escrito se valida con él, como en cualquier campo de
+             texto (P156): una carrera de solo puntos o emojis no pasa. El servidor ya lo hacía. */
+          if (wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo')) {
+            const f = FormKit.config.formatos[el.dataset.formato];
+            return f ? f.valida(f.normaliza(v), atributos, FormKit.config) || '' : '';
+          }
           const lista = catalogo(wrap);
           const n = FormKit.utilidades.normalizaBusqueda(v);
           return lista.some((o) => FormKit.utilidades.normalizaBusqueda(o.nombre) === n) ? '' : FormKit.config.plantilla(FormKit.config.mensajes.soloLista, { etiqueta: etiquetaDe(el) });
