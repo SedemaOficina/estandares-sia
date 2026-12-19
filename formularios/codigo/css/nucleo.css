@@ -210,6 +210,9 @@
    confirmación, el botón que la abre va con contorno (.btn-peligro-contorno). */
 .btn-peligro{background:var(--error);border-color:var(--error);color:var(--blanco)}
 .btn-peligro-contorno{background:var(--blanco);border-color:var(--error);color:var(--error-txt)}
+/* Compacto (P192): para las acciones de cada fila de una tabla. En teléfono y en pantalla táctil
+   conserva los 44 px; sólo en computadora con ratón baja a --objetivo-compacto. */
+.btn-compacto{width:auto;align-self:center;min-height:var(--objetivo-min);padding:var(--e-1) var(--e-3);font-size:var(--t-sm)}
 /* «Atrás» y los enlaces-botón no tienen caja: se leen como texto que se toca. */
 .btn-atras{
   display:inline-flex;
@@ -467,13 +470,18 @@
   .btn-atras{align-self:auto}
 }
 
+/* Computadora con ratón: el botón compacto baja a 32 px (P192). Con pantalla táctil no aplica. */
+@media (min-width:1024px) and (hover: hover){
+  .btn-compacto{min-height:var(--objetivo-compacto)}
+}
+
 /* Con movimiento reducido no hay transiciones ni desplazamiento suave. Es el
    único lugar donde se admite !important (FRM-68). */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{
     animation-duration:var(--dur-nula) !important;
     animation-iteration-count:1 !important;
-    transition-duration:var(--dur-nula) !important;
+    transition:none !important; /* P176: sin transición, no una de duración casi nula */
     scroll-behavior:auto !important;
   }
 }

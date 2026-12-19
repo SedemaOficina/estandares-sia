@@ -1,7 +1,7 @@
 /* GENERADO: núcleo + todos los módulos. Para copiar sólo lo que se usa, toma los archivos de codigo/. */
 /* ===== codigo/css/tokens.css ===== */
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.8.0
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.0
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -32,6 +32,7 @@
 @font-face{font-family:'Cabin';font-style:normal;font-weight:700;font-display:swap;src:url('../codigo/fuentes/cabin-latin-700-normal.woff2') format('woff2')}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url('../codigo/fuentes/roboto-latin-400-normal.woff2') format('woff2')}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url('../codigo/fuentes/roboto-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:600;font-display:swap;src:url('../codigo/fuentes/roboto-latin-600-normal.woff2') format('woff2')}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url('../codigo/fuentes/roboto-latin-700-normal.woff2') format('woff2')}
 
 :root{
@@ -122,6 +123,7 @@
   --foco-sep:2px;
 
   /* ---------- Tamaños ---------- */
+  --objetivo-compacto:32px;  /* botón compacto en computadora con ratón (P192); AA 2.5.8 pide 24 */
   --objetivo-min:44px;       /* mínimo de cualquier control que se toca (decisión del estándar; AA exige 24) */
   --alto-control:48px;       /* campos y botones */
   --alto-opcion:40px;        /* opción corta con ratón; con el dedo sube a --alto-control */
@@ -595,6 +597,9 @@ a{color:var(--azul)}
    confirmación, el botón que la abre va con contorno (.btn-peligro-contorno). */
 .btn-peligro{background:var(--error);border-color:var(--error);color:var(--blanco)}
 .btn-peligro-contorno{background:var(--blanco);border-color:var(--error);color:var(--error-txt)}
+/* Compacto (P192): para las acciones de cada fila de una tabla. En teléfono y en pantalla táctil
+   conserva los 44 px; sólo en computadora con ratón baja a --objetivo-compacto. */
+.btn-compacto{width:auto;align-self:center;min-height:var(--objetivo-min);padding:var(--e-1) var(--e-3);font-size:var(--t-sm)}
 /* «Atrás» y los enlaces-botón no tienen caja: se leen como texto que se toca. */
 .btn-atras{
   display:inline-flex;
@@ -852,13 +857,18 @@ a{color:var(--azul)}
   .btn-atras{align-self:auto}
 }
 
+/* Computadora con ratón: el botón compacto baja a 32 px (P192). Con pantalla táctil no aplica. */
+@media (min-width:1024px) and (hover: hover){
+  .btn-compacto{min-height:var(--objetivo-compacto)}
+}
+
 /* Con movimiento reducido no hay transiciones ni desplazamiento suave. Es el
    único lugar donde se admite !important (FRM-68). */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{
     animation-duration:var(--dur-nula) !important;
     animation-iteration-count:1 !important;
-    transition-duration:var(--dur-nula) !important;
+    transition:none !important; /* P176: sin transición, no una de duración casi nula */
     scroll-behavior:auto !important;
   }
 }
@@ -2011,7 +2021,7 @@ a{color:var(--azul)}
 
 /* @bloque componentes */
 
-.tabla-marco{margin:var(--e-4) 0;overflow-x:auto}
+.tabla-marco{position:relative;margin:var(--e-4) 0;overflow-x:auto} /* relative: lo .solo-lector de adentro no la desborda (P178) */
 .tabla{width:100%;border-collapse:collapse;font-size:var(--t-md)}
 .tabla-titulo{padding:var(--e-2) 0 var(--e-3);font-family:var(--fuente-titulo);font-size:var(--t-lg);font-weight:var(--peso-semi);text-align:left;color:var(--guinda)}
 /* Teléfono: el encabezado se oculta visualmente (sigue para el lector) y las celdas se apilan. */
@@ -2074,6 +2084,7 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
    Etiquetas de estado: cinco familias (hecho, te toca actuar, en marcha,
    cerrado sin éxito y terminado), cada una con icono y palabra. Texto de
    4.5:1 o más sobre su fondo en las cinco.
+   «Te toca actuar» tiene una variante de urgencia, data-plazo="atrasada" (P191).
    Una etiqueta larga se parte en renglones: en teléfono no ensancha su
    tarjeta ni su tabla; solo en una tabla de computadora va en una línea.
    Depende de: nucleo.css. Bloques: componentes → adaptaciones.
@@ -2101,11 +2112,19 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 .estado-atencion{background:var(--pend-bg);border-color:var(--pend);color:var(--pend-txt)}
 .estado-proceso{background:var(--azul-cl);border-color:var(--azul);color:var(--azul)}
 .estado-rechazo{background:var(--error-bg);border-color:var(--error);color:var(--error-txt)}
+/* Urgencia de «te toca actuar» (P191): el plazo ya venció. Rojo, con el icono de alerta de su
+   familia y la palabra que lo dice («12 días · atrasada»). No es «cerrado sin éxito». */
+.estado-atencion[data-plazo="atrasada"]{background:var(--error-bg);border-color:var(--error);color:var(--error-txt)}
 
 /* @bloque adaptaciones */
 
 @media (min-width:760px){
   .tabla .estado{white-space:nowrap}
+}
+
+/* Con colores forzados el fondo rojo se pierde: la atrasada lleva el borde más grueso. */
+@media (forced-colors: active){
+  .estado-atencion[data-plazo="atrasada"]{border-width:var(--b-2)}
 }
 
 

@@ -1220,6 +1220,70 @@ test('texto de ejemplo con contraste, bajada a 16 px y línea de datos sin desbo
   await p.context().close();
 });
 
+/* ----- 1.9.0 (bloque C) ----- */
+test('con un solo archivo, el total es el máximo por archivo: un PDF de 26 MB entra en un campo de 30 MB (P154)', async () => {
+  const p = await abre19();
+  const pdf = Buffer.alloc(26 * 1024 * 1024, 0x20);
+  pdf.write('%PDF-1.4\n', 0);
+  pdf.write('\n%%EOF\n', pdf.length - 7);
+  await p.setInputFiles('[data-campo="plano"] input[type="file"]', { name: 'plano.pdf', mimeType: 'application/pdf', buffer: pdf });
+  await p.waitForFunction(() => document.querySelector('[data-campo="plano"] .lista-arch li') || document.querySelector('[data-campo="plano"] [data-rechazos]').textContent.trim(), null, { timeout: 15000 });
+  assert.equal(await p.locator('[data-campo="plano"] [data-rechazos]').textContent(), '', 'sin rechazo por el total de 25 MB');
+  assert.equal(await p.locator('[data-campo="plano"] .lista-arch li[data-estado="error"]').count(), 0);
+  assert.equal(await p.locator('[data-campo="plano"] .lista-arch li').count(), 1, 'el plano se agrega');
+  await p.context().close();
+});
+
+test('Roboto semi negrita es la de 600, no una 700 ni una sintética (P174)', async () => {
+  const p = await abreGuia();
+  const r = await p.evaluate(async () => { await document.fonts.load('600 16px Roboto'); return [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === 'Roboto' && f.status === 'loaded').map((f) => f.weight); });
+  assert.ok(r.includes('600'), `Roboto 600 cargada (${r.join(', ')})`);
+  await p.context().close();
+});
+
+test('con movimiento reducido no hay transiciones (P176) y la tabla contiene lo que sólo oye el lector (P178)', async () => {
+  const p = await abrePagina(navegador, servidor.url, PAGINAS.guia, { contexto: { ...PERFILES.escritorio.contexto, reducedMotion: 'reduce' } });
+  assert.equal(await p.locator('.btn').first().evaluate((b) => getComputedStyle(b).transitionProperty), 'none');
+  assert.equal(await p.locator('#m-tabla .tabla-marco').evaluate((m) => getComputedStyle(m).position), 'relative');
+  await p.context().close();
+});
+
+test('«te toca actuar» atrasada: rojo de error, icono de alerta y plazo que se pone y se quita (P191)', async () => {
+  const p = await abreGuia();
+  const e = p.locator('#m-estado [data-demo-atrasada]');
+  assert.equal(await e.evaluate((x) => getComputedStyle(x).backgroundColor), await p.evaluate(() => { const s = document.createElement('span'); s.style.background = 'var(--error-bg)'; document.body.append(s); const c = getComputedStyle(s).backgroundColor; s.remove(); return c; }));
+  assert.equal(await e.locator('use').getAttribute('href'), '#i-alerta', 'conserva el icono de su familia');
+  const attr = await p.evaluate(() => { const s = document.createElement('span'); s.className = 'estado estado-atencion'; document.body.append(s); FormKit.estado(s, { plazo: 'atrasada', texto: '11 días · atrasada' }); const puesto = s.dataset.plazo; FormKit.estado(s, { plazo: null }); return [puesto, s.dataset.plazo ?? null]; });
+  assert.deepEqual(attr, ['atrasada', null]);
+  await p.context().close();
+});
+
+test('botón compacto: 44 px en teléfono, 32 en computadora con ratón (P192)', async () => {
+  for (const [perfil, alto] of [[PERFILES.movil, 44], [PERFILES.escritorio, 32]]) {
+    const p = await abreGuia(perfil);
+    const h = await p.locator('#m-tabla .btn-compacto').first().evaluate((b) => b.getBoundingClientRect().height);
+    assert.ok(Math.abs(h - alto) < 1, `${perfil.nombre}: ${h} px`);
+    await p.context().close();
+  }
+});
+
+test('cambiar de documento mientras el anterior aún baja no deja «Worker was terminated» como error de la página (P220)', async () => {
+  const p = await abreGuia();
+  const errores = [];
+  p.on('pageerror', (e) => errores.push(e.message));
+  /* El primer PDF tarda en llegar: el cambio ocurre mientras su carga sigue en curso. */
+  let pedido; const pidio = new Promise((ok) => { pedido = ok; });
+  await p.route('**/lento.pdf', async (r) => { pedido(); await new Promise((ok) => setTimeout(ok, 1200)); await r.fallback({ url: r.request().url().replace('lento.pdf', 'comprobante-muestra.pdf') }); });
+  await p.evaluate(() => { FormKit.visor.abre({ url: 'muestras/lento.pdf', titulo: 'Lento', archivo: 'lento.pdf' }); });
+  await pidio;
+  await p.evaluate(() => FormKit.visor.abre({ url: 'muestras/comprobante-muestra.pdf', titulo: 'Comprobante', archivo: 'comprobante-muestra.pdf' }));
+  await p.waitForFunction(() => document.querySelectorAll('[data-visor] canvas').length === 2, null, { timeout: 15000 });
+  await p.waitForTimeout(2500);
+  assert.deepEqual(errores, [], 'sin errores de la página al cambiar de documento');
+  assert.equal(await p.locator('[data-visor] [data-visor-titulo]').textContent(), 'Comprobante', 'queda el último documento');
+  await p.context().close();
+});
+
 test('el visor no anuncia el acercamiento ni la hoja al cargar; sí el acercamiento que pide la persona (P181)', async () => {
   const p = await abreGuia();
   await escuchaAnuncios(p);

@@ -592,7 +592,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.8.0',
+    version: '1.9.0',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -888,7 +888,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.8.0
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.0
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -4609,6 +4609,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
      terminado  · gris  · archivo  · terminado: concluido, archivado.
    La palabra dice el estado; el color y el icono solo lo refuerzan. Un
    sistema no inventa tonos: cada estado suyo cae en una de las cinco.
+   Urgencia (P191): «te toca actuar» con el plazo vencido lleva
+   data-plazo="atrasada" y va en rojo, con la palabra que lo dice
+   («12 días · atrasada»); FormKit.estado(el, { plazo: 'atrasada' }) la pone
+   y { plazo: null } la quita.
 
    Se inicia solo al cargar la página: a la etiqueta que no trae su icono se
    le pone el de su familia. FormKit.estado(el, { tono, texto, anuncia }) la
@@ -4617,6 +4621,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
    Contrato HTML:
      <span class="estado estado-proceso">En revisión</span>
+     <span class="estado estado-atencion" data-plazo="atrasada">12 días · atrasada</span>
    ========================================================= */
 (function () {
   'use strict';
@@ -4635,12 +4640,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     if (previo) previo.replaceWith(nuevo); else el.prepend(nuevo);
   }
 
-  function estado(el, { tono, texto, anuncia = false } = {}) {
+  function estado(el, { tono, texto, plazo, anuncia = false } = {}) {
     if (tono && ICONOS[tono]) {
       for (const t of Object.keys(ICONOS)) el.classList.remove(`estado-${t}`);
       el.classList.add(`estado-${tono}`);
     }
     if (texto !== undefined) el.replaceChildren(document.createTextNode(texto));
+    if (plazo !== undefined) { if (plazo === 'atrasada') el.dataset.plazo = plazo; else delete el.dataset.plazo; }
     el.classList.add('estado');
     pinta(el);
     if (anuncia) FormKit.anuncia(el.textContent.trim());
@@ -4750,9 +4756,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
       function configDe(el) {
         const d = el.dataset;
+        const mb = Number(d.mb || A.mb), max = Number(d.max || A.max);
         return {
           extensiones: d.extensiones ? d.extensiones.split(',').map((s) => s.trim().toLowerCase()) : A.extensiones,
-          mb: Number(d.mb || A.mb), mbTotal: Number(d.totalMb || A.mbTotal), max: Number(d.max || A.max),
+          /* Con un solo archivo, el total es su máximo, salvo que la página declare otro (P154). */
+          mb, max, mbTotal: d.totalMb ? Number(d.totalMb) : (max === 1 ? mb : A.mbTotal),
           conservarExif: d.conservarExif !== undefined ? d.conservarExif !== 'false' : A.conservarExif
         };
       }
@@ -5169,6 +5177,19 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     });
   }
 
+  /* Cierra una carga de pdf.js cuando termina, bien o mal (P220). */
+  function cierra(carga) {
+    const fin = () => carga.destroy().catch(() => {});
+    carga.promise.then(fin, fin);
+  }
+
+  /* Repintar a pedido (acercar, girar, cambiar el ancho) no deja una promesa rechazada sin atender:
+     si el documento se cerró a medio pintar, no pasa nada; si falla el que se ve, se dice. */
+  function repinta() {
+    const doc = estado.doc;
+    pinta().catch(() => { if (doc && estado.doc === doc) di(M.visorError); });
+  }
+
   /* Pinta todas las hojas al ancho disponible por el acercamiento elegido. */
   async function pinta() {
     const tarea = ++estado.tarea;
@@ -5253,8 +5274,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     abreDialogo();
     if (url === estado.url && (estado.doc || estado.imagen)) return;
     if (observador) observador.disconnect();
-    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. */
-    if (estado.carga) estado.carga.destroy().catch(() => {});
+    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. Si su
+       carga sigue en curso, se cierra cuando termine: cerrarla a media carga dejaba «Worker was
+       terminated» como error de la página (P220). */
+    if (estado.carga) cierra(estado.carga);
     estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, tarea: estado.tarea + 1 };
     hojas.replaceChildren();
     contador.textContent = '';
@@ -5268,7 +5291,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       img.src = url;
       hojas.replaceChildren(img);
       di('');
-      pinta();
+      repinta();
       return;
     }
     di(M.visorCargando);
@@ -5327,14 +5350,14 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (a === 'alejar') estado.zoom = Math.max(estado.zoom - 1, 0);
       if (a === 'ajustar') estado.zoom = AJUSTAR;
       if (a === 'girar') estado.giro = (estado.giro + 90) % 360;
-      pinta();
+      repinta();
       if (a !== 'girar') FormKit.anuncia(FormKit.config.plantilla(M.visorZoom, { zoom: `${Math.round(ZOOMS[estado.zoom] * 100)} %` }));
     });
     d.addEventListener('close', () => { if (origen && origen.focus) origen.focus(); });
     /* Al pasar de computadora a pantalla chica (o al revés), el visor cambia de forma. */
     ancho.addEventListener('change', () => { if (d.open) { d.close(); abreDialogo(); } });
     let espera = 0;
-    global.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (d.open && estado.doc) pinta(); }, cfg.visor.retardoMs); });
+    global.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (d.open && estado.doc) repinta(); }, cfg.visor.retardoMs); });
     return true;
   }
 

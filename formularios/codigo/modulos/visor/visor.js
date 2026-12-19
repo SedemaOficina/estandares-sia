@@ -76,6 +76,19 @@
     });
   }
 
+  /* Cierra una carga de pdf.js cuando termina, bien o mal (P220). */
+  function cierra(carga) {
+    const fin = () => carga.destroy().catch(() => {});
+    carga.promise.then(fin, fin);
+  }
+
+  /* Repintar a pedido (acercar, girar, cambiar el ancho) no deja una promesa rechazada sin atender:
+     si el documento se cerró a medio pintar, no pasa nada; si falla el que se ve, se dice. */
+  function repinta() {
+    const doc = estado.doc;
+    pinta().catch(() => { if (doc && estado.doc === doc) di(M.visorError); });
+  }
+
   /* Pinta todas las hojas al ancho disponible por el acercamiento elegido. */
   async function pinta() {
     const tarea = ++estado.tarea;
@@ -160,8 +173,10 @@
     abreDialogo();
     if (url === estado.url && (estado.doc || estado.imagen)) return;
     if (observador) observador.disconnect();
-    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. */
-    if (estado.carga) estado.carga.destroy().catch(() => {});
+    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. Si su
+       carga sigue en curso, se cierra cuando termine: cerrarla a media carga dejaba «Worker was
+       terminated» como error de la página (P220). */
+    if (estado.carga) cierra(estado.carga);
     estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, tarea: estado.tarea + 1 };
     hojas.replaceChildren();
     contador.textContent = '';
@@ -175,7 +190,7 @@
       img.src = url;
       hojas.replaceChildren(img);
       di('');
-      pinta();
+      repinta();
       return;
     }
     di(M.visorCargando);
@@ -234,14 +249,14 @@
       if (a === 'alejar') estado.zoom = Math.max(estado.zoom - 1, 0);
       if (a === 'ajustar') estado.zoom = AJUSTAR;
       if (a === 'girar') estado.giro = (estado.giro + 90) % 360;
-      pinta();
+      repinta();
       if (a !== 'girar') FormKit.anuncia(FormKit.config.plantilla(M.visorZoom, { zoom: `${Math.round(ZOOMS[estado.zoom] * 100)} %` }));
     });
     d.addEventListener('close', () => { if (origen && origen.focus) origen.focus(); });
     /* Al pasar de computadora a pantalla chica (o al revés), el visor cambia de forma. */
     ancho.addEventListener('change', () => { if (d.open) { d.close(); abreDialogo(); } });
     let espera = 0;
-    global.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (d.open && estado.doc) pinta(); }, cfg.visor.retardoMs); });
+    global.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (d.open && estado.doc) repinta(); }, cfg.visor.retardoMs); });
     return true;
   }
 

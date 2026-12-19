@@ -20,11 +20,11 @@ El mapa base (teselas) **no es una biblioteca sino un servicio de datos**: se de
 | Familia | Pesos incluidos | Uso | Licencia | Autoría |
 |---|---|---|---|---|
 | Cabin | 600, 700 | Títulos, encabezados y botones | SIL Open Font License 1.1 (`Cabin-OFL.txt`) | The Cabin Project Authors (Pablo Impallari) |
-| Roboto | 400, 500, 700 | Cuerpo, preguntas, controles, enlaces, ayudas y rótulos | SIL Open Font License 1.1 (`Roboto-OFL.txt`) | The Roboto Project Authors (Google) |
+| Roboto | 400, 500, 600, 700 | Cuerpo, preguntas, controles, enlaces, ayudas y rótulos | SIL Open Font License 1.1 (`Roboto-OFL.txt`) | The Roboto Project Authors (Google) |
 
-Decisión C12: sólo estos cinco pesos, en subconjunto latino (cubre á é í ó ú ñ ü ¿ ¡), en formato woff2, con `font-display: swap`. Si un formulario necesita cursivas o más pesos, los añade con la misma declaración `@font-face` en `tokens.css` y su archivo en `codigo/fuentes/`; no se enlaza Google Fonts ni ninguna otra fuente externa. La prueba `03-anchos` comprueba en cada ancho que ambas familias cargan; `06-servidor-y-herramientas` que cada archivo citado en `tokens.css` existe y que la licencia acompaña a la carpeta.
+Decisión C12: sólo estos seis pesos (Roboto 600 se sumó en la 1.9.0, P174: `--peso-semi` en Roboto se pintaba en 700), en subconjunto latino (cubre á é í ó ú ñ ü ¿ ¡), en formato woff2, con `font-display: swap`. Si un formulario necesita cursivas o más pesos, los añade con la misma declaración `@font-face` en `tokens.css` y su archivo en `codigo/fuentes/`; no se enlaza Google Fonts ni ninguna otra fuente externa. La prueba `03-anchos` comprueba en cada ancho que ambas familias cargan; `06-servidor-y-herramientas` que cada archivo citado en `tokens.css` existe y que la licencia acompaña a la carpeta.
 
-**Pendiente de verificación documental:** la procedencia exacta de los archivos woff2 (paquete y versión de origen) debe registrarse en `codigo/fuentes/` con la misma precisión que `vendor/MANIFIESTO.json` [Fuente: __]. Los archivos se heredaron del paquete A, que los declaraba del mismo origen (fontsource, subconjunto latino).
+**Pendiente de verificación documental:** la procedencia exacta de los archivos woff2 (paquete y versión de origen) debe registrarse en `codigo/fuentes/` con la misma precisión que `vendor/MANIFIESTO.json` [Fuente: __]. Los archivos se heredaron del paquete A, que los declaraba del mismo origen (fontsource, subconjunto latino). Roboto 600 se tomó de `@fontsource/roboto` 5.3.1 (`files/roboto-latin-600-normal.woff2`); el Roboto 500 de ese paquete es idéntico, byte por byte, al que ya traía el estándar.
 
 ## 3. Lo que no se usa, y por qué
 

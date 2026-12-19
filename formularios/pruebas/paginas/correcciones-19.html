@@ -65,6 +65,16 @@
         <ul class="lista-arch"></ul>
       </div>
     </div>
+    <!-- Un solo archivo de 30 MB: el total no es el de 25 MB por omisión (P154). -->
+    <div class="campo" data-campo="plano" data-uso="Prueba." data-max="1" data-mb="30" data-extensiones="pdf">
+      <span class="etiqueta" id="et-plano">Plano del predio</span>
+      <div data-archivos>
+        <button type="button" class="zona-carga" aria-labelledby="et-plano"><svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg><span class="zona-carga-texto">Elegir plano</span><span class="zona-carga-limite" data-limite-texto></span></button>
+        <input type="file" hidden>
+        <div data-rechazos></div>
+        <ul class="lista-arch"></ul>
+      </div>
+    </div>
     <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
     <!-- Dos botones de envío (P157). -->
     <div class="acciones">

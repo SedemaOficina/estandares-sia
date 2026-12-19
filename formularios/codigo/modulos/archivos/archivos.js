@@ -90,9 +90,11 @@
 
       function configDe(el) {
         const d = el.dataset;
+        const mb = Number(d.mb || A.mb), max = Number(d.max || A.max);
         return {
           extensiones: d.extensiones ? d.extensiones.split(',').map((s) => s.trim().toLowerCase()) : A.extensiones,
-          mb: Number(d.mb || A.mb), mbTotal: Number(d.totalMb || A.mbTotal), max: Number(d.max || A.max),
+          /* Con un solo archivo, el total es su máximo, salvo que la página declare otro (P154). */
+          mb, max, mbTotal: d.totalMb ? Number(d.totalMb) : (max === 1 ? mb : A.mbTotal),
           conservarExif: d.conservarExif !== undefined ? d.conservarExif !== 'false' : A.conservarExif
         };
       }

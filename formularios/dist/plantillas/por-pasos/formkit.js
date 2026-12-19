@@ -454,7 +454,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.8.0',
+    version: '1.9.0',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -2369,9 +2369,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const A = cfg.archivos;
       function configDe(el) {
         const d = el.dataset;
+        const mb = Number(d.mb || A.mb), max = Number(d.max || A.max);
         return {
           extensiones: d.extensiones ? d.extensiones.split(',').map((s) => s.trim().toLowerCase()) : A.extensiones,
-          mb: Number(d.mb || A.mb), mbTotal: Number(d.totalMb || A.mbTotal), max: Number(d.max || A.max),
+          mb, max, mbTotal: d.totalMb ? Number(d.totalMb) : (max === 1 ? mb : A.mbTotal),
           conservarExif: d.conservarExif !== undefined ? d.conservarExif !== 'false' : A.conservarExif
         };
       }

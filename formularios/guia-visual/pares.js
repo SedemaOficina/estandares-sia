@@ -488,7 +488,7 @@ window.GUIA_PARES = [
   "texto": "--error-txt",
   "fondo": "--error-bg",
   "minimo": 4.5,
-  "donde": "Etiqueta de estado «cerrado sin éxito»"
+  "donde": "Etiqueta de estado «cerrado sin éxito» y «te toca actuar» atrasada (data-plazo, P191)"
  },
  {
   "id": "C50",
