@@ -1165,3 +1165,71 @@ test('un rechazo del servidor con {mensaje, enlace} se muestra con sus palabras 
   assert.equal(await aviso.locator('a').count(), 0, 'un enlace que no es http(s) no se pinta');
   await p.context().close();
 });
+
+/* ----- 1.9.0, bloque B: accesibilidad ----- */
+const escuchaAnuncios = (p) => p.evaluate(() => {
+  window.__anuncios = [];
+  let antes = '';
+  new MutationObserver(() => {
+    const r = document.querySelector('[data-anuncios]');
+    const t = r ? r.textContent : '';
+    if (t && t !== antes) window.__anuncios.push(t);
+    antes = t;
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+});
+const anuncios = (p) => p.evaluate(() => window.__anuncios);
+
+test('la lista con opción de escribir ofrece «Usar «…»» mientras no coincide, y se elige con el teclado (P225)', async () => {
+  const p = await abre19();
+  await escuchaAnuncios(p);
+  await p.click('#cp');
+  await p.keyboard.type('01000');
+  const usar = p.locator('#cp ~ .combo-lista .combo-usar');
+  assert.equal(await usar.count(), 1, 'la última fila dice que se puede usar lo escrito');
+  assert.equal(await usar.getAttribute('role'), 'option', 'y es una opción elegible');
+  assert.match(await usar.textContent(), /Usar «01000»/);
+  await p.waitForTimeout(400);
+  assert.match((await anuncios(p)).at(-1), /Un resultado/, 'el anuncio cuenta la fila');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+  assert.equal(await p.inputValue('#cp'), '01000', 'elegirla deja lo escrito');
+  await p.fill('#cp', ''); await p.click('#cp'); await p.keyboard.type('06000');
+  assert.equal(await usar.count(), 0, 'si coincide con una opción, no se ofrece');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('una foto que pesa más de cuatro veces el máximo no se lee y se rechaza con su motivo (P166)', async () => {
+  const p = await abre19();
+  const enorme = Buffer.alloc(5 * 1024 * 1024, 0xff);
+  enorme.set([0xff, 0xd8, 0xff, 0xe0], 0);
+  await p.setInputFiles('[data-campo="foto"] input[type="file"]', { name: 'arbol.jpg', mimeType: 'image/jpeg', buffer: enorme });
+  await p.waitForSelector('[data-campo="foto"] [data-rechazos]:not(:empty)');
+  assert.match(await p.locator('[data-campo="foto"] [data-rechazos]').textContent(), /demasiado para procesarla/);
+  assert.equal(await p.locator('[data-campo="foto"] .lista-arch li').count(), 0, 'no se agrega ni se procesa');
+  await p.context().close();
+});
+
+test('texto de ejemplo con contraste, bajada a 16 px y línea de datos sin desborde a 320 px con espaciado amplio (P173, P182, P187)', async () => {
+  const p = await abre19({ contexto: { ...PERFILES.movil.contexto, viewport: { width: 320, height: 640 } } });
+  assert.equal(await p.locator('#nota').evaluate((i) => getComputedStyle(i, '::placeholder').color), 'rgb(107, 110, 112)', 'el marcador usa --gris-cl');
+  assert.equal(await p.locator('#bajada').evaluate((b) => getComputedStyle(b).fontSize), '16px', 'la bajada a 16 px');
+  await p.addStyleTag({ content: '*{line-height:1.5 !important;letter-spacing:.12em !important;word-spacing:.16em !important}p{margin-bottom:2em !important}' });
+  const r = await p.locator('#linea').evaluate((l) => ({ linea: l.getBoundingClientRect().right, items: Math.max(...[...l.querySelectorAll('.linea-datos-item')].map((x) => x.getBoundingClientRect().right)), pagina: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+  assert.ok(r.items <= r.linea + 1, `ningún dato sale de su línea (${r.items} > ${r.linea})`);
+  assert.equal(r.pagina, 0, 'sin desborde horizontal');
+  await p.context().close();
+});
+
+test('el visor no anuncia el acercamiento ni la hoja al cargar; sí el acercamiento que pide la persona (P181)', async () => {
+  const p = await abreGuia();
+  await escuchaAnuncios(p);
+  await p.click('#m-visor [data-visor-url$=".pdf"]');
+  await p.waitForFunction(() => document.querySelectorAll('#m-visor canvas').length === 2, null, { timeout: 15000 });
+  await p.waitForTimeout(400);
+  assert.equal(await p.locator('#m-visor [data-visor-zoom]').getAttribute('aria-live'), 'off', 'el acercamiento no es región viva');
+  assert.equal(await p.locator('#m-visor [data-visor-pagina]').getAttribute('aria-live'), 'off', 'la hoja tampoco');
+  assert.deepEqual((await anuncios(p)).filter((t) => /%|Hoja/.test(t)), [], 'nada de acercamiento ni hoja al cargar');
+  await p.click('#m-visor [data-visor-accion="acercar"]');
+  await p.waitForFunction(() => window.__anuncios.some((t) => /Acercamiento: 125 %/.test(t)));
+  await p.context().close();
+});

@@ -143,6 +143,11 @@
           const libre = esLibre();
           const q = normalizaBusqueda(entrada.value);
           visibles = opciones.filter((o) => normalizaBusqueda(o.nombre).includes(q)).slice(0, cfg.combo.maxResultados);
+          /* Lista con opción de escribir: mientras lo escrito no coincide con ninguna opción, la
+             última fila es «Usar «…»», elegible y contada en el anuncio (P225). Antes nada decía
+             que se podía escribir algo que no está hasta que ya no coincidía. */
+          const escrito = entrada.value.trim();
+          if (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q)) visibles.push({ nombre: escrito, usar: true });
           lista.textContent = '';
           visibles.forEach((o, i) => {
             const li = document.createElement('li');
@@ -150,15 +155,16 @@
             li.id = `${lista.id}-${i}`;
             li.setAttribute('role', 'option');
             li.setAttribute('aria-selected', 'false');
-            const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.nombre; li.appendChild(nom);
+            if (o.usar) li.classList.add('combo-usar');
+            const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.usar ? plantilla(M.comboUsar, { texto: o.nombre }) : o.nombre; li.appendChild(nom);
             if (o.detalle) { const d = document.createElement('span'); d.className = 'combo-detalle'; d.textContent = o.detalle; li.appendChild(d); }
             lista.appendChild(li);
           });
-          if (!visibles.length || (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q))) {
+          if (!visibles.length) {
             const v = document.createElement('li');
             v.className = 'combo-vacio';
             v.setAttribute('role', 'presentation');
-            v.textContent = libre && q ? M.comboLibre : plantilla(M.comboNinguno, { texto: entrada.value });
+            v.textContent = plantilla(M.comboNinguno, { texto: entrada.value });
             lista.appendChild(v);
           }
           lista.hidden = false;

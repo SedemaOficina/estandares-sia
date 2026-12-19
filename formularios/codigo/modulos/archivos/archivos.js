@@ -270,6 +270,7 @@
           if (f.size < A.minBytes) { rechazos.push({ nombre, motivo: M.archRechazoVacio }); continue; }
           const esFoto = A.optimiza.tipos.includes(ext(f.name));
           if (!esFoto && f.size > c.mb * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoPeso, { peso: pesoSobre(f.size, c.mb), mb: c.mb }) }); continue; }
+          if (esFoto && A.optimiza.topePrevio && f.size > c.mb * A.optimiza.topePrevio * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoFotoEnorme, { peso: pesoTxt(f.size), mb: c.mb }) }); continue; }
           const a = { nombre, size: f.size, original: f.size, tipo: f.type, fuente: f };
           lista.push(a);
           procesa(f, a, el, c);

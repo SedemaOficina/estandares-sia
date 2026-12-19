@@ -712,10 +712,13 @@
       if (!fallos.length) return null;
       const r = document.createElement('div');
       r.className = 'resumen-errores';
-      r.setAttribute('role', 'alert');
+      /* Recibe el foco, y con eso se lee: con role=alert además se anunciaba otra vez (P188). */
+      r.setAttribute('role', 'group');
       r.tabIndex = -1;
       const tit = document.createElement('p');
       tit.className = 'resumen-errores-titulo';
+      tit.id = idUnico('resumen-titulo');
+      r.setAttribute('aria-labelledby', tit.id);
       const n = fallos.length;
       const titulo = origen === 'servidor'
         ? (n === 1 ? M.resumenServidorUno : plantilla(M.resumenServidorVarios, { n }))
@@ -800,6 +803,10 @@
     let arrancado = false;
     let terminado = false;
     const indicador = $('[data-guardado]');
+    /* «Borrador guardado» se ve en cada guardado, pero se anuncia una sola vez (P186): como región
+       viva sonaba en cada tecla o casilla. Vuelve a anunciarse tras descartar el borrador. */
+    let guardadoDicho = false;
+    if (indicador) indicador.setAttribute('aria-live', 'off');
     const franja = $('[data-franja-borrador]');
     /* Lo que la página escribe sola (al precargar una solicitud para continuarla) no es
        un borrador de la persona: el borrador empieza con su primer gesto en el formulario
@@ -894,9 +901,10 @@
       const ok = almacen.escribe(claveBorrador, JSON.stringify({ v: versionBorrador, t: Date.now(), datos: datosBorrador(), ...extra }));
       avisaBorrador('escribe');
       /* Sin almacén (lleno o bloqueado), se dice una vez y queda a la vista: la persona sabe que no hay borrador. */
-      if (!ok && !sinAlmacenAvisado) { sinAlmacenAvisado = true; if (indicador) { indicador.textContent = M.borradorSinAlmacen; indicador.setAttribute('data-visible', ''); } else aviso(form, { tono: 'advertencia', texto: M.borradorSinAlmacen }); }
+      if (!ok && !sinAlmacenAvisado) { sinAlmacenAvisado = true; if (indicador) { indicador.textContent = M.borradorSinAlmacen; indicador.setAttribute('data-visible', ''); anuncia(M.borradorSinAlmacen); } else aviso(form, { tono: 'advertencia', texto: M.borradorSinAlmacen }); }
       if (ok && indicador) {
         indicador.textContent = M.borradorGuardado;
+        if (!guardadoDicho) { guardadoDicho = true; anuncia(M.borradorGuardado); }
         indicador.setAttribute('data-visible', '');
         clearTimeout(temporizadorGuardado);
         temporizadorGuardado = setTimeout(() => indicador.removeAttribute('data-visible'), cfg.borrador.visibleMs);
@@ -972,6 +980,7 @@
       borraBorrador();
       form.reset();
       resincroniza();
+      guardadoDicho = false;
       avisaBorrador('descarta');
       aviso(form, { tono: 'neutro', texto: M.borradorDescartado, foco: true });
     }

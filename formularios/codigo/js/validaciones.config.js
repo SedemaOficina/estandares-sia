@@ -580,7 +580,9 @@
       gif: [[0x47, 0x49, 0x46, 0x38]],
       heic: [[0x00, 0x00, 0x00]] /* HEIC lleva «ftyp» en el byte 4; se comprueba aparte */
     },
-    optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82 },
+    /* topePrevio: una foto que pesa más de tantas veces el máximo no se lee (P166): leerla entera
+       podía trabar el teléfono antes de saber que no cabría ni optimizada. */
+    optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82, topePrevio: 4 },
     imagen: { anchoMin: 320, altoMin: 240 },
     conservarExif: false,  /* decisión C6: la ubicación de la foto viaja solo si el formulario la pide y la persona lo sabe */
     nombreMax: 120
@@ -743,6 +745,7 @@
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
       archRechazoContrasena: 'el PDF tiene contraseña y nadie podría abrirlo. Guárdalo sin contraseña y vuelve a cargarlo.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
+      archRechazoFotoEnorme: 'pesa {peso}, demasiado para procesarla (el máximo es {mb} MB). Elige otra foto o redúcela antes.',
       archMasDe: 'más de {mb} MB',
       archFalloAlEnviar: 'No se agregó «{nombre}»: {motivo} Revísalo antes de enviar.',
       archProveedorFallo: 'No se pudieron recuperar los archivos que habías agregado. Agrégalos de nuevo.',
@@ -764,6 +767,7 @@
       comboVarios: '{n} resultados disponibles.',
       comboNinguno: 'Sin resultados para «{texto}».',
       comboLibre: 'No está en la lista: se guarda como lo escribiste.',
+      comboUsar: 'Usar «{texto}» (no está en la lista)',
       comboSinLista: 'La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.',
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
@@ -801,6 +805,7 @@
       visorError: 'No se pudo mostrar el documento aquí. Ábrelo en otra pestaña con el enlace de arriba.',
       visorNavegador: 'Se muestra con el visor del navegador. Si no lo ves completo, ábrelo en otra pestaña con el enlace de arriba.',
       visorHoja: 'Hoja {n} de {total}',
+      visorZoom: 'Acercamiento: {zoom}.',
       /* Textos de los módulos que antes estaban escritos en su código: así también se cambian aquí. */
       archRechazoProceso: 'no se pudo procesar el archivo. Intenta de nuevo.',
       copiarBoton: 'Copiado',

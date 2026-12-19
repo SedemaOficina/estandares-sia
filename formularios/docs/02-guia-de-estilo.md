@@ -107,6 +107,8 @@ Cada par de la tabla es un uso real del estándar: el texto sobre el fondo donde
 | C48 | `--ok-txt` #145032 | `--ok-bg` #F1F8F4 | 8.76:1 | 4.5:1 | cumple | Etiqueta de estado «hecho» |
 | C49 | `--error-txt` #8C1D18 | `--error-bg` #FDF3F2 | 8.37:1 | 4.5:1 | cumple | Etiqueta de estado «cerrado sin éxito» |
 | C50 | `--gris` #55585A | `--aviso-bg` #F7F8F9 | 6.74:1 | 4.5:1 | cumple | Rótulo «Motivo» del resultado |
+| C51 | `--gris-cl` #6B6E70 | `--error-bg` #FDF3F2 | 4.71:1 | 4.5:1 | cumple | Texto de ejemplo (placeholder) en un campo con error |
+| C52 | `--gris-cl` #6B6E70 | `--solo-lectura-bg` #F9FAFB | 4.91:1 | 4.5:1 | cumple | Texto de ejemplo (placeholder) en un campo de solo lectura |
 | N19 | `--pend` #8A5200 | `--blanco` #FFFFFF | 6.39:1 | 3:1 | cumple | Filete del resultado «atención» |
 | N20 | `--blanco` #FFFFFF | `--ok` #1B6B43 | 6.50:1 | 3:1 | cumple | Icono de la marca del resultado «ok» y del acuse |
 | N21 | `--blanco` #FFFFFF | `--pend` #8A5200 | 6.39:1 | 3:1 | cumple | Icono de la marca del resultado «atención» |

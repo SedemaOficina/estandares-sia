@@ -26,13 +26,13 @@
          </div>
          <div class="visor-barra" role="toolbar" aria-label="Herramientas del visor">
            <button type="button" class="btn btn-secundario" data-visor-accion="alejar" aria-label="Alejar"><span class="visor-paso" aria-hidden="true">−</span></button>
-           <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
+           <output class="visor-zoom" data-visor-zoom aria-live="off">100 %</output>
            <button type="button" class="btn btn-secundario" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
            <button type="button" class="btn btn-secundario" data-visor-accion="ajustar">Ajustar al ancho</button>
            <button type="button" class="btn btn-secundario" data-visor-accion="girar">Girar</button>
            <a class="btn-enlace visor-abrir" data-visor-abrir target="_blank" rel="noopener">Abrir en otra pestaña …</a>
          </div>
-         <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
+         <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
          <div class="aviso visor-aviso" data-visor-aviso hidden></div>
          <div class="visor-hojas" data-visor-hojas role="region" tabindex="0" aria-label="Hojas del documento"></div>
          <p class="visor-nota" data-visor-nota hidden></p>
@@ -211,6 +211,9 @@
     if (!hojas.hasAttribute('role')) hojas.setAttribute('role', 'region');
     aviso = d.querySelector('[data-visor-aviso]');
     contador = d.querySelector('[data-visor-pagina]');
+    /* El acercamiento y la hoja no se anuncian cada vez que carga un documento (P181): solo se
+       anuncia el acercamiento que pide la persona. <output> es región viva por omisión. */
+    for (const el of [d.querySelector('[data-visor-zoom]'), contador]) if (el) el.setAttribute('aria-live', 'off');
     ancho = global.matchMedia(cfg.visor.fijoDesde);
 
     /* Botones que abren un documento, en cualquier parte de la página. */
@@ -232,6 +235,7 @@
       if (a === 'ajustar') estado.zoom = AJUSTAR;
       if (a === 'girar') estado.giro = (estado.giro + 90) % 360;
       pinta();
+      if (a !== 'girar') FormKit.anuncia(FormKit.config.plantilla(M.visorZoom, { zoom: `${Math.round(ZOOMS[estado.zoom] * 100)} %` }));
     });
     d.addEventListener('close', () => { if (origen && origen.focus) origen.focus(); });
     /* Al pasar de computadora a pantalla chica (o al revés), el visor cambia de forma. */

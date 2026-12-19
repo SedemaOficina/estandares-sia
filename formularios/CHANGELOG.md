@@ -14,9 +14,29 @@ Lo que el Sistema de acreditaciones de poda y dictaminación resolvía por su cu
 
 **Rechazo con mensaje y enlace (P158).** Un rechazo del servidor `{mensaje, enlace: {href, texto}}` se muestra con sus palabras y su enlace en el aviso de envío, no como «No se pudo enviar». El enlace sólo se pinta si va a una página `http(s)`.
 
-**Pruebas.** Cinco casos nuevos en `07-correcciones`, sobre la página nueva `pruebas/paginas/correcciones-19.html`, y cinco mutaciones nuevas en `npm run mutaciones`.
+### Bloque B: accesibilidad
 
-**Si tu proyecto** limpiaba lo pegado antes de la escritura guiada, subía los `maxlength` para que cupiera lo pegado, rechazaba por su cuenta los PDF con `/Encrypt`, validaba el formato de un combo libre, bloqueaba a mano el segundo botón de envío o pintaba él mismo el mensaje de un rechazo, puede quitarlo al pasar a la 1.9.0.
+**Texto de ejemplo con contraste (P173).** El marcador de posición (`placeholder`) usa `--gris-cl`: el del navegador quedaba bajo 4.5:1 sobre el fondo de error y el de solo lectura. Pares nuevos C51 y C52.
+
+**Bajada a 16 px (P182).** `.bajada` pasa de `--t-md` (14 px) a `--t-base`. Las ayudas ya iban a 14 px.
+
+**Línea de datos sin desborde (P187).** Cada `.linea-datos-item` pasa completo al renglón siguiente y solo se parte el que no cabe ni en un renglón entero. Con `nowrap` se desbordaba a 320 px o con el espaciado de texto de WCAG 1.4.12.
+
+**Visor sin anuncios repetidos (P181).** El acercamiento y el contador de hojas ya no son regiones vivas (`aria-live="off"`, también si el HTML del proyecto dice `polite`): al cargar cada documento se anunciaban. Se anuncia el acercamiento que pide la persona («Acercamiento: 125 %.»).
+
+**«Borrador guardado» una vez (P186).** El indicador se ve en cada guardado y se anuncia la primera vez (otra vez tras descartar el borrador). Como región viva sonaba en cada tecla. Las plantillas ya no le ponen `aria-live`.
+
+**Resumen de errores leído una vez (P188).** Recibe el foco como siempre, pero es un grupo nombrado por su título (`role="group"`, `aria-labelledby`), sin `role="alert"`, que lo hacía leer dos veces. FRM-28 cambia en ese punto.
+
+**«Atrás» tras recargar con borrador (P221).** Al recuperar o descartar el borrador, el paso se abre en la entrada actual del historial, sin agregar otra. Antes, «Atrás» regresaba a la misma pantalla y parecía no hacer nada.
+
+**Lista libre con «Usar «…»» (P225).** En un combo `data-libre`, mientras lo escrito no coincide con ninguna opción, la última fila es «Usar «…» (no está en la lista)», elegible con el teclado y contada en el anuncio de resultados. Antes nada lo decía hasta que lo escrito ya no coincidía.
+
+**Tope previo para fotos (P166).** Una foto que pesa más de `archivos.optimiza.topePrevio` veces el máximo (4 por omisión) se rechaza sin leerla: leerla completa podía trabar el teléfono.
+
+**Pruebas.** Catorce casos nuevos (cinco del bloque A y seis del B en `07-correcciones`, sobre la página nueva `pruebas/paginas/correcciones-19.html`; tres del B en `08-auditoria`, sobre la plantilla por pasos) y catorce mutaciones nuevas en `npm run mutaciones`.
+
+**Si tu proyecto** limpiaba lo pegado antes de la escritura guiada, subía los `maxlength` para que cupiera lo pegado, rechazaba por su cuenta los PDF con `/Encrypt`, validaba el formato de un combo libre, bloqueaba a mano el segundo botón de envío, pintaba él mismo el mensaje de un rechazo, coloreaba el marcador de posición, partía las líneas de datos, anunciaba «Borrador guardado» por su cuenta o rodeaba el historial al recuperar el borrador, puede quitarlo al pasar a la 1.9.0. Si comparaba en sus pruebas `role="alert"` en el resumen de errores, ahora es `role="group"`.
 
 ## 1.8.0 · 2026-12-02
 

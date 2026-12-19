@@ -582,7 +582,9 @@
       gif: [[0x47, 0x49, 0x46, 0x38]],
       heic: [[0x00, 0x00, 0x00]] /* HEIC lleva «ftyp» en el byte 4; se comprueba aparte */
     },
-    optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82 },
+    /* topePrevio: una foto que pesa más de tantas veces el máximo no se lee (P166): leerla entera
+       podía trabar el teléfono antes de saber que no cabría ni optimizada. */
+    optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82, topePrevio: 4 },
     imagen: { anchoMin: 320, altoMin: 240 },
     conservarExif: false,  /* decisión C6: la ubicación de la foto viaja solo si el formulario la pide y la persona lo sabe */
     nombreMax: 120
@@ -745,6 +747,7 @@
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
       archRechazoContrasena: 'el PDF tiene contraseña y nadie podría abrirlo. Guárdalo sin contraseña y vuelve a cargarlo.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
+      archRechazoFotoEnorme: 'pesa {peso}, demasiado para procesarla (el máximo es {mb} MB). Elige otra foto o redúcela antes.',
       archMasDe: 'más de {mb} MB',
       archFalloAlEnviar: 'No se agregó «{nombre}»: {motivo} Revísalo antes de enviar.',
       archProveedorFallo: 'No se pudieron recuperar los archivos que habías agregado. Agrégalos de nuevo.',
@@ -766,6 +769,7 @@
       comboVarios: '{n} resultados disponibles.',
       comboNinguno: 'Sin resultados para «{texto}».',
       comboLibre: 'No está en la lista: se guarda como lo escribiste.',
+      comboUsar: 'Usar «{texto}» (no está en la lista)',
       comboSinLista: 'La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.',
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
@@ -803,6 +807,7 @@
       visorError: 'No se pudo mostrar el documento aquí. Ábrelo en otra pestaña con el enlace de arriba.',
       visorNavegador: 'Se muestra con el visor del navegador. Si no lo ves completo, ábrelo en otra pestaña con el enlace de arriba.',
       visorHoja: 'Hoja {n} de {total}',
+      visorZoom: 'Acercamiento: {zoom}.',
       /* Textos de los módulos que antes estaban escritos en su código: así también se cambian aquí. */
       archRechazoProceso: 'no se pudo procesar el archivo. Intenta de nuevo.',
       copiarBoton: 'Copiado',
@@ -1596,10 +1601,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (!fallos.length) return null;
       const r = document.createElement('div');
       r.className = 'resumen-errores';
-      r.setAttribute('role', 'alert');
+      /* Recibe el foco, y con eso se lee: con role=alert además se anunciaba otra vez (P188). */
+      r.setAttribute('role', 'group');
       r.tabIndex = -1;
       const tit = document.createElement('p');
       tit.className = 'resumen-errores-titulo';
+      tit.id = idUnico('resumen-titulo');
+      r.setAttribute('aria-labelledby', tit.id);
       const n = fallos.length;
       const titulo = origen === 'servidor'
         ? (n === 1 ? M.resumenServidorUno : plantilla(M.resumenServidorVarios, { n }))
@@ -1684,6 +1692,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     let arrancado = false;
     let terminado = false;
     const indicador = $('[data-guardado]');
+    /* «Borrador guardado» se ve en cada guardado, pero se anuncia una sola vez (P186): como región
+       viva sonaba en cada tecla o casilla. Vuelve a anunciarse tras descartar el borrador. */
+    let guardadoDicho = false;
+    if (indicador) indicador.setAttribute('aria-live', 'off');
     const franja = $('[data-franja-borrador]');
     /* Lo que la página escribe sola (al precargar una solicitud para continuarla) no es
        un borrador de la persona: el borrador empieza con su primer gesto en el formulario
@@ -1778,9 +1790,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const ok = almacen.escribe(claveBorrador, JSON.stringify({ v: versionBorrador, t: Date.now(), datos: datosBorrador(), ...extra }));
       avisaBorrador('escribe');
       /* Sin almacén (lleno o bloqueado), se dice una vez y queda a la vista: la persona sabe que no hay borrador. */
-      if (!ok && !sinAlmacenAvisado) { sinAlmacenAvisado = true; if (indicador) { indicador.textContent = M.borradorSinAlmacen; indicador.setAttribute('data-visible', ''); } else aviso(form, { tono: 'advertencia', texto: M.borradorSinAlmacen }); }
+      if (!ok && !sinAlmacenAvisado) { sinAlmacenAvisado = true; if (indicador) { indicador.textContent = M.borradorSinAlmacen; indicador.setAttribute('data-visible', ''); anuncia(M.borradorSinAlmacen); } else aviso(form, { tono: 'advertencia', texto: M.borradorSinAlmacen }); }
       if (ok && indicador) {
         indicador.textContent = M.borradorGuardado;
+        if (!guardadoDicho) { guardadoDicho = true; anuncia(M.borradorGuardado); }
         indicador.setAttribute('data-visible', '');
         clearTimeout(temporizadorGuardado);
         temporizadorGuardado = setTimeout(() => indicador.removeAttribute('data-visible'), cfg.borrador.visibleMs);
@@ -1856,6 +1869,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       borraBorrador();
       form.reset();
       resincroniza();
+      guardadoDicho = false;
       avisaBorrador('descarta');
       aviso(form, { tono: 'neutro', texto: M.borradorDescartado, foco: true });
     }
@@ -2517,6 +2531,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           const libre = esLibre();
           const q = normalizaBusqueda(entrada.value);
           visibles = opciones.filter((o) => normalizaBusqueda(o.nombre).includes(q)).slice(0, cfg.combo.maxResultados);
+          /* Lista con opción de escribir: mientras lo escrito no coincide con ninguna opción, la
+             última fila es «Usar «…»», elegible y contada en el anuncio (P225). Antes nada decía
+             que se podía escribir algo que no está hasta que ya no coincidía. */
+          const escrito = entrada.value.trim();
+          if (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q)) visibles.push({ nombre: escrito, usar: true });
           lista.textContent = '';
           visibles.forEach((o, i) => {
             const li = document.createElement('li');
@@ -2524,15 +2543,16 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
             li.id = `${lista.id}-${i}`;
             li.setAttribute('role', 'option');
             li.setAttribute('aria-selected', 'false');
-            const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.nombre; li.appendChild(nom);
+            if (o.usar) li.classList.add('combo-usar');
+            const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.usar ? plantilla(M.comboUsar, { texto: o.nombre }) : o.nombre; li.appendChild(nom);
             if (o.detalle) { const d = document.createElement('span'); d.className = 'combo-detalle'; d.textContent = o.detalle; li.appendChild(d); }
             lista.appendChild(li);
           });
-          if (!visibles.length || (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q))) {
+          if (!visibles.length) {
             const v = document.createElement('li');
             v.className = 'combo-vacio';
             v.setAttribute('role', 'presentation');
-            v.textContent = libre && q ? M.comboLibre : plantilla(M.comboNinguno, { texto: entrada.value });
+            v.textContent = plantilla(M.comboNinguno, { texto: entrada.value });
             lista.appendChild(v);
           }
           lista.hidden = false;
@@ -3148,6 +3168,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       /* Al recargar se conserva el número de entrada: las anteriores siguen en el historial. */
       let entrada = esNuestro(history.state) ? history.state.formkitEntrada : 0;
       const pasoDeEntrada = new Map();
+      /* La entrada en la que se está dice el paso que se ve. */
+      const fijaEntrada = () => { history.replaceState(estadoHistorial(actual), ''); pasoDeEntrada.set(entrada, actual); };
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       let enviando = false;
 
@@ -3247,11 +3269,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const pasoValido = (x) => (Number.isInteger(x) && x >= 0 && x < pasos.length ? x : 0);
       ctx.alBorrador({
         estado: () => ({ paso: actual, hechos: [...hechos] }),
-        restaura: (b) => { if (Array.isArray(b.hechos)) b.hechos.filter((i) => Number.isInteger(i) && i >= 0 && i < pasos.length).forEach((i) => hechos.add(i)); ir(pasoValido(b.paso), { foco: false }); },
+        /* Al recuperar, el paso se abre en la entrada actual del historial, sin agregar otra (P221):
+           con una entrada nueva, «Atrás» regresaba a la misma pantalla y parecía no hacer nada. */
+        restaura: (b) => { if (Array.isArray(b.hechos)) b.hechos.filter((i) => Number.isInteger(i) && i >= 0 && i < pasos.length).forEach((i) => hechos.add(i)); ir(pasoValido(b.paso), { foco: false, historial: false }); fijaEntrada(); },
         /* El aviso de recuperado dice dónde quedó la persona. */
         resumen: () => plantilla(M.borradorRecuperadoPaso, { n: actual + 1, total: pasos.length, titulo: pasos[actual].dataset.titulo }),
         /* Empezar de nuevo: al primer paso, sin pasos hechos. */
-        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false }); }
+        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false, historial: false }); fijaEntrada(); }
       });
 
       /* El margen de desplazamiento es el alto real de la barra fija (crece con el recordatorio
@@ -4906,6 +4930,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           if (f.size < A.minBytes) { rechazos.push({ nombre, motivo: M.archRechazoVacio }); continue; }
           const esFoto = A.optimiza.tipos.includes(ext(f.name));
           if (!esFoto && f.size > c.mb * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoPeso, { peso: pesoSobre(f.size, c.mb), mb: c.mb }) }); continue; }
+          if (esFoto && A.optimiza.topePrevio && f.size > c.mb * A.optimiza.topePrevio * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoFotoEnorme, { peso: pesoTxt(f.size), mb: c.mb }) }); continue; }
           const a = { nombre, size: f.size, original: f.size, tipo: f.type, fuente: f };
           lista.push(a);
           procesa(f, a, el, c);
@@ -5094,13 +5119,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
          </div>
          <div class="visor-barra" role="toolbar" aria-label="Herramientas del visor">
            <button type="button" class="btn btn-secundario" data-visor-accion="alejar" aria-label="Alejar"><span class="visor-paso" aria-hidden="true">−</span></button>
-           <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
+           <output class="visor-zoom" data-visor-zoom aria-live="off">100 %</output>
            <button type="button" class="btn btn-secundario" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
            <button type="button" class="btn btn-secundario" data-visor-accion="ajustar">Ajustar al ancho</button>
            <button type="button" class="btn btn-secundario" data-visor-accion="girar">Girar</button>
            <a class="btn-enlace visor-abrir" data-visor-abrir target="_blank" rel="noopener">Abrir en otra pestaña …</a>
          </div>
-         <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
+         <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
          <div class="aviso visor-aviso" data-visor-aviso hidden></div>
          <div class="visor-hojas" data-visor-hojas role="region" tabindex="0" aria-label="Hojas del documento"></div>
          <p class="visor-nota" data-visor-nota hidden></p>
@@ -5279,6 +5304,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     if (!hojas.hasAttribute('role')) hojas.setAttribute('role', 'region');
     aviso = d.querySelector('[data-visor-aviso]');
     contador = d.querySelector('[data-visor-pagina]');
+    /* El acercamiento y la hoja no se anuncian cada vez que carga un documento (P181): solo se
+       anuncia el acercamiento que pide la persona. <output> es región viva por omisión. */
+    for (const el of [d.querySelector('[data-visor-zoom]'), contador]) if (el) el.setAttribute('aria-live', 'off');
     ancho = global.matchMedia(cfg.visor.fijoDesde);
 
     /* Botones que abren un documento, en cualquier parte de la página. */
@@ -5300,6 +5328,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (a === 'ajustar') estado.zoom = AJUSTAR;
       if (a === 'girar') estado.giro = (estado.giro + 90) % 360;
       pinta();
+      if (a !== 'girar') FormKit.anuncia(FormKit.config.plantilla(M.visorZoom, { zoom: `${Math.round(ZOOMS[estado.zoom] * 100)} %` }));
     });
     d.addEventListener('close', () => { if (origen && origen.focus) origen.focus(); });
     /* Al pasar de computadora a pantalla chica (o al revés), el visor cambia de forma. */

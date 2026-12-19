@@ -15,6 +15,9 @@
 <main class="pagina" id="contenido">
   <h1 class="titulo-pagina">Prueba de las correcciones 1.9</h1>
   <!-- Página solo para pruebas automáticas: lo que encontró el Sistema de acreditaciones de poda. Datos ficticios. -->
+  <p class="bajada" id="bajada">Revisa los datos de la persona antes de crear el grupo.</p>
+  <!-- Línea de datos con un dato largo (P187). -->
+  <p class="linea-datos" id="linea"><span class="linea-datos-item">Folio APD-2026-000123</span> · <span class="linea-datos-item">Recibida el 14 de octubre de 2026 a las 10:30</span> · <span class="linea-datos-item">Dirección General de Zonas Urbanas Arboladas de Prueba</span></p>
   <form id="formulario" class="tarjeta" data-formkit action="../../api/prueba-19" method="post">
     <!-- Lo pegado se limpia antes de medir el largo (P152, P155). -->
     <div class="campo" data-campo="nacimiento" data-formato="fecha-dma" data-uso="Prueba.">
@@ -35,7 +38,7 @@
     </div>
     <div class="campo" data-campo="nota" data-uso="Prueba.">
       <label class="etiqueta" for="nota">Nota</label>
-      <input class="control" id="nota" name="nota" type="text" maxlength="10" autocomplete="off">
+      <input class="control" id="nota" name="nota" type="text" maxlength="10" placeholder="Ejemplo: urgente" autocomplete="off">
     </div>
     <!-- Lista con opción de escribir y formato (P156). -->
     <div class="campo" data-campo="cp" data-formato="cp" data-uso="Prueba.">
@@ -47,6 +50,16 @@
       <span class="etiqueta" id="et-oficio">Subir el oficio (PDF)</span>
       <div data-archivos>
         <button type="button" class="zona-carga" aria-labelledby="et-oficio"><svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg><span class="zona-carga-texto">Elegir archivo</span><span class="zona-carga-limite" data-limite-texto></span></button>
+        <input type="file" hidden>
+        <div data-rechazos></div>
+        <ul class="lista-arch"></ul>
+      </div>
+    </div>
+    <!-- Foto con tope previo de lectura (P166): con 1 MB de máximo, una de más de 4 MB no se lee. -->
+    <div class="campo" data-campo="foto" data-uso="Prueba." data-max="1" data-mb="1" data-extensiones="jpg">
+      <span class="etiqueta" id="et-foto">Fotografía del árbol</span>
+      <div data-archivos>
+        <button type="button" class="zona-carga" aria-labelledby="et-foto"><svg class="icono" aria-hidden="true"><use href="#i-adjunto"></use></svg><span class="zona-carga-texto">Elegir foto</span><span class="zona-carga-limite" data-limite-texto></span></button>
         <input type="file" hidden>
         <div data-rechazos></div>
         <ul class="lista-arch"></ul>
