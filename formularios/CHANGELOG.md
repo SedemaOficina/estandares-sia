@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 1.9.1 · 2026-12-19
+
+**El servidor aplica el mismo total que el navegador a un campo de un archivo (P154).** La 1.9.0 hizo que, con `data-max="1"` y sin `data-total-mb`, el navegador tomara como total el máximo por archivo; `validar.mjs` seguía aplicando los 25 MB por omisión y rechazaba lo que el navegador ya había aceptado (un PDF de 26 MB en un campo de 30 MB). Ahora los dos aplican la misma regla.
+
+**Descartar el borrador tras recargar vuelve a la primera entrada del formulario (P221).** La 1.9.0 corrigió «Recuperar»; al «Descartar», el primer paso se abría en la entrada recargada y «Atrás» llevaba a pasos que ya no tenían datos, sin cambiar nada (Trámite → Trámite en el Sistema de acreditaciones). Ahora regresa a la primera entrada del formulario, y «Atrás» sale de él.
+
+**Pruebas.** Dos casos nuevos (uno en `06-servidor-y-herramientas`, uno en `08-auditoria`) y sus dos mutaciones.
+
 ## 1.9.0 · 2026-12-19
 
 Lo que el Sistema de acreditaciones de poda y dictaminación resolvía por su cuenta, para que lo corrija el estándar (propuesta del 18 dic 2026). Tres bloques: **A**, lo que podía guardar un dato equivocado o mandar dos envíos; **B**, accesibilidad; **C**, acomodo, herramientas y dos piezas nuevas.

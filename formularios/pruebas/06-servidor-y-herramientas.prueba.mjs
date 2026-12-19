@@ -240,6 +240,16 @@ test('servidor · combo con el catálogo documentado {filas}, y mensajes de arch
   assert.equal(globalThis.FORMKIT_VALIDACIONES.formatosArchivo(['jpg', 'jpeg', 'png']), 'JPEG, PNG', 'JPEG una sola vez');
 });
 
+test('servidor · con un solo archivo el total es el máximo por archivo, como en el navegador (P154, 1.9.1)', () => {
+  const e = esquemaDe(`
+    <div class="campo" data-campo="plano" data-requerido data-max="1" data-mb="30" data-extensiones="pdf" data-uso="Prueba."><span class="etiqueta">Plano</span><div data-archivos><button type="button" class="zona-carga">Elegir</button><input type="file" hidden></div></div>
+    <div class="campo" data-campo="anexos" data-max="3" data-mb="30" data-extensiones="pdf" data-uso="Prueba."><span class="etiqueta">Anexos</span><div data-archivos><button type="button" class="zona-carga">Elegir</button><input type="file" hidden></div></div>`);
+  const MB = 1048576;
+  const v = (archivos) => validaPayload({ datos: {}, archivos, meta: META }, e, {}).errores;
+  assert.deepEqual(v([{ campo: 'plano', nombre: 'plano.pdf', size: 26 * MB, sha256_original: 'a' }]), [], 'un PDF de 26 MB en un campo de un archivo de 30 MB');
+  assert.ok(v([{ campo: 'plano', nombre: 'plano.pdf', size: 26 * MB, sha256_original: 'a' }, { campo: 'anexos', nombre: 'a.pdf', size: 26 * MB, sha256_original: 'b' }]).some((x) => x.campo === 'anexos' && /25 MB/.test(x.mensaje)), 'con varios archivos sigue el total de 25 MB');
+});
+
 test('CURP contra nombre y apellidos: letras, partículas, MARÍA y JOSÉ, Ñ, palabra altisonante y sin segundo apellido (P43)', () => {
   const V = globalThis.FORMKIT_VALIDACIONES;
   const nombre = (curp, n, primer) => V.cruzadas['curp-nombre'].valida({ curp, nombre: n, primer });

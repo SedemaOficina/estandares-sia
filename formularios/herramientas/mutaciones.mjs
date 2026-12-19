@@ -68,7 +68,9 @@ export const MUTACIONES = [
   { id: '1.9 marco', que: 'Lo que sólo oye el lector vuelve a salirse del marco de la tabla (P178)', archivo: 'codigo/modulos/tabla/tabla.css', de: '.tabla-marco{position:relative;', a: '.tabla-marco{', prueba: [P07, 'P178'] },
   { id: '1.9 atrasada', que: 'La etiqueta atrasada vuelve al ámbar (P191)', archivo: 'codigo/modulos/estado/estado.css', de: '.estado-atencion[data-plazo="atrasada"]{background:var(--error-bg);', a: '.estado-atencion[data-plazo="atrasada"]{', prueba: [P07, 'P191'] },
   { id: '1.9 compacto', que: 'El botón compacto vuelve a 44 px en computadora (P192)', archivo: 'codigo/css/nucleo.css', de: '  .btn-compacto{min-height:var(--objetivo-compacto)}\n', a: '', prueba: [P07, 'P192'] },
-  { id: '1.9 auditor', que: 'El auditor de CSS vuelve a saltarse reglas en silencio con rutas (P175)', archivo: 'herramientas/auditor-css.mjs', de: "const omitidas = modoPaquete ? [] : ['A09', 'A13', 'A14', 'A15', 'A16'];", a: 'const omitidas = [];', prueba: [P06, 'P175'] }
+  { id: '1.9 auditor', que: 'El auditor de CSS vuelve a saltarse reglas en silencio con rutas (P175)', archivo: 'herramientas/auditor-css.mjs', de: "const omitidas = modoPaquete ? [] : ['A09', 'A13', 'A14', 'A15', 'A16'];", a: 'const omitidas = [];', prueba: [P06, 'P175'] },
+  { id: '1.9.1 total servidor', que: 'El servidor vuelve a aplicar el total de 25 MB a un campo de un archivo (P154)', archivo: 'codigo/servidor/validar.mjs', de: "const mbTotal = atr.totalMb ? Number(atr.totalMb) : (max === 1 ? Number(atr.mb || A.mb) : A.mbTotal);", a: "const mbTotal = Number(atr.totalMb || A.mbTotal);", prueba: [P06, 'P154'] },
+  { id: '1.9.1 descartar', que: 'Descartar el borrador tras recargar vuelve a quedarse en la entrada recargada (P221)', archivo: 'codigo/modulos/pasos/pasos.js', de: 'if (entrada > 0) history.go(-entrada); else fijaEntrada(); }', a: 'fijaEntrada(); }', prueba: [P08, 'descartarlo'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */
