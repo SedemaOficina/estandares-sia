@@ -488,7 +488,7 @@ window.GUIA_PARES = [
   "texto": "--error-txt",
   "fondo": "--error-bg",
   "minimo": 4.5,
-  "donde": "Etiqueta de estado «cerrado sin éxito»"
+  "donde": "Etiqueta de estado «cerrado sin éxito» y «te toca actuar» atrasada (data-plazo, P191)"
  },
  {
   "id": "C50",
@@ -496,6 +496,20 @@ window.GUIA_PARES = [
   "fondo": "--aviso-bg",
   "minimo": 4.5,
   "donde": "Rótulo «Motivo» del resultado"
+ },
+ {
+  "id": "C51",
+  "texto": "--gris-cl",
+  "fondo": "--error-bg",
+  "minimo": 4.5,
+  "donde": "Texto de ejemplo (placeholder) en un campo con error"
+ },
+ {
+  "id": "C52",
+  "texto": "--gris-cl",
+  "fondo": "--solo-lectura-bg",
+  "minimo": 4.5,
+  "donde": "Texto de ejemplo (placeholder) en un campo de solo lectura"
  },
  {
   "id": "N19",

@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -57,7 +57,7 @@
         "nivel": "BASE"
       },
       {
-        "pieza": "Botones (principal, secundario, peligro relleno y de contorno, atrás, enlace, icono); FormKit.textoBoton() cambia el texto sin quitar el icono",
+        "pieza": "Botones (principal, secundario, peligro relleno y de contorno, atrás, enlace, icono, y compacto para las filas de una tabla); FormKit.textoBoton() cambia el texto sin quitar el icono",
         "nivel": "BASE"
       },
       {
@@ -90,12 +90,12 @@
       }
     ],
     "tamano": {
-      "tokens.css": 8862,
-      "base.css": 6960,
-      "nucleo.css": 21504,
-      "validaciones.config.js": 53011,
+      "tokens.css": 9117,
+      "base.css": 7153,
+      "nucleo.css": 22284,
+      "validaciones.config.js": 55197,
       "iconos.js": 6047,
-      "formkit.core.js": 79771
+      "formkit.core.js": 83667
     }
   },
   "modulos": [
@@ -184,7 +184,7 @@
       },
       "tamano": {
         "css": 1466,
-        "js": 13067
+        "js": 13922
       }
     },
     {
@@ -352,7 +352,7 @@
       },
       "tamano": {
         "css": 4567,
-        "js": 13773
+        "js": 14235
       }
     },
     {
@@ -803,7 +803,7 @@
         "js": "codigo/modulos/tabla/tabla.js"
       },
       "tamano": {
-        "css": 4663,
+        "css": 4746,
         "js": 10897
       }
     },
@@ -812,7 +812,7 @@
       "titulo": "Etiquetas de estado",
       "nivel": "OPCIONAL",
       "tipo": "retroalimentacion",
-      "proposito": "Cinco familias con significado fijo para el estado de un trámite o registro, según a quién le toca qué: hecho (ok, verde), te toca actuar (atencion, ámbar), en marcha (proceso, azul), cerrado sin éxito (rechazo, rojo) y terminado (gris), cada una con su icono y su palabra. FormKit.estado(el, {tono, texto}) lo cambia.",
+      "proposito": "Cinco familias con significado fijo para el estado de un trámite o registro, según a quién le toca qué: hecho (ok, verde), te toca actuar (atencion, ámbar), en marcha (proceso, azul), cerrado sin éxito (rechazo, rojo) y terminado (gris), cada una con su icono y su palabra. «Te toca actuar» con el plazo vencido va en rojo con data-plazo=\"atrasada\" y lo dice («12 días · atrasada»). FormKit.estado(el, {tono, texto, plazo}) lo cambia.",
       "cuando": "Listas de trámites, tablas y fichas que muestran en qué va un trámite.",
       "cuandoNo": "Avisos a la persona (usa los avisos del núcleo); botones o filtros (no se tocan).",
       "dependencias": [],
@@ -832,8 +832,8 @@
         "js": "codigo/modulos/estado/estado.js"
       },
       "tamano": {
-        "css": 1489,
-        "js": 3003
+        "css": 2079,
+        "js": 3461
       }
     },
     {
@@ -863,7 +863,7 @@
       },
       "tamano": {
         "css": 3210,
-        "js": 29075
+        "js": 29720
       }
     },
     {
@@ -892,7 +892,7 @@
       },
       "tamano": {
         "css": 3228,
-        "js": 12739
+        "js": 13843
       }
     },
     {
@@ -1008,5 +1008,5 @@
       }
     }
   ],
-  "generado": "2026-12-02T16:23:47.222Z"
+  "generado": "2026-12-19T14:59:51.186Z"
 }

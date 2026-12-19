@@ -105,8 +105,10 @@ Cada par de la tabla es un uso real del estándar: el texto sobre el fondo donde
 | C46 | `--azul` #1A56A8 | `--azul-cl` #EEF3FA | 6.41:1 | 4.5:1 | cumple | Etiqueta de estado «en marcha» |
 | C47 | `--pend-txt` #6B4A00 | `--pend-bg` #FFF3CD | 7.28:1 | 4.5:1 | cumple | Etiqueta de estado «te toca actuar» |
 | C48 | `--ok-txt` #145032 | `--ok-bg` #F1F8F4 | 8.76:1 | 4.5:1 | cumple | Etiqueta de estado «hecho» |
-| C49 | `--error-txt` #8C1D18 | `--error-bg` #FDF3F2 | 8.37:1 | 4.5:1 | cumple | Etiqueta de estado «cerrado sin éxito» |
+| C49 | `--error-txt` #8C1D18 | `--error-bg` #FDF3F2 | 8.37:1 | 4.5:1 | cumple | Etiqueta de estado «cerrado sin éxito» y «te toca actuar» atrasada (data-plazo, P191) |
 | C50 | `--gris` #55585A | `--aviso-bg` #F7F8F9 | 6.74:1 | 4.5:1 | cumple | Rótulo «Motivo» del resultado |
+| C51 | `--gris-cl` #6B6E70 | `--error-bg` #FDF3F2 | 4.71:1 | 4.5:1 | cumple | Texto de ejemplo (placeholder) en un campo con error |
+| C52 | `--gris-cl` #6B6E70 | `--solo-lectura-bg` #F9FAFB | 4.91:1 | 4.5:1 | cumple | Texto de ejemplo (placeholder) en un campo de solo lectura |
 | N19 | `--pend` #8A5200 | `--blanco` #FFFFFF | 6.39:1 | 3:1 | cumple | Filete del resultado «atención» |
 | N20 | `--blanco` #FFFFFF | `--ok` #1B6B43 | 6.50:1 | 3:1 | cumple | Icono de la marca del resultado «ok» y del acuse |
 | N21 | `--blanco` #FFFFFF | `--pend` #8A5200 | 6.39:1 | 3:1 | cumple | Icono de la marca del resultado «atención» |
@@ -130,7 +132,7 @@ Cada par de la tabla es un uso real del estándar: el texto sobre el fondo donde
 | Pies y notas | Roboto 400 | `--t-sm` = 13px |
 | Rótulo (`.rotulo`) | Roboto 400, mayúsculas, tracking .06em | `--t-sm` = 13px |
 
-Los tamaños grandes son fluidos: crecen con el ancho de la pantalla entre un mínimo legible en teléfono y un máximo en escritorio. El cuerpo y los controles **nunca bajan de 16 px**: por debajo, iOS hace zoom al enfocar un campo. Las dos familias viajan en `codigo/fuentes/` con su licencia (OFL) y sólo en los pesos declarados (C12): Cabin 600 y 700; Roboto 400, 500 y 700.
+Los tamaños grandes son fluidos: crecen con el ancho de la pantalla entre un mínimo legible en teléfono y un máximo en escritorio. El cuerpo y los controles **nunca bajan de 16 px**: por debajo, iOS hace zoom al enfocar un campo. Las dos familias viajan en `codigo/fuentes/` con su licencia (OFL) y sólo en los pesos declarados (C12): Cabin 600 y 700; Roboto 400, 500, 600 y 700. Roboto 600 llega en la 1.9.0 (P174): `--peso-semi` en textos de Roboto (estados, chips, rótulos de revisión) se pintaba en 700.
 
 ## 4. Los seis niveles de jerarquía
 
@@ -156,6 +158,7 @@ Entre niveles cambia el tamaño o el peso, nunca sólo el color. No se inventan 
 | `--b-1` | 1 px | Bordes y separadores. El borde de error sube a 2 px. |
 | `--foco-ancho` / `--foco-sep` | 3 / 2 px | Anillo de foco y su separación. |
 | `--objetivo-min` | 44 px | Tamaño táctil mínimo de todo lo que se toca. |
+| `--objetivo-compacto` | 32 px | Botón compacto (`.btn-compacto`) en computadora con ratón, para las acciones de cada fila de una tabla (P192). En teléfono y pantalla táctil vuelve a 44 px; AA (2.5.8) pide 24. |
 | `--alto-control` | 48 px | Alto del control de texto y del botón principal. |
 | `--alto-opcion` | 40 px | Opción corta Sí/No con ratón; con dedo (`pointer: coarse`) sube a `--alto-control`. |
 | `--tam-casilla` | 20 px | Casilla y radio. |

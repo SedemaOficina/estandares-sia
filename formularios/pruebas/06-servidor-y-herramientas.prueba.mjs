@@ -367,6 +367,24 @@ const herramienta = (nombre, args) => test(`herramientas · ${nombre}`, () => {
 });
 herramienta('auditor de CSS en verde', ['herramientas/auditor-css.mjs']);
 herramienta('contraste de todos los pares', ['herramientas/contraste.mjs']);
+
+test('auditor de CSS · con rutas sueltas avisa qué reglas no aplica; con --config de un proyecto las aplica todas (P175)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'formkit-auditor-'));
+  const hoja = '/* @bloque componentes */\n.usada{color:var(--texto)}\n.sobrante{color:var(--no-existe)}\n';
+  writeFileSync(join(dir, 'app.css'), hoja);
+  writeFileSync(join(dir, 'pagina.html'), '<p class="usada">Hola</p>\n');
+  writeFileSync(join(dir, 'tokens-estandar.css'), ':root{--texto:#222}\n');
+  const suelta = spawnSync(process.execPath, [resolve(RAIZ, 'herramientas/auditor-css.mjs'), join(dir, 'app.css')], { encoding: 'utf8' });
+  assert.match(suelta.stdout, /no se aplican A09, A13, A14, A15, A16/, 'con rutas sueltas lo dice, no lo calla');
+  writeFileSync(join(dir, 'auditor-css.config.json'), JSON.stringify({ hojas: ['app.css'], buscarUso: ['*.html'], variablesExternas: ['tokens-estandar.css'], clasesDinamicas: [], tokensLeidosPorJs: {} }));
+  const r = spawnSync(process.execPath, [resolve(RAIZ, 'herramientas/auditor-css.mjs'), `--config=${join(dir, 'auditor-css.config.json')}`, '--json'], { encoding: 'utf8' });
+  const { hallazgos, omitidas } = JSON.parse(r.stdout);
+  assert.deepEqual(omitidas, []);
+  assert.ok(hallazgos.some((h) => h.id === 'A09' && /\.sobrante/.test(h.msg)), 'A09: la clase que nadie nombra');
+  assert.ok(hallazgos.some((h) => h.id === 'A15' && /--no-existe/.test(h.msg)), 'A15: la variable que no está definida');
+  assert.ok(!hallazgos.some((h) => /\.usada|--texto/.test(h.msg)), 'lo usado y lo definido en la copia del estándar no se señala');
+  assert.equal(r.status, 1);
+});
 herramienta('auditoría de campos (uso, finalidad, autocomplete, sensible, inputmode, ayudas sin repetir)', ['herramientas/auditar-campos.mjs']);
 
 test('auditoría de campos · el «?» que repite la ayuda visible y la misma ayuda en campos seguidos (S2-4, S2-1)', () => {

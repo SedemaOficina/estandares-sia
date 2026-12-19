@@ -99,6 +99,8 @@
       /* Al recargar se conserva el número de entrada: las anteriores siguen en el historial. */
       let entrada = esNuestro(history.state) ? history.state.formkitEntrada : 0;
       const pasoDeEntrada = new Map();
+      /* La entrada en la que se está dice el paso que se ve. */
+      const fijaEntrada = () => { history.replaceState(estadoHistorial(actual), ''); pasoDeEntrada.set(entrada, actual); };
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       let enviando = false;
 
@@ -198,11 +200,13 @@
       const pasoValido = (x) => (Number.isInteger(x) && x >= 0 && x < pasos.length ? x : 0);
       ctx.alBorrador({
         estado: () => ({ paso: actual, hechos: [...hechos] }),
-        restaura: (b) => { if (Array.isArray(b.hechos)) b.hechos.filter((i) => Number.isInteger(i) && i >= 0 && i < pasos.length).forEach((i) => hechos.add(i)); ir(pasoValido(b.paso), { foco: false }); },
+        /* Al recuperar, el paso se abre en la entrada actual del historial, sin agregar otra (P221):
+           con una entrada nueva, «Atrás» regresaba a la misma pantalla y parecía no hacer nada. */
+        restaura: (b) => { if (Array.isArray(b.hechos)) b.hechos.filter((i) => Number.isInteger(i) && i >= 0 && i < pasos.length).forEach((i) => hechos.add(i)); ir(pasoValido(b.paso), { foco: false, historial: false }); fijaEntrada(); },
         /* El aviso de recuperado dice dónde quedó la persona. */
         resumen: () => plantilla(M.borradorRecuperadoPaso, { n: actual + 1, total: pasos.length, titulo: pasos[actual].dataset.titulo }),
         /* Empezar de nuevo: al primer paso, sin pasos hechos. */
-        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false }); }
+        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false, historial: false }); fijaEntrada(); }
       });
 
       /* El margen de desplazamiento es el alto real de la barra fija (crece con el recordatorio

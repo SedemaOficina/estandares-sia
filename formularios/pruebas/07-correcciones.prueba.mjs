@@ -19,6 +19,9 @@
    pruebas/paginas/correcciones-18.html: el campo que no cabe se ensancha,
    el texto largo crece hasta su tope, «Se subirá al enviar», el icono del
    botón con «Enviando…», cambios sin guardar, aviso «trabajando» y «Ordenar por».
+   De 1.9.0 (bloque A), sobre pruebas/paginas/correcciones-19.html: lo
+   pegado se limpia antes del largo, PDF con contraseña, combo libre con
+   formato, varios botones de envío y rechazo con mensaje y enlace.
    ========================================================= */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -1058,5 +1061,239 @@ test('«Ordenar por»: por columna o por un dato oculto, se conserva al repintar
   await p.click('#marco th:nth-child(1) button');
   assert.equal(await p.inputValue('#orden'), '', 'o en blanco si ninguna coincide');
   assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+/* ----- 1.9.0, bloque A: lo que encontró el Sistema de acreditaciones de poda, sobre
+   pruebas/paginas/correcciones-19.html ----- */
+const abre19 = (perfil = PERFILES.escritorio) => abrePagina(navegador, servidor.url, 'pruebas/paginas/correcciones-19.html', { contexto: perfil.contexto });
+const pega = (p, sel, texto) => p.evaluate(([s, t]) => {
+  const el = document.querySelector(s);
+  el.focus();
+  el.setSelectionRange(el.value.length, el.value.length);
+  const dt = new DataTransfer();
+  dt.setData('text/plain', t);
+  el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+}, [sel, texto]);
+
+test('lo pegado se limpia antes de medir el largo: fecha con espacios, CURP, RFC y folio fiscal (P152, P155)', async () => {
+  const p = await abre19();
+  await pega(p, '#nacimiento', ' 1990 - 05 - 15 ');
+  assert.equal(await p.inputValue('#nacimiento'), '15/05/1990', 'la fecha AAAA-MM-DD con espacios queda como día/mes/año, no como otra fecha');
+  await p.fill('#nacimiento', '');
+  await pega(p, '#nacimiento', '15-05-1990');
+  assert.equal(await p.inputValue('#nacimiento'), '15/05/1990', 'DD-MM-AAAA también');
+  await pega(p, '#curp', ' PUEF 900515-HDFRJL04 ');
+  assert.equal(await p.inputValue('#curp'), 'PUEF900515HDFRJL04', 'la CURP con espacios y guion no se corta en 18');
+  await pega(p, '#rfc', 'ÑAÑ-850101-AB1');
+  assert.equal(await p.inputValue('#rfc'), 'ÑAÑ850101AB1', 'el RFC con guiones conserva la Ñ y no se corta');
+  await pega(p, '#folio', ' 6f9619ff 8b86 d011 b42d 00c04fc964ff ');
+  assert.equal(await p.inputValue('#folio'), '6F9619FF-8B86-D011-B42D-00C04FC964FF', 'el folio fiscal pegado con espacios queda completo');
+  await p.keyboard.press('Tab');
+  for (const c of ['nacimiento', 'curp', 'rfc', 'folio']) assert.equal(await error(p, c), '', `${c}: sin error tras pegar`);
+  await pega(p, '#curp', 'PUEF900515HDFRJL04EXTRA');
+  assert.equal(await p.inputValue('#curp'), 'PUEF900515HDFRJL04', 'lo que sobra después de limpiar sí se corta en el máximo');
+  await pega(p, '#nota', 'texto con espacios largos');
+  assert.equal(await p.inputValue('#nota'), '', 'un campo sin formato con limpieza pega como siempre (el navegador decide)');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('la lista con opción de escribir valida su data-formato (P156)', async () => {
+  const p = await abre19();
+  await p.fill('#cp', '123'); await p.keyboard.press('Tab');
+  assert.match(await error(p, 'cp'), /5 dígitos/, 'un código de 3 dígitos no pasa en una lista libre con formato');
+  await p.fill('#cp', '01000'); await p.keyboard.press('Tab');
+  assert.equal(await error(p, 'cp'), '', 'lo que no está en la lista pero cumple el formato se acepta');
+  await p.context().close();
+});
+
+test('un PDF con contraseña se rechaza al cargarlo, y el servidor lo detecta igual (P153)', async () => {
+  const p = await abre19();
+  const cifrado = Buffer.from('%PDF-1.7\n1 0 obj<< /Type /Catalog >>endobj\ntrailer\n<< /Root 1 0 R /Encrypt 5 0 R /Size 6 >>\n%%EOF\n');
+  await p.setInputFiles('[data-campo="oficio"] input[type="file"]', { name: 'oficio.pdf', mimeType: 'application/pdf', buffer: cifrado });
+  await p.waitForSelector('[data-campo="oficio"] .arch[data-estado="error"]');
+  assert.match(await p.locator('[data-campo="oficio"] .arch[data-estado="error"] .arch-estado').textContent(), /contraseña/, 'el archivo queda en error y dice que tiene contraseña');
+  await p.click('[data-campo="oficio"] .arch-quitar');
+  const limpio = Buffer.from('%PDF-1.7\n1 0 obj<< /Type /Catalog >>endobj\ntrailer\n<< /Root 1 0 R /Size 2 >>\n%%EOF\n');
+  await p.setInputFiles('[data-campo="oficio"] input[type="file"]', { name: 'oficio.pdf', mimeType: 'application/pdf', buffer: limpio });
+  await p.waitForSelector('[data-campo="oficio"] .arch[data-estado="listo"]');
+  const { pdfCifrado } = await import('../codigo/servidor/validar.mjs');
+  assert.equal(pdfCifrado(cifrado), true, 'validar.mjs: con /Encrypt');
+  assert.equal(pdfCifrado(limpio), false, 'validar.mjs: sin /Encrypt');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+const llena19 = async (p) => {
+  await p.fill('#cp', '06000');
+  await p.keyboard.press('Tab');
+};
+
+test('con dos botones de envío, los dos quedan ocupados mientras se envía y el pulsado dice «Enviando…» (P157)', async () => {
+  const p = await abre19();
+  let suelta;
+  const espera = new Promise((ok) => { suelta = ok; });
+  let envios = 0;
+  await p.route('**/api/prueba-19', async (r) => { envios++; await espera; await r.fulfill({ status: 200, contentType: 'application/json', body: '{"folio":"PRUEBA-19"}' }); });
+  await llena19(p);
+  await p.click('#sin-confirmar');
+  await p.waitForFunction(() => document.getElementById('sin-confirmar').getAttribute('aria-busy') === 'true');
+  assert.equal(await p.getAttribute('#crear', 'aria-disabled'), 'true', 'el otro botón también queda ocupado');
+  assert.match(await p.textContent('#sin-confirmar'), /Enviando/, 'el que se pulsó dice «Enviando…»');
+  assert.doesNotMatch(await p.textContent('#crear'), /Enviando/, 'el otro conserva su texto');
+  await p.click('#crear', { force: true });
+  suelta();
+  await p.waitForFunction(() => !document.getElementById('crear').hasAttribute('aria-disabled'));
+  assert.equal(envios, 1, 'un solo envío');
+  await p.context().close();
+});
+
+test('un rechazo del servidor con {mensaje, enlace} se muestra con sus palabras y su enlace (P158)', async () => {
+  const p = await abre19();
+  await p.route('**/api/prueba-19', (r) => r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ mensaje: 'La solicitud ya cambió de estado.', enlace: { href: '/bandeja.html', texto: 'Ver la bandeja' } }) }));
+  await llena19(p);
+  await p.click('#crear');
+  await p.waitForSelector('[data-estado-envio]:not([hidden])');
+  const aviso = p.locator('[data-estado-envio] .aviso-texto');
+  assert.match(await aviso.textContent(), /La solicitud ya cambió de estado\./, 'el mensaje del servidor, no el genérico');
+  assert.equal(await aviso.locator('a').getAttribute('href'), `${new URL(servidor.url).origin}/bandeja.html`, 'con su enlace');
+  await p.unroute('**/api/prueba-19');
+  await p.route('**/api/prueba-19', (r) => r.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ mensaje: 'No se puede.', enlace: { href: 'javascript:alert(1)', texto: 'Clic' } }) }));
+  await p.click('#crear');
+  await p.waitForFunction(() => /No se puede/.test(document.querySelector('[data-estado-envio] .aviso-texto').textContent));
+  assert.equal(await aviso.locator('a').count(), 0, 'un enlace que no es http(s) no se pinta');
+  await p.context().close();
+});
+
+/* ----- 1.9.0, bloque B: accesibilidad ----- */
+const escuchaAnuncios = (p) => p.evaluate(() => {
+  window.__anuncios = [];
+  let antes = '';
+  new MutationObserver(() => {
+    const r = document.querySelector('[data-anuncios]');
+    const t = r ? r.textContent : '';
+    if (t && t !== antes) window.__anuncios.push(t);
+    antes = t;
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+});
+const anuncios = (p) => p.evaluate(() => window.__anuncios);
+
+test('la lista con opción de escribir ofrece «Usar «…»» mientras no coincide, y se elige con el teclado (P225)', async () => {
+  const p = await abre19();
+  await escuchaAnuncios(p);
+  await p.click('#cp');
+  await p.keyboard.type('01000');
+  const usar = p.locator('#cp ~ .combo-lista .combo-usar');
+  assert.equal(await usar.count(), 1, 'la última fila dice que se puede usar lo escrito');
+  assert.equal(await usar.getAttribute('role'), 'option', 'y es una opción elegible');
+  assert.match(await usar.textContent(), /Usar «01000»/);
+  await p.waitForTimeout(400);
+  assert.match((await anuncios(p)).at(-1), /Un resultado/, 'el anuncio cuenta la fila');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+  assert.equal(await p.inputValue('#cp'), '01000', 'elegirla deja lo escrito');
+  await p.fill('#cp', ''); await p.click('#cp'); await p.keyboard.type('06000');
+  assert.equal(await usar.count(), 0, 'si coincide con una opción, no se ofrece');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('una foto que pesa más de cuatro veces el máximo no se lee y se rechaza con su motivo (P166)', async () => {
+  const p = await abre19();
+  const enorme = Buffer.alloc(5 * 1024 * 1024, 0xff);
+  enorme.set([0xff, 0xd8, 0xff, 0xe0], 0);
+  await p.setInputFiles('[data-campo="foto"] input[type="file"]', { name: 'arbol.jpg', mimeType: 'image/jpeg', buffer: enorme });
+  await p.waitForSelector('[data-campo="foto"] [data-rechazos]:not(:empty)');
+  assert.match(await p.locator('[data-campo="foto"] [data-rechazos]').textContent(), /demasiado para procesarla/);
+  assert.equal(await p.locator('[data-campo="foto"] .lista-arch li').count(), 0, 'no se agrega ni se procesa');
+  await p.context().close();
+});
+
+test('texto de ejemplo con contraste, bajada a 16 px y línea de datos sin desborde a 320 px con espaciado amplio (P173, P182, P187)', async () => {
+  const p = await abre19({ contexto: { ...PERFILES.movil.contexto, viewport: { width: 320, height: 640 } } });
+  assert.equal(await p.locator('#nota').evaluate((i) => getComputedStyle(i, '::placeholder').color), 'rgb(107, 110, 112)', 'el marcador usa --gris-cl');
+  assert.equal(await p.locator('#bajada').evaluate((b) => getComputedStyle(b).fontSize), '16px', 'la bajada a 16 px');
+  await p.addStyleTag({ content: '*{line-height:1.5 !important;letter-spacing:.12em !important;word-spacing:.16em !important}p{margin-bottom:2em !important}' });
+  const r = await p.locator('#linea').evaluate((l) => ({ linea: l.getBoundingClientRect().right, items: Math.max(...[...l.querySelectorAll('.linea-datos-item')].map((x) => x.getBoundingClientRect().right)), pagina: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+  assert.ok(r.items <= r.linea + 1, `ningún dato sale de su línea (${r.items} > ${r.linea})`);
+  assert.equal(r.pagina, 0, 'sin desborde horizontal');
+  await p.context().close();
+});
+
+/* ----- 1.9.0 (bloque C) ----- */
+test('con un solo archivo, el total es el máximo por archivo: un PDF de 26 MB entra en un campo de 30 MB (P154)', async () => {
+  const p = await abre19();
+  const pdf = Buffer.alloc(26 * 1024 * 1024, 0x20);
+  pdf.write('%PDF-1.4\n', 0);
+  pdf.write('\n%%EOF\n', pdf.length - 7);
+  await p.setInputFiles('[data-campo="plano"] input[type="file"]', { name: 'plano.pdf', mimeType: 'application/pdf', buffer: pdf });
+  await p.waitForFunction(() => document.querySelector('[data-campo="plano"] .lista-arch li') || document.querySelector('[data-campo="plano"] [data-rechazos]').textContent.trim(), null, { timeout: 15000 });
+  assert.equal(await p.locator('[data-campo="plano"] [data-rechazos]').textContent(), '', 'sin rechazo por el total de 25 MB');
+  assert.equal(await p.locator('[data-campo="plano"] .lista-arch li[data-estado="error"]').count(), 0);
+  assert.equal(await p.locator('[data-campo="plano"] .lista-arch li').count(), 1, 'el plano se agrega');
+  await p.context().close();
+});
+
+test('Roboto semi negrita es la de 600, no una 700 ni una sintética (P174)', async () => {
+  const p = await abreGuia();
+  const r = await p.evaluate(async () => { await document.fonts.load('600 16px Roboto'); return [...document.fonts].filter((f) => f.family.replace(/["']/g, '') === 'Roboto' && f.status === 'loaded').map((f) => f.weight); });
+  assert.ok(r.includes('600'), `Roboto 600 cargada (${r.join(', ')})`);
+  await p.context().close();
+});
+
+test('con movimiento reducido no hay transiciones (P176) y la tabla contiene lo que sólo oye el lector (P178)', async () => {
+  const p = await abrePagina(navegador, servidor.url, PAGINAS.guia, { contexto: { ...PERFILES.escritorio.contexto, reducedMotion: 'reduce' } });
+  assert.equal(await p.locator('.btn').first().evaluate((b) => getComputedStyle(b).transitionProperty), 'none');
+  assert.equal(await p.locator('#m-tabla .tabla-marco').evaluate((m) => getComputedStyle(m).position), 'relative');
+  await p.context().close();
+});
+
+test('«te toca actuar» atrasada: rojo de error, icono de alerta y plazo que se pone y se quita (P191)', async () => {
+  const p = await abreGuia();
+  const e = p.locator('#m-estado [data-demo-atrasada]');
+  assert.equal(await e.evaluate((x) => getComputedStyle(x).backgroundColor), await p.evaluate(() => { const s = document.createElement('span'); s.style.background = 'var(--error-bg)'; document.body.append(s); const c = getComputedStyle(s).backgroundColor; s.remove(); return c; }));
+  assert.equal(await e.locator('use').getAttribute('href'), '#i-alerta', 'conserva el icono de su familia');
+  const attr = await p.evaluate(() => { const s = document.createElement('span'); s.className = 'estado estado-atencion'; document.body.append(s); FormKit.estado(s, { plazo: 'atrasada', texto: '11 días · atrasada' }); const puesto = s.dataset.plazo; FormKit.estado(s, { plazo: null }); return [puesto, s.dataset.plazo ?? null]; });
+  assert.deepEqual(attr, ['atrasada', null]);
+  await p.context().close();
+});
+
+test('botón compacto: 44 px en teléfono, 32 en computadora con ratón (P192)', async () => {
+  for (const [perfil, alto] of [[PERFILES.movil, 44], [PERFILES.escritorio, 32]]) {
+    const p = await abreGuia(perfil);
+    const h = await p.locator('#m-tabla .btn-compacto').first().evaluate((b) => b.getBoundingClientRect().height);
+    assert.ok(Math.abs(h - alto) < 1, `${perfil.nombre}: ${h} px`);
+    await p.context().close();
+  }
+});
+
+test('cambiar de documento mientras el anterior aún baja no deja «Worker was terminated» como error de la página (P220)', async () => {
+  const p = await abreGuia();
+  const errores = [];
+  p.on('pageerror', (e) => errores.push(e.message));
+  /* El primer PDF tarda en llegar: el cambio ocurre mientras su carga sigue en curso. */
+  let pedido; const pidio = new Promise((ok) => { pedido = ok; });
+  await p.route('**/lento.pdf', async (r) => { pedido(); await new Promise((ok) => setTimeout(ok, 1200)); await r.fallback({ url: r.request().url().replace('lento.pdf', 'comprobante-muestra.pdf') }); });
+  await p.evaluate(() => { FormKit.visor.abre({ url: 'muestras/lento.pdf', titulo: 'Lento', archivo: 'lento.pdf' }); });
+  await pidio;
+  await p.evaluate(() => FormKit.visor.abre({ url: 'muestras/comprobante-muestra.pdf', titulo: 'Comprobante', archivo: 'comprobante-muestra.pdf' }));
+  await p.waitForFunction(() => document.querySelectorAll('[data-visor] canvas').length === 2, null, { timeout: 15000 });
+  await p.waitForTimeout(2500);
+  assert.deepEqual(errores, [], 'sin errores de la página al cambiar de documento');
+  assert.equal(await p.locator('[data-visor] [data-visor-titulo]').textContent(), 'Comprobante', 'queda el último documento');
+  await p.context().close();
+});
+
+test('el visor no anuncia el acercamiento ni la hoja al cargar; sí el acercamiento que pide la persona (P181)', async () => {
+  const p = await abreGuia();
+  await escuchaAnuncios(p);
+  await p.click('#m-visor [data-visor-url$=".pdf"]');
+  await p.waitForFunction(() => document.querySelectorAll('#m-visor canvas').length === 2, null, { timeout: 15000 });
+  await p.waitForTimeout(400);
+  assert.equal(await p.locator('#m-visor [data-visor-zoom]').getAttribute('aria-live'), 'off', 'el acercamiento no es región viva');
+  assert.equal(await p.locator('#m-visor [data-visor-pagina]').getAttribute('aria-live'), 'off', 'la hoja tampoco');
+  assert.deepEqual((await anuncios(p)).filter((t) => /%|Hoja/.test(t)), [], 'nada de acercamiento ni hoja al cargar');
+  await p.click('#m-visor [data-visor-accion="acercar"]');
+  await p.waitForFunction(() => window.__anuncios.some((t) => /Acercamiento: 125 %/.test(t)));
   await p.context().close();
 });

@@ -61,6 +61,26 @@
   const isoDeDma = (v) => { const p = partesDma(v); return p && esFechaReal(p.a, p.m, p.d) ? `${String(p.a).padStart(4, '0')}-${dosCifras(p.m)}-${dosCifras(p.d)}` : ''; };
   /* «1985-07-23» → «23/07/1985». */
   const dmaDeIso = (iso) => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+  /* ¿El PDF tiene contraseña? (P153) Su diccionario /Encrypt va en el tráiler o en el flujo de
+     referencias cruzadas: se busca en los bytes, como texto latino. El mismo código corre en el
+     navegador al cargar y en el servidor sobre los bytes recibidos (validar.mjs lo exporta). */
+  function pdfCifrado(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    let t = '';
+    for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return /\/Encrypt\s*(?:\d+\s+\d+\s+R|<<)/.test(t);
+  }
+  /* Una fecha pegada (P152): sin espacios, «2026-10-21», « 2026 - 10 - 21 », «2026/10/21» o «21-10-2026» quedan como
+     «21/10/2026»; lo que no se reconoce como fecha completa pasa sin espacios a la escritura guiada. */
+  function limpiaFechaPegada(v) {
+    const t = String(v ?? '').replace(/\s/g, '');
+    const dos = (n) => n.padStart(2, '0');
+    let m = t.match(/^(\d{4})[/.\-](\d{1,2})[/.\-](\d{1,2})$/);
+    if (m) return `${dos(m[3])}/${dos(m[2])}/${m[1]}`;
+    m = t.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+    if (m) return `${dos(m[1])}/${dos(m[2])}/${m[3]}`;
+    return t;
+  }
   /* Escritura guiada, sin calendario: al completar el día pasa al mes y al
      completar el mes pasa al año, poniendo las diagonales. Un primer dígito
      que no puede empezar un día de dos cifras (4 a 9) o un mes (2 a 9) se
@@ -282,6 +302,8 @@
       descripcion: 'CURP: 18 caracteres',
       inputmode: 'text', autocomplete: 'off',
       normaliza: (v) => sinAcentos(recorta(v)).toUpperCase().replace(/\s/g, ''),
+      /* Lo pegado se limpia antes de medir el largo (P155): «PUEF 900515 HDFRJL04» o con guiones cabe en 18. */
+      limpiaPegado: (v) => sinAcentos(v).toUpperCase().replace(/[\s.\-]/g, ''),
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes, C = cfg.curp || CURP;
         if (v.length !== C.largo) return plantilla(M.fmtCurpLargo, { largo: C.largo, n: v.length });
@@ -299,6 +321,7 @@
       descripcion: 'RFC: 12 caracteres (persona moral) o 13 (persona física). Estructura a confirmar con el emisor [Fuente: __]',
       inputmode: 'text', autocomplete: 'off',
       normaliza: (v) => sinAcentosSalvoEnie(recorta(v)).toUpperCase().replace(/[\s-]/g, ''),
+      limpiaPegado: (v) => sinAcentosSalvoEnie(v).toUpperCase().replace(/[\s.\-]/g, ''),
       valida: (v, a = {}, cfg = CONFIG) => {
         if (!/^([A-ZÑ&]{3,4})(\d{6})([A-Z0-9]{3})$/.test(v)) return cfg.mensajes.fmtRfc;
         const aa = Number(v.slice(-9, -7)), mm = Number(v.slice(-7, -5)), dd = Number(v.slice(-5, -3));
@@ -350,6 +373,7 @@
       descripcion: 'Fecha real escrita como día/mes/año (DD/MM/AAAA), sin calendario; para la fecha de nacimiento',
       inputmode: 'numeric', autocomplete: 'off',
       normaliza: (v) => { const iso = isoDeDma(v); return iso ? dmaDeIso(iso) : recorta(v); },
+      limpiaPegado: limpiaFechaPegada,
       valida: (v, a = {}, cfg = CONFIG) => {
         const M = cfg.mensajes;
         const iso = isoDeDma(v);
@@ -415,6 +439,7 @@
         const solo = t.replace(/-/g, '');
         return /^[0-9A-F]{32}$/.test(solo) ? `${solo.slice(0, 8)}-${solo.slice(8, 12)}-${solo.slice(12, 16)}-${solo.slice(16, 20)}-${solo.slice(20)}` : t;
       },
+      limpiaPegado: (v) => CONFIG.formatos['folio-fiscal'].normaliza(v),
       valida: (v, a = {}, cfg = CONFIG) => (/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(v) ? '' : cfg.mensajes.fmtFolioFiscal)
     },
     contrasena: {
@@ -557,7 +582,9 @@
       gif: [[0x47, 0x49, 0x46, 0x38]],
       heic: [[0x00, 0x00, 0x00]] /* HEIC lleva «ftyp» en el byte 4; se comprueba aparte */
     },
-    optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82 },
+    /* topePrevio: una foto que pesa más de tantas veces el máximo no se lee (P166): leerla entera
+       podía trabar el teléfono antes de saber que no cabría ni optimizada. */
+    optimiza: { tipos: ['jpg', 'jpeg', 'png', 'webp'], lado: 2048, calidad: 0.82, topePrevio: 4 },
     imagen: { anchoMin: 320, altoMin: 240 },
     conservarExif: false,  /* decisión C6: la ubicación de la foto viaja solo si el formulario la pide y la persona lo sabe */
     nombreMax: 120
@@ -565,7 +592,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.8.0',
+    version: '1.9.0',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -718,7 +745,9 @@
       archRechazoMaxUno: 'solo se admite un archivo.',
       archRechazoTipo: 'ese tipo de archivo no se admite. Los formatos son {formatos}.',
       archRechazoFirma: 'el contenido del archivo no corresponde a su extensión. Elige el archivo original.',
+      archRechazoContrasena: 'el PDF tiene contraseña y nadie podría abrirlo. Guárdalo sin contraseña y vuelve a cargarlo.',
       archRechazoPeso: 'pesa {peso} y el máximo es {mb} MB. Reduce su tamaño o elige otro.',
+      archRechazoFotoEnorme: 'pesa {peso}, demasiado para procesarla (el máximo es {mb} MB). Elige otra foto o redúcela antes.',
       archMasDe: 'más de {mb} MB',
       archFalloAlEnviar: 'No se agregó «{nombre}»: {motivo} Revísalo antes de enviar.',
       archProveedorFallo: 'No se pudieron recuperar los archivos que habías agregado. Agrégalos de nuevo.',
@@ -740,6 +769,7 @@
       comboVarios: '{n} resultados disponibles.',
       comboNinguno: 'Sin resultados para «{texto}».',
       comboLibre: 'No está en la lista: se guarda como lo escribiste.',
+      comboUsar: 'Usar «{texto}» (no está en la lista)',
       comboSinLista: 'La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.',
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
@@ -777,6 +807,7 @@
       visorError: 'No se pudo mostrar el documento aquí. Ábrelo en otra pestaña con el enlace de arriba.',
       visorNavegador: 'Se muestra con el visor del navegador. Si no lo ves completo, ábrelo en otra pestaña con el enlace de arriba.',
       visorHoja: 'Hoja {n} de {total}',
+      visorZoom: 'Acercamiento: {zoom}.',
       /* Textos de los módulos que antes estaban escritos en su código: así también se cambian aquí. */
       archRechazoProceso: 'no se pudo procesar el archivo. Intenta de nuevo.',
       copiarBoton: 'Copiado',
@@ -844,7 +875,7 @@
     }
   };
 
-  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, guiaFechaDma, hoyISO, ahoraHM, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
+  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, limpiaFechaPegada, pdfCifrado, guiaFechaDma, hoyISO, ahoraHM, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
 }));
 
 
@@ -857,7 +888,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.8.0
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.0
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -1570,10 +1601,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (!fallos.length) return null;
       const r = document.createElement('div');
       r.className = 'resumen-errores';
-      r.setAttribute('role', 'alert');
+      /* Recibe el foco, y con eso se lee: con role=alert además se anunciaba otra vez (P188). */
+      r.setAttribute('role', 'group');
       r.tabIndex = -1;
       const tit = document.createElement('p');
       tit.className = 'resumen-errores-titulo';
+      tit.id = idUnico('resumen-titulo');
+      r.setAttribute('aria-labelledby', tit.id);
       const n = fallos.length;
       const titulo = origen === 'servidor'
         ? (n === 1 ? M.resumenServidorUno : plantilla(M.resumenServidorVarios, { n }))
@@ -1658,6 +1692,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     let arrancado = false;
     let terminado = false;
     const indicador = $('[data-guardado]');
+    /* «Borrador guardado» se ve en cada guardado, pero se anuncia una sola vez (P186): como región
+       viva sonaba en cada tecla o casilla. Vuelve a anunciarse tras descartar el borrador. */
+    let guardadoDicho = false;
+    if (indicador) indicador.setAttribute('aria-live', 'off');
     const franja = $('[data-franja-borrador]');
     /* Lo que la página escribe sola (al precargar una solicitud para continuarla) no es
        un borrador de la persona: el borrador empieza con su primer gesto en el formulario
@@ -1752,9 +1790,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const ok = almacen.escribe(claveBorrador, JSON.stringify({ v: versionBorrador, t: Date.now(), datos: datosBorrador(), ...extra }));
       avisaBorrador('escribe');
       /* Sin almacén (lleno o bloqueado), se dice una vez y queda a la vista: la persona sabe que no hay borrador. */
-      if (!ok && !sinAlmacenAvisado) { sinAlmacenAvisado = true; if (indicador) { indicador.textContent = M.borradorSinAlmacen; indicador.setAttribute('data-visible', ''); } else aviso(form, { tono: 'advertencia', texto: M.borradorSinAlmacen }); }
+      if (!ok && !sinAlmacenAvisado) { sinAlmacenAvisado = true; if (indicador) { indicador.textContent = M.borradorSinAlmacen; indicador.setAttribute('data-visible', ''); anuncia(M.borradorSinAlmacen); } else aviso(form, { tono: 'advertencia', texto: M.borradorSinAlmacen }); }
       if (ok && indicador) {
         indicador.textContent = M.borradorGuardado;
+        if (!guardadoDicho) { guardadoDicho = true; anuncia(M.borradorGuardado); }
         indicador.setAttribute('data-visible', '');
         clearTimeout(temporizadorGuardado);
         temporizadorGuardado = setTimeout(() => indicador.removeAttribute('data-visible'), cfg.borrador.visibleMs);
@@ -1830,6 +1869,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       borraBorrador();
       form.reset();
       resincroniza();
+      guardadoDicho = false;
       avisaBorrador('descarta');
       aviso(form, { tono: 'neutro', texto: M.borradorDescartado, foco: true });
     }
@@ -1900,6 +1940,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
             const e = new Error(`HTTP ${r.status}`);
             const cuerpo = await r.json().catch(() => null);
             if (cuerpo && Array.isArray(cuerpo.errores)) e.errores = cuerpo.errores;
+            /* Un rechazo que no es de un campo («La solicitud ya cambió de estado») puede venir como
+               {mensaje, enlace: {href, texto}}: se muestra con sus palabras y su enlace (P158). */
+            else if (cuerpo && typeof cuerpo.mensaje === 'string' && cuerpo.mensaje) e.errores = [{ mensaje: cuerpo.mensaje }];
+            if (cuerpo && cuerpo.enlace) e.enlace = cuerpo.enlace;
             throw e;
           }
           /* Un 2xx es un envío recibido aunque no traiga JSON (204, «OK»): no se le dice a la persona que falló. */
@@ -1919,12 +1963,15 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     }
 
     function botonEnviar() { return $('[data-accion="enviar"],button[type="submit"]', form); }
+    /* Todos los botones de envío del formulario («Crear» y «Crear sin confirmar»): mientras se
+       envía, todos se marcan ocupados (P157). El que se pulsó dice «Enviando…». */
+    function botonesEnviar() { return $$('[data-accion="enviar"],button[type="submit"]', form); }
 
     /* Un envío a la vez: mientras uno está en curso, otro clic o Enter no lo repite. Los
        módulos se enteran con formkit:enviando ({enviando}): el de pasos no deja cambiar de paso. */
     let enviandoAhora = false;
     const avisaEnviando = (enviando) => form.dispatchEvent(new CustomEvent('formkit:enviando', { detail: { enviando } }));
-    async function enviar() {
+    async function enviar(pulsado = null) {
       if (enviandoAhora) return false;
       /* Al enviar, la contraseña vuelve a ocultarse: que el navegador no la guarde ni la muestre como texto. */
       for (const b of $$('[data-ver-contrasena][aria-pressed="true"]', form)) verContrasena(b, false);
@@ -1932,7 +1979,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const porModulo = FormKit.ganchos.validaTodo ? FormKit.ganchos.validaTodo(form) : null;
       const fallos = porModulo || validaContenedor(form);
       if (fallos.length) { if (!porModulo) muestraResumen(form, fallos); return false; }
-      const boton = botonEnviar();
+      const boton = (pulsado && botonesEnviar().includes(pulsado)) ? pulsado : botonEnviar();
+      const otros = botonesEnviar().filter((b) => b !== boton);
       const avisoEnvio = $('[data-estado-envio]', form);
       if (avisoEnvio) avisoEnvio.hidden = true;
       let textoOriginal = '';
@@ -1940,17 +1988,26 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       avisaEnviando(true);
       /* «Enviando…» se ve en el botón y se anuncia: el cambio de texto solo no lo oye el lector. */
       if (boton) { boton.setAttribute('aria-disabled', 'true'); boton.setAttribute('aria-busy', 'true'); textoOriginal = textoBoton(boton, M.enviando); }
+      for (const b of otros) b.setAttribute('aria-disabled', 'true');
       anuncia(M.enviando);
       const control = new AbortController();
       let plazo = 0;
       /* El aviso de envío, con su texto (si el HTML no trae .aviso-texto, se crea). Si quedó en
          una parte que no se ve (la persona cambió de paso mientras se enviaba), los módulos la
          abren antes (formkit:muestra). */
-      const pintaAvisoEnvio = (texto) => {
-        if (!avisoEnvio) { anuncia(texto, true); return; }
+      /* El enlace de un rechazo solo se pinta si va a una página http(s); el texto, siempre como texto. */
+      const enlaceSeguro = (x) => {
+        if (!x || typeof x.href !== 'string' || typeof x.texto !== 'string' || !x.texto.trim()) return null;
+        try { const u = new URL(x.href, global.location.href); return /^https?:$/.test(u.protocol) ? { href: u.href, texto: x.texto.trim() } : null; } catch (err) { return null; }
+      };
+      const pintaAvisoEnvio = (texto, enlace = null) => {
+        const ir = enlaceSeguro(enlace);
+        if (!avisoEnvio) { anuncia(ir ? `${texto} ${ir.texto}` : texto, true); return; }
         let t = $('.aviso-texto', avisoEnvio);
         if (!t) { t = document.createElement('span'); t.className = 'aviso-texto'; avisoEnvio.appendChild(t); }
-        t.textContent = texto; avisoEnvio.hidden = false;
+        t.textContent = texto;
+        if (ir) { const a = document.createElement('a'); a.href = ir.href; a.textContent = ir.texto; t.append(' ', a); }
+        avisoEnvio.hidden = false;
         form.dispatchEvent(new CustomEvent('formkit:muestra', { detail: { elemento: avisoEnvio } }));
         avisoEnvio.focus();
       };
@@ -1972,11 +2029,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         if (porCampo.length) {
           const fallos = porCampo.map((x) => ({ campo: x.campo, mensaje: x.mensaje }));
           if (!(FormKit.ganchos.erroresServidor && FormKit.ganchos.erroresServidor(form, fallos))) muestraResumen(form, fallos, 'servidor');
-          if (sinCampo) pintaAvisoEnvio(sinCampo);
+          if (sinCampo) pintaAvisoEnvio(sinCampo, e && e.enlace);
           if (opciones.alFallar) opciones.alFallar(e, form);
           return false;
         }
-        pintaAvisoEnvio(sinCampo || (e && e.limite ? M.envioLimite : control.signal.aborted ? M.envioTimeout : M.envioError));
+        pintaAvisoEnvio(sinCampo || (e && e.limite ? M.envioLimite : control.signal.aborted ? M.envioTimeout : M.envioError), sinCampo ? e && e.enlace : null);
         if (opciones.alFallar) opciones.alFallar(e, form);
         return false;
       } finally {
@@ -1984,6 +2041,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         enviandoAhora = false;
         avisaEnviando(false);
         if (boton) { boton.removeAttribute('aria-disabled'); boton.removeAttribute('aria-busy'); textoBoton(boton, textoOriginal); }
+        for (const b of otros) b.removeAttribute('aria-disabled');
       }
       /* Recibido. Desde aquí nada cuenta como envío fallido: si la página falla al
          mostrar el acuse, la persona no debe reenviar. El borrador se borra después
@@ -2006,8 +2064,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     }
 
     /* ----- Eventos (todos aquí; ninguno en el HTML) ----- */
-    form.addEventListener('submit', (e) => { e.preventDefault(); if (!(FormKit.ganchos.submit && FormKit.ganchos.submit(form, enviar))) enviar(); });
-
+    form.addEventListener('submit', (e) => { e.preventDefault(); const envia = () => enviar(e.submitter); if (!(FormKit.ganchos.submit && FormKit.ganchos.submit(form, envia))) envia(); });
     /* Después de validar n: las cruzadas que otro campo declara con n se
        repiten si ese campo ya tiene valor (la CURP escrita y luego otra
        fecha), y los límites que dependen de otras respuestas se recalculan
@@ -2037,7 +2094,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (!b || !form.contains(b)) return;
       if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (b.dataset.irCampo) { e.preventDefault(); enfocaCampo(b.dataset.irCampo); return; }
-      if (b.dataset.accion === 'enviar' && b.type !== 'submit') enviar();
+      if (b.dataset.accion === 'enviar' && b.type !== 'submit') enviar(b);
     });
 
     /* Decisión C5: el error aparece al salir del campo la primera vez; una vez
@@ -2113,6 +2170,30 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     };
     form.addEventListener('input', ajustaAlEscribir, true);
     form.addEventListener('change', ajustaAlEscribir, true);
+
+    /* Lo pegado se limpia antes de medir el largo (P152, P155): en un formato con limpiaPegado
+       (CURP, RFC, folio fiscal, fecha día/mes/año) se quitan espacios y guiones de lo pegado y
+       después se aplica maxlength. Antes, el navegador cortaba lo pegado por el largo máximo y
+       la fecha « 2026 - 10 - 21 » se convertía en otra fecha válida. Lo demás se pega como siempre. */
+    form.addEventListener('paste', (e) => {
+      const c = e.target;
+      const el = c && c.closest && c.closest('[data-campo]');
+      if (!el || !form.contains(el) || c.readOnly || c.disabled || !c.matches('input[type="text"],input[type="search"],input:not([type])')) return;
+      const f = cfg.formatos[el.dataset.formato];
+      const texto = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+      if (!f || !f.limpiaPegado || !texto) return;
+      e.preventDefault();
+      const ini = c.selectionStart ?? c.value.length;
+      const fin = c.selectionEnd ?? ini;
+      const alFinal = fin >= c.value.length;
+      const antes = f.limpiaPegado(c.value.slice(0, ini), cfg) + f.limpiaPegado(texto, cfg);
+      let v = f.limpiaPegado(c.value.slice(0, ini) + texto + c.value.slice(fin), cfg);
+      if (c.maxLength > 0) v = v.slice(0, c.maxLength);
+      c.value = v;
+      const pos = alFinal ? v.length : Math.min(v.length, antes.length);
+      try { c.setSelectionRange(pos, pos); } catch (x) { /* tipos sin selección */ }
+      c.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: texto }));
+    });
     for (const c of $$('[data-enteros] input', form)) if (!c.hasAttribute('inputmode')) c.setAttribute('inputmode', 'numeric');
     for (const c of $$('[data-mayusculas] input,[data-mayusculas] textarea', form)) if (!c.hasAttribute('autocapitalize')) c.setAttribute('autocapitalize', 'characters');
 
@@ -2351,10 +2432,15 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         textoDe: (el) => { const i = el.querySelector('[data-combo] input'); return i ? i.value.trim() : ''; },
         enBorrador: true,
         restaura: (el, v) => { const i = el.querySelector('[data-combo] input'); if (i) i.value = v || ''; },
-        valida: (el, v) => {
+        valida: (el, v, atributos = {}) => {
           const wrap = el.querySelector('[data-combo]');
-          /* Libre, o cerrada pero sin catálogo (no cargó): se acepta lo escrito y el aviso lo dice. */
-          if (wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo')) return '';
+          /* Libre, o cerrada pero sin catálogo (no cargó): se acepta lo escrito y el aviso lo dice.
+             Si el campo declara data-formato, lo escrito se valida con él, como en cualquier campo de
+             texto (P156): una carrera de solo puntos o emojis no pasa. El servidor ya lo hacía. */
+          if (wrap.hasAttribute('data-libre') || wrap.hasAttribute('data-sin-catalogo')) {
+            const f = FormKit.config.formatos[el.dataset.formato];
+            return f ? f.valida(f.normaliza(v), atributos, FormKit.config) || '' : '';
+          }
           const lista = catalogo(wrap);
           const n = FormKit.utilidades.normalizaBusqueda(v);
           return lista.some((o) => FormKit.utilidades.normalizaBusqueda(o.nombre) === n) ? '' : FormKit.config.plantilla(FormKit.config.mensajes.soloLista, { etiqueta: etiquetaDe(el) });
@@ -2445,6 +2531,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           const libre = esLibre();
           const q = normalizaBusqueda(entrada.value);
           visibles = opciones.filter((o) => normalizaBusqueda(o.nombre).includes(q)).slice(0, cfg.combo.maxResultados);
+          /* Lista con opción de escribir: mientras lo escrito no coincide con ninguna opción, la
+             última fila es «Usar «…»», elegible y contada en el anuncio (P225). Antes nada decía
+             que se podía escribir algo que no está hasta que ya no coincidía. */
+          const escrito = entrada.value.trim();
+          if (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q)) visibles.push({ nombre: escrito, usar: true });
           lista.textContent = '';
           visibles.forEach((o, i) => {
             const li = document.createElement('li');
@@ -2452,15 +2543,16 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
             li.id = `${lista.id}-${i}`;
             li.setAttribute('role', 'option');
             li.setAttribute('aria-selected', 'false');
-            const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.nombre; li.appendChild(nom);
+            if (o.usar) li.classList.add('combo-usar');
+            const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.usar ? plantilla(M.comboUsar, { texto: o.nombre }) : o.nombre; li.appendChild(nom);
             if (o.detalle) { const d = document.createElement('span'); d.className = 'combo-detalle'; d.textContent = o.detalle; li.appendChild(d); }
             lista.appendChild(li);
           });
-          if (!visibles.length || (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q))) {
+          if (!visibles.length) {
             const v = document.createElement('li');
             v.className = 'combo-vacio';
             v.setAttribute('role', 'presentation');
-            v.textContent = libre && q ? M.comboLibre : plantilla(M.comboNinguno, { texto: entrada.value });
+            v.textContent = plantilla(M.comboNinguno, { texto: entrada.value });
             lista.appendChild(v);
           }
           lista.hidden = false;
@@ -3076,6 +3168,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       /* Al recargar se conserva el número de entrada: las anteriores siguen en el historial. */
       let entrada = esNuestro(history.state) ? history.state.formkitEntrada : 0;
       const pasoDeEntrada = new Map();
+      /* La entrada en la que se está dice el paso que se ve. */
+      const fijaEntrada = () => { history.replaceState(estadoHistorial(actual), ''); pasoDeEntrada.set(entrada, actual); };
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       let enviando = false;
 
@@ -3175,11 +3269,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const pasoValido = (x) => (Number.isInteger(x) && x >= 0 && x < pasos.length ? x : 0);
       ctx.alBorrador({
         estado: () => ({ paso: actual, hechos: [...hechos] }),
-        restaura: (b) => { if (Array.isArray(b.hechos)) b.hechos.filter((i) => Number.isInteger(i) && i >= 0 && i < pasos.length).forEach((i) => hechos.add(i)); ir(pasoValido(b.paso), { foco: false }); },
+        /* Al recuperar, el paso se abre en la entrada actual del historial, sin agregar otra (P221):
+           con una entrada nueva, «Atrás» regresaba a la misma pantalla y parecía no hacer nada. */
+        restaura: (b) => { if (Array.isArray(b.hechos)) b.hechos.filter((i) => Number.isInteger(i) && i >= 0 && i < pasos.length).forEach((i) => hechos.add(i)); ir(pasoValido(b.paso), { foco: false, historial: false }); fijaEntrada(); },
         /* El aviso de recuperado dice dónde quedó la persona. */
         resumen: () => plantilla(M.borradorRecuperadoPaso, { n: actual + 1, total: pasos.length, titulo: pasos[actual].dataset.titulo }),
         /* Empezar de nuevo: al primer paso, sin pasos hechos. */
-        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false }); }
+        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false, historial: false }); fijaEntrada(); }
       });
 
       /* El margen de desplazamiento es el alto real de la barra fija (crece con el recordatorio
@@ -4513,6 +4609,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
      terminado  · gris  · archivo  · terminado: concluido, archivado.
    La palabra dice el estado; el color y el icono solo lo refuerzan. Un
    sistema no inventa tonos: cada estado suyo cae en una de las cinco.
+   Urgencia (P191): «te toca actuar» con el plazo vencido lleva
+   data-plazo="atrasada" y va en rojo, con la palabra que lo dice
+   («12 días · atrasada»); FormKit.estado(el, { plazo: 'atrasada' }) la pone
+   y { plazo: null } la quita.
 
    Se inicia solo al cargar la página: a la etiqueta que no trae su icono se
    le pone el de su familia. FormKit.estado(el, { tono, texto, anuncia }) la
@@ -4521,6 +4621,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
    Contrato HTML:
      <span class="estado estado-proceso">En revisión</span>
+     <span class="estado estado-atencion" data-plazo="atrasada">12 días · atrasada</span>
    ========================================================= */
 (function () {
   'use strict';
@@ -4539,12 +4640,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     if (previo) previo.replaceWith(nuevo); else el.prepend(nuevo);
   }
 
-  function estado(el, { tono, texto, anuncia = false } = {}) {
+  function estado(el, { tono, texto, plazo, anuncia = false } = {}) {
     if (tono && ICONOS[tono]) {
       for (const t of Object.keys(ICONOS)) el.classList.remove(`estado-${t}`);
       el.classList.add(`estado-${tono}`);
     }
     if (texto !== undefined) el.replaceChildren(document.createTextNode(texto));
+    if (plazo !== undefined) { if (plazo === 'atrasada') el.dataset.plazo = plazo; else delete el.dataset.plazo; }
     el.classList.add('estado');
     pinta(el);
     if (anuncia) FormKit.anuncia(el.textContent.trim());
@@ -4654,9 +4756,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
       function configDe(el) {
         const d = el.dataset;
+        const mb = Number(d.mb || A.mb), max = Number(d.max || A.max);
         return {
           extensiones: d.extensiones ? d.extensiones.split(',').map((s) => s.trim().toLowerCase()) : A.extensiones,
-          mb: Number(d.mb || A.mb), mbTotal: Number(d.totalMb || A.mbTotal), max: Number(d.max || A.max),
+          /* Con un solo archivo, el total es su máximo, salvo que la página declare otro (P154). */
+          mb, max, mbTotal: d.totalMb ? Number(d.totalMb) : (max === 1 ? mb : A.mbTotal),
           conservarExif: d.conservarExif !== undefined ? d.conservarExif !== 'false' : A.conservarExif
         };
       }
@@ -4780,6 +4884,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         a.promesa = f.arrayBuffer().then(async (buf) => {
           const e = ext(f.name);
           if (!firmaCoincide(buf, e)) throw Object.assign(new Error('firma'), { motivo: M.archRechazoFirma });
+          /* Un PDF con contraseña se rechaza al cargarlo (P153): el visor y quien revisa no podrían abrirlo. */
+          if (e === 'pdf' && cfg.pdfCifrado(buf)) throw Object.assign(new Error('contrasena'), { motivo: M.archRechazoContrasena });
           a.sha256_original = await huellaDe(buf);
           if (a.sha256_original && lista.some((x) => x !== a && x.estado !== 'error' && x.sha256_original === a.sha256_original)) throw Object.assign(new Error('duplicado'), { motivo: M.archRechazoDuplicado });
           const esFoto = A.optimiza.tipos.includes(e);
@@ -4832,6 +4938,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           if (f.size < A.minBytes) { rechazos.push({ nombre, motivo: M.archRechazoVacio }); continue; }
           const esFoto = A.optimiza.tipos.includes(ext(f.name));
           if (!esFoto && f.size > c.mb * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoPeso, { peso: pesoSobre(f.size, c.mb), mb: c.mb }) }); continue; }
+          if (esFoto && A.optimiza.topePrevio && f.size > c.mb * A.optimiza.topePrevio * BYTES_POR_MB) { rechazos.push({ nombre, motivo: plantilla(M.archRechazoFotoEnorme, { peso: pesoTxt(f.size), mb: c.mb }) }); continue; }
           const a = { nombre, size: f.size, original: f.size, tipo: f.type, fuente: f };
           lista.push(a);
           procesa(f, a, el, c);
@@ -4874,7 +4981,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           cuerpo.append(n, e);
           li.appendChild(cuerpo);
           /* Reintentar solo tiene sentido ante un fallo de proceso, no ante un rechazo de regla. */
-          if (a.estado === 'error' && a.archivoOriginal && !['firma', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
+          if (a.estado === 'error' && a.archivoOriginal && !['firma', 'contrasena', 'duplicado', 'dimension', 'peso', 'total'].includes(a.codigo)) {
             const r = document.createElement('button'); r.type = 'button'; r.className = 'btn-enlace'; r.dataset.reintentar = String(i); r.textContent = M.archReintentar; li.appendChild(r);
           }
           const q = document.createElement('button'); q.type = 'button'; q.className = 'btn-icono arch-quitar'; q.dataset.quitar = String(i);
@@ -5020,13 +5127,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
          </div>
          <div class="visor-barra" role="toolbar" aria-label="Herramientas del visor">
            <button type="button" class="btn btn-secundario" data-visor-accion="alejar" aria-label="Alejar"><span class="visor-paso" aria-hidden="true">−</span></button>
-           <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
+           <output class="visor-zoom" data-visor-zoom aria-live="off">100 %</output>
            <button type="button" class="btn btn-secundario" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
            <button type="button" class="btn btn-secundario" data-visor-accion="ajustar">Ajustar al ancho</button>
            <button type="button" class="btn btn-secundario" data-visor-accion="girar">Girar</button>
            <a class="btn-enlace visor-abrir" data-visor-abrir target="_blank" rel="noopener">Abrir en otra pestaña …</a>
          </div>
-         <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
+         <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
          <div class="aviso visor-aviso" data-visor-aviso hidden></div>
          <div class="visor-hojas" data-visor-hojas role="region" tabindex="0" aria-label="Hojas del documento"></div>
          <p class="visor-nota" data-visor-nota hidden></p>
@@ -5068,6 +5175,19 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       pdfjs = m;
       return m;
     });
+  }
+
+  /* Cierra una carga de pdf.js cuando termina, bien o mal (P220). */
+  function cierra(carga) {
+    const fin = () => carga.destroy().catch(() => {});
+    carga.promise.then(fin, fin);
+  }
+
+  /* Repintar a pedido (acercar, girar, cambiar el ancho) no deja una promesa rechazada sin atender:
+     si el documento se cerró a medio pintar, no pasa nada; si falla el que se ve, se dice. */
+  function repinta() {
+    const doc = estado.doc;
+    pinta().catch(() => { if (doc && estado.doc === doc) di(M.visorError); });
   }
 
   /* Pinta todas las hojas al ancho disponible por el acercamiento elegido. */
@@ -5154,8 +5274,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     abreDialogo();
     if (url === estado.url && (estado.doc || estado.imagen)) return;
     if (observador) observador.disconnect();
-    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. */
-    if (estado.carga) estado.carga.destroy().catch(() => {});
+    /* El documento anterior se cierra, con su hilo de pdf.js: abrir varios no los deja vivos. Si su
+       carga sigue en curso, se cierra cuando termine: cerrarla a media carga dejaba «Worker was
+       terminated» como error de la página (P220). */
+    if (estado.carga) cierra(estado.carga);
     estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, tarea: estado.tarea + 1 };
     hojas.replaceChildren();
     contador.textContent = '';
@@ -5169,7 +5291,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       img.src = url;
       hojas.replaceChildren(img);
       di('');
-      pinta();
+      repinta();
       return;
     }
     di(M.visorCargando);
@@ -5205,6 +5327,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     if (!hojas.hasAttribute('role')) hojas.setAttribute('role', 'region');
     aviso = d.querySelector('[data-visor-aviso]');
     contador = d.querySelector('[data-visor-pagina]');
+    /* El acercamiento y la hoja no se anuncian cada vez que carga un documento (P181): solo se
+       anuncia el acercamiento que pide la persona. <output> es región viva por omisión. */
+    for (const el of [d.querySelector('[data-visor-zoom]'), contador]) if (el) el.setAttribute('aria-live', 'off');
     ancho = global.matchMedia(cfg.visor.fijoDesde);
 
     /* Botones que abren un documento, en cualquier parte de la página. */
@@ -5225,13 +5350,14 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (a === 'alejar') estado.zoom = Math.max(estado.zoom - 1, 0);
       if (a === 'ajustar') estado.zoom = AJUSTAR;
       if (a === 'girar') estado.giro = (estado.giro + 90) % 360;
-      pinta();
+      repinta();
+      if (a !== 'girar') FormKit.anuncia(FormKit.config.plantilla(M.visorZoom, { zoom: `${Math.round(ZOOMS[estado.zoom] * 100)} %` }));
     });
     d.addEventListener('close', () => { if (origen && origen.focus) origen.focus(); });
     /* Al pasar de computadora a pantalla chica (o al revés), el visor cambia de forma. */
     ancho.addEventListener('change', () => { if (d.open) { d.close(); abreDialogo(); } });
     let espera = 0;
-    global.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (d.open && estado.doc) pinta(); }, cfg.visor.retardoMs); });
+    global.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (d.open && estado.doc) repinta(); }, cfg.visor.retardoMs); });
     return true;
   }
 

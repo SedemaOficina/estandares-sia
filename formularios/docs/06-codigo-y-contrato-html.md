@@ -8,7 +8,7 @@ Para quien programa. Qué archivos hay, cómo se cargan, qué atributos entiende
 codigo/
   css/        tokens.css · base.css · nucleo.css              (núcleo, siempre)
   js/         validaciones.config.js · iconos.js (generado) · formkit.core.js
-  fuentes/    Cabin 600/700, Roboto 400/500/700 (woff2) + licencias OFL
+  fuentes/    Cabin 600/700, Roboto 400/500/600/700 (woff2) + licencias OFL
   iconos/     sprite.svg (30 símbolos; iconos.js se genera de aquí)
   imagenes/   logotipo-sedema.png (477 × 96 px: el doble de los 48 px de alto en que se muestra)
   modulos/    <nombre>/<nombre>.css · <nombre>.js      (32 módulos, cada uno se copia solo)
@@ -69,7 +69,9 @@ instancia.inventario();  // datos personales: campo, uso, finalidad, sensible, a
 instancia.marcaError('curp', 'Ya hay una cuenta con esta CURP.');  // error que viene de fuera, junto a su campo
 ```
 
-**Errores que devuelve el servidor.** Si el envío falla con un cuerpo `{errores: [{campo, mensaje}]}` (la misma forma que devuelve `validar.mjs`), cada mensaje se pinta junto a su campo y en el resumen de errores; por pasos, se abre el primer paso con error. El envío por omisión lo lee de una respuesta que no es 2xx; una función `enviar` propia rechaza con un error que lleve la propiedad `errores`. `FormKit.marcaError(campo, mensaje)` hace lo mismo desde cualquier código de la página, en el formulario que tenga ese campo. Un error sin campo, o con un campo que la página no tiene, se dice con sus palabras en el aviso de envío (`[data-estado-envio]`): el motivo del servidor no se pierde.
+**Errores que devuelve el servidor.** Si el envío falla con un cuerpo `{errores: [{campo, mensaje}]}` (la misma forma que devuelve `validar.mjs`), cada mensaje se pinta junto a su campo y en el resumen de errores; por pasos, se abre el primer paso con error. El envío por omisión lo lee de una respuesta que no es 2xx; una función `enviar` propia rechaza con un error que lleve la propiedad `errores`. `FormKit.marcaError(campo, mensaje)` hace lo mismo desde cualquier código de la página, en el formulario que tenga ese campo. Un error sin campo, o con un campo que la página no tiene, se dice con sus palabras en el aviso de envío (`[data-estado-envio]`): el motivo del servidor no se pierde. Un rechazo que no es de un campo puede venir también como `{mensaje, enlace: {href, texto}}` («La solicitud ya cambió de estado.» + «Ver la bandeja»); el enlace se pinta sólo si va a una página `http(s)`, y una función `enviar` propia lo pasa en la propiedad `enlace` del error.
+
+**Varios botones de envío.** Si el formulario tiene más de uno («Crear el grupo» y «Crear sin confirmar»), mientras se envía todos quedan ocupados (`aria-disabled`) y sólo el que se pulsó dice «Enviando…»; un segundo clic no manda otro envío.
 
 **Envío por omisión.** Sin `enviar` propio, el núcleo envía a `action` con la cabecera `Idempotency-Key`. Sin archivos, en JSON. Con archivos, en `multipart/form-data`: la parte `payload` lleva el JSON (cada archivo con su número de `parte`, sin los bytes) y cada archivo va como una parte `archivo`, en ese orden; el servidor junta cada `parte` con su archivo. En JSON un archivo llegaría vacío y se perdería.
 
@@ -281,6 +283,7 @@ Reglas del módulo: su CSS declara bloques `componentes → estados → adaptaci
 | `node herramientas/mutaciones.mjs` | Rompe a propósito, en una copia, cada corrección protegida y exige que su prueba falle (y que termine: una prueba que pasa de 5 minutos cuenta como falla de la prueba). |
 | `node herramientas/rodeos.mjs` | Cada `RODEO-NN` del código está en la tabla de `docs/07`, sección 5, y en el archivo que cita. |
 | `node herramientas/auditor-css.mjs` | Reglas A01 a A11 y A13 a A16 (no hay A12) sobre todas las hojas (ver `docs/02` y `auditor-css.config.json`). |
+| `node herramientas/auditor-css.mjs --config=ruta/auditor-css.config.json` | Las mismas reglas, todas, sobre las hojas de un proyecto (1.9.0, P175). Su configuración declara `hojas` y `buscarUso`; `variablesExternas` lista la copia del estándar, cuyas variables cuentan como definidas, y `variablesPropias` el prefijo de las que el proyecto define. Con rutas sueltas, sin `--config`, A09, A13, A14, A15 y A16 no se aplican y el auditor lo avisa. |
 | `node herramientas/contraste.mjs [--md\|--guia]` | Mide los pares de `pares-contraste.json`; genera la tabla de `docs/02` y `guia-visual/pares.js`. |
 | `node herramientas/auditar-campos.mjs [html…]` | `data-uso`, `data-finalidad` → `autocomplete`, `data-sensible`, `inputmode`; ayudas sin repetir (D5, D6). |
 | `node herramientas/esquema-desde-html.mjs <html> [salida.json]` | Esquema para el servidor. |

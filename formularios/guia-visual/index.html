@@ -718,13 +718,13 @@
     </div>
     <div class="visor-barra" role="toolbar" aria-label="Herramientas del visor">
       <button type="button" class="btn btn-secundario" data-visor-accion="alejar" aria-label="Alejar"><span class="visor-paso" aria-hidden="true">−</span></button>
-      <output class="visor-zoom" data-visor-zoom aria-live="polite">100 %</output>
+      <output class="visor-zoom" data-visor-zoom aria-live="off">100 %</output>
       <button type="button" class="btn btn-secundario" data-visor-accion="acercar" aria-label="Acercar"><span class="visor-paso" aria-hidden="true">+</span></button>
       <button type="button" class="btn btn-secundario" data-visor-accion="ajustar">Ajustar al ancho</button>
       <button type="button" class="btn btn-secundario" data-visor-accion="girar">Girar</button>
       <a class="btn-enlace visor-abrir" data-visor-abrir target="_blank" rel="noopener">Abrir en otra pestaña<svg class="icono icono-sm" aria-hidden="true"><use href="#i-externo"></use></svg><span class="solo-lector"> (se abre en otra pestaña)</span></a>
     </div>
-    <p class="visor-pagina" data-visor-pagina aria-live="polite"></p>
+    <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
     <div class="aviso visor-aviso" data-visor-aviso hidden></div>
     <div class="visor-hojas" data-visor-hojas role="region" tabindex="0" aria-label="Hojas del documento"></div>
     <p class="visor-nota" data-visor-nota hidden></p>
@@ -762,7 +762,8 @@
   <span class="estado estado-terminado">Concluida</span>
 </div>
 <div class="guia-fila-demo"><span class="estado estado-atencion">Requiere corrección de la identificación oficial y del comprobante de domicilio</span></div>
-<p class="texto-gris texto-corrido">Cinco familias, según a quién le toca qué, cada una con su tono y su icono: verde, hecho; ámbar, te toca actuar (también un borrador sin enviar); azul, en marcha; rojo, cerrado sin éxito (rechazado, cancelado o vencido); gris, terminado. Cada estado de un sistema cae en una de ellas. El icono lo pone el módulo. Una etiqueta larga se parte en renglones en lugar de ensanchar la pantalla; sólo en una tabla de computadora va en una línea.</p>
+<div class="guia-fila-demo"><span class="estado estado-atencion">3 días</span><span class="estado estado-atencion" data-plazo="atrasada" data-demo-atrasada>12 días · atrasada</span></div>
+<p class="texto-gris texto-corrido">Cinco familias, según a quién le toca qué, cada una con su tono y su icono: verde, hecho; ámbar, te toca actuar (también un borrador sin enviar); azul, en marcha; rojo, cerrado sin éxito (rechazado, cancelado o vencido); gris, terminado. Cuando a alguien le toca actuar y el plazo ya venció, la etiqueta ámbar pasa a rojo con <code>data-plazo="atrasada"</code> y lo dice con palabras («12 días · atrasada»); sigue siendo «te toca actuar», no «cerrado sin éxito». Cada estado de un sistema cae en una de ellas. El icono lo pone el módulo. Una etiqueta larga se parte en renglones en lugar de ensanchar la pantalla; sólo en una tabla de computadora va en una línea.</p>
 </template>
 
 <template data-demo="tooltip">
@@ -782,12 +783,12 @@
   <table class="tabla"><caption class="tabla-titulo">Solicitudes (muestra)</caption>
     <thead><tr><th scope="col" data-ordenable>Folio</th><th scope="col" data-ordenable>Título</th><th scope="col" data-ordenable>Fecha</th><th scope="col"><span class="solo-lector">Acciones</span></th></tr></thead>
     <tbody>
-      <!-- Folios y fechas en .mono: no se parten. «Ver» lleva texto; sólo «Eliminar» puede ir con su icono solo (FRM-72). Las fechas, día/mes/año (FRM-30); el orden las lee como fechas y los títulos con tilde van en su lugar. -->
-      <tr data-folio="EJ-001" data-editado="2026-03-05T09:30"><td><span class="mono">EJ-001</span></td><td>Fuga de agua de prueba</td><td><span class="mono">01/03/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
+      <!-- Folios y fechas en .mono: no se parten. «Ver» lleva texto y es el botón compacto (.btn-compacto, P192: 44 px en teléfono y pantalla táctil, 32 en computadora con ratón); sólo «Eliminar» puede ir con su icono solo (FRM-72). Las fechas, día/mes/año (FRM-30); el orden las lee como fechas y los títulos con tilde van en su lugar. -->
+      <tr data-folio="EJ-001" data-editado="2026-03-05T09:30"><td><span class="mono">EJ-001</span></td><td>Fuga de agua de prueba</td><td><span class="mono">01/03/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn btn-secundario btn-compacto" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
       <!-- Fila oculta por un filtro: el rayado alterno cuenta sólo las filas visibles. -->
-      <tr data-folio="EJ-004" data-editado="2026-02-02T12:00" hidden><td><span class="mono">EJ-004</span></td><td>Fila filtrada de prueba</td><td><span class="mono">01/02/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
-      <tr data-folio="EJ-002" data-editado="2026-03-10T16:45"><td><span class="mono">EJ-002</span></td><td>Árbol de prueba caído</td><td><span class="mono">10/02/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
-      <tr data-folio="EJ-003" data-editado="2026-01-21T08:10"><td><span class="mono">EJ-003</span></td><td>Registro con un título muy largo que no cabe en una línea</td><td><span class="mono">20/01/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn-enlace" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
+      <tr data-folio="EJ-004" data-editado="2026-02-02T12:00" hidden><td><span class="mono">EJ-004</span></td><td>Fila filtrada de prueba</td><td><span class="mono">01/02/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn btn-secundario btn-compacto" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
+      <tr data-folio="EJ-002" data-editado="2026-03-10T16:45"><td><span class="mono">EJ-002</span></td><td>Árbol de prueba caído</td><td><span class="mono">10/02/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn btn-secundario btn-compacto" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
+      <tr data-folio="EJ-003" data-editado="2026-01-21T08:10"><td><span class="mono">EJ-003</span></td><td>Registro con un título muy largo que no cabe en una línea</td><td><span class="mono">20/01/2026</span></td><td><div class="tabla-acciones"><button type="button" class="btn btn-secundario btn-compacto" data-accion-fila="ver">Ver</button><button type="button" class="btn-icono" data-accion-fila="eliminar"><svg class="icono" aria-hidden="true"><use href="#i-eliminar"></use></svg></button></div></td></tr>
     </tbody>
   </table>
   <p class="tabla-vacia" data-tabla-vacia hidden>No hay resultados.</p>

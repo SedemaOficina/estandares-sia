@@ -1,5 +1,63 @@
 # Historial de cambios
 
+## 1.9.0 · 2026-12-19
+
+Lo que el Sistema de acreditaciones de poda y dictaminación resolvía por su cuenta, para que lo corrija el estándar (propuesta del 18 dic 2026). Tres bloques: **A**, lo que podía guardar un dato equivocado o mandar dos envíos; **B**, accesibilidad; **C**, acomodo, herramientas y dos piezas nuevas.
+
+### Bloque A: datos y envío
+
+**Lo pegado se limpia antes de medir el largo (P152, P155).** En CURP, RFC, folio fiscal y fecha día/mes/año, lo pegado pierde espacios, guiones y puntos y sólo después se corta en `maxlength`. Antes el navegador cortaba primero: « PUEF 900515-HDFRJL04 » perdía letras y « 2026 - 10 - 21 » se convertía en otra fecha válida. La fecha `DD-MM-AAAA` pegada también se reconoce. Cada formato declara su `limpiaPegado`.
+
+**PDF con contraseña (P153).** Se rechaza al cargarlo, con el motivo («el PDF tiene contraseña y nadie podría abrirlo»): el visor y quien revisa no podían abrirlo. `validar.mjs` exporta `pdfCifrado(bytes)` para repetir la revisión en el servidor sobre los bytes recibidos.
+
+**La lista con opción de escribir valida su formato (P156).** Un combo `data-libre` con `data-formato` ya no acepta cualquier cosa: lo escrito se valida con el formato, como en cualquier campo. El servidor ya lo hacía.
+
+**Varios botones de envío (P157).** Mientras se envía, todos los botones de envío del formulario quedan ocupados y el que se pulsó dice «Enviando…». Antes sólo el primero se veía ocupado (el doble envío ya lo impedía la 1.6).
+
+**Rechazo con mensaje y enlace (P158).** Un rechazo del servidor `{mensaje, enlace: {href, texto}}` se muestra con sus palabras y su enlace en el aviso de envío, no como «No se pudo enviar». El enlace sólo se pinta si va a una página `http(s)`.
+
+### Bloque B: accesibilidad
+
+**Texto de ejemplo con contraste (P173).** El marcador de posición (`placeholder`) usa `--gris-cl`: el del navegador quedaba bajo 4.5:1 sobre el fondo de error y el de solo lectura. Pares nuevos C51 y C52.
+
+**Bajada a 16 px (P182).** `.bajada` pasa de `--t-md` (14 px) a `--t-base`. Las ayudas ya iban a 14 px.
+
+**Línea de datos sin desborde (P187).** Cada `.linea-datos-item` pasa completo al renglón siguiente y solo se parte el que no cabe ni en un renglón entero. Con `nowrap` se desbordaba a 320 px o con el espaciado de texto de WCAG 1.4.12.
+
+**Visor sin anuncios repetidos (P181).** El acercamiento y el contador de hojas ya no son regiones vivas (`aria-live="off"`, también si el HTML del proyecto dice `polite`): al cargar cada documento se anunciaban. Se anuncia el acercamiento que pide la persona («Acercamiento: 125 %.»).
+
+**«Borrador guardado» una vez (P186).** El indicador se ve en cada guardado y se anuncia la primera vez (otra vez tras descartar el borrador). Como región viva sonaba en cada tecla. Las plantillas ya no le ponen `aria-live`.
+
+**Resumen de errores leído una vez (P188).** Recibe el foco como siempre, pero es un grupo nombrado por su título (`role="group"`, `aria-labelledby`), sin `role="alert"`, que lo hacía leer dos veces. FRM-28 cambia en ese punto.
+
+**«Atrás» tras recargar con borrador (P221).** Al recuperar o descartar el borrador, el paso se abre en la entrada actual del historial, sin agregar otra. Antes, «Atrás» regresaba a la misma pantalla y parecía no hacer nada.
+
+**Lista libre con «Usar «…»» (P225).** En un combo `data-libre`, mientras lo escrito no coincide con ninguna opción, la última fila es «Usar «…» (no está en la lista)», elegible con el teclado y contada en el anuncio de resultados. Antes nada lo decía hasta que lo escrito ya no coincidía.
+
+**Tope previo para fotos (P166).** Una foto que pesa más de `archivos.optimiza.topePrevio` veces el máximo (4 por omisión) se rechaza sin leerla: leerla completa podía trabar el teléfono.
+
+### Bloque C: acomodo, herramientas y piezas nuevas
+
+**Un solo archivo, su propio total (P154).** Con `data-max="1"` y sin `data-total-mb`, el total es el máximo por archivo (`data-mb`). Antes un campo de un archivo de 30 MB rechazaba uno de 26 MB por el total de 25 MB por omisión.
+
+**Roboto 600 (P174).** `--peso-semi` se usa en textos de Roboto (estados, chips, rótulos de revisión) y el estándar no traía ese peso: el navegador pintaba 700. Se suma `roboto-latin-600-normal.woff2` (22 KB, `@fontsource/roboto` 5.3.1). Esos textos se ven un poco menos gruesos que antes, como se diseñaron.
+
+**Movimiento reducido sin transiciones (P176).** Con `prefers-reduced-motion: reduce` las transiciones son `none`, no de duración casi nula.
+
+**El marco de la tabla contiene lo que sólo oye el lector (P178).** `.tabla-marco` es `position: relative`: un `.solo-lector` de una celda ya no desborda la página (891 px en una ventana de 768).
+
+**El visor cierra la carga anterior cuando termina (P220).** Al cambiar de documento, la carga del PDF anterior se cierra cuando acaba, bien o mal, en lugar de a media carga, y repintar al acercar, girar o cambiar el ancho ya no deja promesas rechazadas sin atender. En el proyecto, abrir documentos seguidos dejaba «Worker was terminated» como error de la página; en las pruebas del estándar no se reprodujo, así que la prueba nueva lo vigila pero no tiene mutación.
+
+**Auditor de CSS con todas sus reglas para un proyecto (P175).** `auditor-css.mjs --config=ruta/auditor-css.config.json` aplica A01 a A16 a las hojas de un proyecto, con su propia lista de hojas y de dónde se usan; `variablesExternas` cuenta como definidas las variables de la copia del estándar. Con rutas sueltas, A09, A13, A14, A15 y A16 siguen sin aplicarse, pero ahora el auditor lo dice en lugar de dar «CORRECTO» en silencio.
+
+**Pieza nueva: «te toca actuar» atrasada (P191).** `<span class="estado estado-atencion" data-plazo="atrasada">12 días · atrasada</span>`: el plazo venció. Va en rojo, con el icono de alerta de su familia y la palabra que lo dice; con colores forzados, borde más grueso. No es «cerrado sin éxito». `FormKit.estado(el, { plazo: 'atrasada' })` la pone y `{ plazo: null }` la quita. Contraste: par C49.
+
+**Pieza nueva: botón compacto (P192).** `.btn-compacto`, para las acciones de cada fila de una tabla: 44 px en teléfono y pantalla táctil, `--objetivo-compacto` (32 px) en computadora con ratón, a su medida y centrado en la fila. AA (2.5.8) pide 24. La tabla de la guía visual lo usa en «Ver».
+
+**Pruebas.** Diecinueve casos nuevos: cinco del bloque A, cuatro del B y seis del C en `07-correcciones` (sobre `pruebas/paginas/correcciones-19.html` y la guía visual), tres del B en `08-auditoria` y uno del C en `06-servidor-y-herramientas`. Veinte mutaciones nuevas en `npm run mutaciones` (la de P134 se ajustó a la regla nueva de la línea de datos).
+
+**Si tu proyecto** limpiaba lo pegado antes de la escritura guiada, subía los `maxlength` para que cupiera lo pegado, rechazaba por su cuenta los PDF con `/Encrypt`, validaba el formato de un combo libre, bloqueaba a mano el segundo botón de envío, pintaba él mismo el mensaje de un rechazo, coloreaba el marcador de posición, partía las líneas de datos, anunciaba «Borrador guardado» por su cuenta, rodeaba el historial al recuperar el borrador, declaraba a mano el total de un campo de un archivo, ponía `position: relative` al marco de la tabla, filtraba «Worker was terminated» en sus pruebas, pintaba en rojo la etiqueta atrasada o tenía un botón chico propio para las tablas, puede quitarlo al pasar a la 1.9.0 (la etiqueta atrasada y el botón compacto, cambiándolos por los del estándar). Si comparaba en sus pruebas `role="alert"` en el resumen de errores, ahora es `role="group"`.
+
 ## 1.8.0 · 2026-12-02
 
 Reglas de interfaz aprendidas en los sistemas de captura interna de la Secretaría, aprobadas el 2 dic 2026 para subirse al estándar en lugar de resolverse en cada proyecto. Dos módulos nuevos, cuatro piezas del núcleo, una vista en la tabla y la ortografía de «solo».

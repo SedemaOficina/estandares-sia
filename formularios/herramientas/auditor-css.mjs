@@ -13,7 +13,15 @@
    Uso:
      node herramientas/auditor-css.mjs                 # hojas del paquete
      node herramientas/auditor-css.mjs --json          # salida de máquina
-     node herramientas/auditor-css.mjs ruta/a/hoja.css # otra hoja (sin A09/A16)
+     node herramientas/auditor-css.mjs ruta/a/hoja.css # otra hoja (sin A09, A13, A14, A15 ni A16: lo avisa)
+     node herramientas/auditor-css.mjs --config=ruta/auditor-css.config.json
+                                                       # las hojas de un proyecto, con TODAS las reglas (P175)
+
+   La configuración de un proyecto usa las mismas claves que auditor-css.config.json; las que no
+   declara se toman de la del estándar. Claves propias: «raiz» (carpeta desde la que se leen las
+   rutas, relativa a la configuración; por omisión, la carpeta de la configuración), «tokens»
+   (la hoja que puede definir variables; por omisión codigo/css/tokens.css) y «variablesExternas»
+   (hojas cuyas variables cuentan como definidas sin auditarlas, p. ej. la copia del estándar).
 
    Código de salida: 0 sin hallazgos de error; 1 con ellos.
    ========================================================= */
@@ -26,8 +34,13 @@ import { fileURLToPath } from 'node:url';
    tokens.css se reportaba «definida fuera de tokens.css». */
 const relative = (desde, hasta) => relativoNativo(desde, hasta).split('\\').join('/');
 
-const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CFG = JSON.parse(readFileSync(resolve(RAIZ, 'herramientas/auditor-css.config.json'), 'utf8'));
+const RAIZ_ESTANDAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const CFG_ESTANDAR = JSON.parse(readFileSync(resolve(RAIZ_ESTANDAR, 'herramientas/auditor-css.config.json'), 'utf8'));
+const argConfig = process.argv.slice(2).find((a) => a.startsWith('--config='));
+const rutaConfig = argConfig ? resolve(process.cwd(), argConfig.slice('--config='.length)) : null;
+const CFG_PROPIA = rutaConfig ? JSON.parse(readFileSync(rutaConfig, 'utf8')) : null;
+const RAIZ = rutaConfig ? resolve(dirname(rutaConfig), CFG_PROPIA.raiz || '.') : RAIZ_ESTANDAR;
+const CFG = { tokens: 'codigo/css/tokens.css', variablesExternas: [], ...CFG_ESTANDAR, ...(CFG_PROPIA || {}) };
 
 /* Expansión de patrones con asterisco (un nivel por segmento) para no
    listar cada módulo a mano: codigo/modulos/(asterisco)/(asterisco).css
@@ -342,7 +355,8 @@ function auditaHoja(archivo, texto) {
 const args = process.argv.slice(2);
 const salidaJson = args.includes('--json');
 const rutas = args.filter(a => !a.startsWith('--'));
-const modoPaquete = rutas.length === 0;
+const modoPaquete = rutas.length === 0 || Boolean(CFG_PROPIA);
+if (CFG_PROPIA && rutas.length) { console.error('Con --config las hojas vienen de su clave «hojas»; no se pasan rutas.'); process.exit(2); }
 const hojas = (modoPaquete ? expande(CFG.hojas) : rutas).map(h => resolve(modoPaquete ? RAIZ : process.cwd(), h)).filter(h => {
   if (existsSync(h)) return true;
   hallazgo('A00', relative(RAIZ, h), 0, 'la hoja declarada no existe'); return false;
@@ -393,21 +407,24 @@ if (modoPaquete) {
            admite para ella, con un prefijo obligatorio (la guía: --guia-*). */
         const prefijo = (CFG.variablesPropias || {})[a.nombre];
         const propia = prefijo && d.prop.startsWith(prefijo);
-        if (a.nombre !== 'codigo/css/tokens.css' && !propia) hallazgo('A15', a.nombre, d.linea, `la variable ${d.prop} se define fuera de tokens.css${prefijo ? ` (esta hoja sólo puede definir ${prefijo}*)` : ''}`);
+        if (a.nombre !== CFG.tokens && !propia) hallazgo('A15', a.nombre, d.linea, `la variable ${d.prop} se define fuera de tokens.css${prefijo ? ` (esta hoja sólo puede definir ${prefijo}*)` : ''}`);
         else if (!definidas.has(d.prop)) definidas.set(d.prop, { archivo: a.nombre, linea: d.linea });
       }
       for (const m of d.valor.matchAll(/var\(\s*(--[\w-]+)/g)) usadasCss.add(m[1]);
     }
   }
+  /* Variables de hojas que no se auditan (la copia del estándar dentro de un proyecto): cuentan como definidas. */
+  const externas = new Set();
+  for (const f of expande(CFG.variablesExternas)) for (const m of readFileSync(resolve(RAIZ, f), 'utf8').matchAll(/(--[\w-]+)\s*:/g)) externas.add(m[1]);
   for (const a of analisisPorHoja) for (const r of a.todas) for (const d of r.decl) for (const m of d.valor.matchAll(/var\(\s*(--[\w-]+)/g))
-    if (!definidas.has(m[1])) hallazgo('A15', a.nombre, d.linea, `se usa ${m[1]} y no está definida en tokens.css`);
+    if (!definidas.has(m[1]) && !externas.has(m[1])) hallazgo('A15', a.nombre, d.linea, `se usa ${m[1]} y no está definida en tokens.css`);
 
   const textoUso = expande(CFG.buscarUso).filter(f => existsSync(resolve(RAIZ, f))).map(f => ({ f, t: readFileSync(resolve(RAIZ, f), 'utf8') }));
   const usadasEnJs = (nombre) => textoUso.some(x => x.t.includes(nombre));
   for (const [nombre, d] of definidas) {
     if (usadasCss.has(nombre)) continue;
     if (usadasEnJs(nombre)) continue;
-    if (CFG.tokensLeidosPorJs[nombre]) continue;
+    if ((CFG.tokensLeidosPorJs || {})[nombre]) continue;
     hallazgo('A16', d.archivo, d.linea, `la variable ${nombre} no la usa ninguna regla ni ningún script: código sin uso`);
   }
 
@@ -416,7 +433,7 @@ if (modoPaquete) {
   for (const a of analisisPorHoja) for (const r of a.todas) for (const s of r.selectores)
     for (const m of s.matchAll(/\.([A-Za-z_][\w-]*)/g)) if (!declaradas.has(m[1])) declaradas.set(m[1], { archivo: a.nombre, linea: r.linea });
   for (const [cl, d] of declaradas) {
-    if (CFG.clasesDinamicas.some(x => x.clase === cl)) continue;
+    if ((CFG.clasesDinamicas || []).some(x => x.clase === cl)) continue;
     const re = new RegExp(`(?<![\\w-])${cl.replace(/[-]/g, '\\-')}(?![\\w-])`);
     if (!textoUso.some(x => re.test(x.t))) hallazgo('A09', d.archivo, d.linea, `la clase .${cl} se declara y ningún HTML ni script la nombra`);
   }
@@ -441,8 +458,10 @@ if (modoPaquete) {
 
 /* ---------- Informe ---------- */
 const errores = hallazgos.filter(h => h.gravedad === 'error');
+/* Con rutas sueltas no se sabe dónde se usan las clases ni qué hojas forman el paquete: se dice, no se calla (P175). */
+const omitidas = modoPaquete ? [] : ['A09', 'A13', 'A14', 'A15', 'A16'];
 if (salidaJson) {
-  console.log(JSON.stringify({ hojas: hojas.map(h => relative(RAIZ, h)), hallazgos }, null, 2));
+  console.log(JSON.stringify({ hojas: hojas.map(h => relative(RAIZ, h)), omitidas, hallazgos }, null, 2));
 } else {
   const porId = {};
   for (const h of hallazgos) (porId[h.id] ||= []).push(h);
@@ -452,6 +471,7 @@ if (salidaJson) {
     for (const h of porId[id].slice(0, 60)) console.log(`  ${h.archivo}:${h.linea}  ${h.msg}`);
     if (porId[id].length > 60) console.log(`  … y ${porId[id].length - 60} más`);
   }
+  if (omitidas.length) console.log(`\nAviso · con rutas sueltas no se aplican ${omitidas.join(', ')}: para aplicarlas todas, declara las hojas y dónde se usan en una configuración y corre con --config=ruta/auditor-css.config.json`);
   console.log(`\n${errores.length ? 'FALLA' : 'CORRECTO'} · ${errores.length} hallazgo(s) de error`);
 }
 process.exit(errores.length ? 1 : 0);
