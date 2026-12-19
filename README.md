@@ -6,7 +6,7 @@ Los dos estándares viven juntos porque comparten lo mismo: colores, letra, boto
 
 | Estándar | Versión | Estado |
 |---|---|---|
-| [Formularios](formularios/README.md) | 1.9.0 | En uso |
+| [Formularios](formularios/README.md) | 1.9.1 | En uso |
 | [Geovisores (mapas)](geovisores/README.md) | 0.1.2 | Fase 1: reglas, estilo y tokens, en revisión |
 | [Barra lateral de navegación](barra-lateral/README.md) | 1.4 | Estándar nuevo; tokens e iconos en propuesta |
 

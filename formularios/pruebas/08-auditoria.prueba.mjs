@@ -1528,6 +1528,20 @@ test('el resumen de errores recibe el foco y se lee una vez: grupo con nombre, s
   await p.context().close();
 });
 
+test('al recargar con borrador y descartarlo, se vuelve a la primera entrada del formulario: «Atrás» sale de él (P221, 1.9.1)', async () => {
+  const p = await abrePasos19();
+  await llenaSolicitud(p); await continuar(p);
+  await p.waitForTimeout(900);
+  await p.reload(); await p.waitForSelector('form[data-formkit="listo"]'); await p.waitForTimeout(300);
+  assert.ok(await p.evaluate(() => history.state.formkitEntrada) > 0, 'la entrada recargada no es la primera');
+  await p.click('[data-borrador="descartar"]');
+  const si = p.locator('[data-borrador="descartar-si"]');
+  if (await si.count()) await si.click();
+  await p.waitForFunction(() => history.state && history.state.formkitEntrada === 0);
+  assert.equal(await pasoVisible(p), 0, 'el primer paso');
+  await p.context().close();
+});
+
 test('al recargar con borrador y recuperarlo, «Atrás» del navegador regresa al paso anterior (P221)', async () => {
   const p = await abrePasos19();
   await llenaSolicitud(p); await continuar(p);

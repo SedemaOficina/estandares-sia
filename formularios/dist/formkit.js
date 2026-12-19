@@ -592,7 +592,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.9.0',
+    version: '1.9.1',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -888,7 +888,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.0
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.1
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -3274,8 +3274,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         restaura: (b) => { if (Array.isArray(b.hechos)) b.hechos.filter((i) => Number.isInteger(i) && i >= 0 && i < pasos.length).forEach((i) => hechos.add(i)); ir(pasoValido(b.paso), { foco: false, historial: false }); fijaEntrada(); },
         /* El aviso de recuperado dice dónde quedó la persona. */
         resumen: () => plantilla(M.borradorRecuperadoPaso, { n: actual + 1, total: pasos.length, titulo: pasos[actual].dataset.titulo }),
-        /* Empezar de nuevo: al primer paso, sin pasos hechos. */
-        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false, historial: false }); fijaEntrada(); }
+        /* Empezar de nuevo: al primer paso, sin pasos hechos, en la primera entrada del formulario (1.9.1, P221). Si se
+           quedara en la entrada recargada, «Atrás» llevaría a pasos que ya no tienen datos y no cambiaría nada. */
+        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false, historial: false }); if (entrada > 0) history.go(-entrada); else fijaEntrada(); }
       });
 
       /* El margen de desplazamiento es el alto real de la barra fija (crece con el recordatorio

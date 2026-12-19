@@ -344,7 +344,9 @@ export function validaPayload(payload, esquema, opciones = {}) {
     const max = Number(campos[campo].atributos?.max || A.max);
     if (lista.length > max) errores.push({ campo, mensaje: plantilla(max === 1 ? M.archRechazoMaxUno : M.archRechazoMax, { max }) });
     const total = lista.reduce((s, a) => s + a.size, 0);
-    const mbTotal = Number(campos[campo].atributos?.totalMb || A.mbTotal);
+    /* Con un solo archivo, el total es su máximo, salvo que el campo declare otro: como el navegador (P154, 1.9.1). */
+    const atr = campos[campo].atributos || {};
+    const mbTotal = atr.totalMb ? Number(atr.totalMb) : (max === 1 ? Number(atr.mb || A.mb) : A.mbTotal);
     if (total > mbTotal * 1048576) errores.push({ campo, mensaje: plantilla(M.archRechazoTotal, { mb: mbTotal }) });
     const huellas = lista.map((a) => a.sha256_original).filter(Boolean);
     if (new Set(huellas).size !== huellas.length) errores.push({ campo, mensaje: M.archRechazoDuplicado });

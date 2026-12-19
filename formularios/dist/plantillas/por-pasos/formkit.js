@@ -454,7 +454,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.9.0',
+    version: '1.9.1',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -2311,7 +2311,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         estado: () => ({ paso: actual, hechos: [...hechos] }),
         restaura: (b) => { if (Array.isArray(b.hechos)) b.hechos.filter((i) => Number.isInteger(i) && i >= 0 && i < pasos.length).forEach((i) => hechos.add(i)); ir(pasoValido(b.paso), { foco: false, historial: false }); fijaEntrada(); },
         resumen: () => plantilla(M.borradorRecuperadoPaso, { n: actual + 1, total: pasos.length, titulo: pasos[actual].dataset.titulo }),
-        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false, historial: false }); fijaEntrada(); }
+        descarta: () => { hechos.clear(); conError.clear(); ir(0, { foco: false, historial: false }); if (entrada > 0) history.go(-entrada); else fijaEntrada(); }
       });
       const fija = barra && barra.closest('.barra-fija');
       if (fija) {
