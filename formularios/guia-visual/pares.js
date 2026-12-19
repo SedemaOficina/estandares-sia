@@ -498,6 +498,20 @@ window.GUIA_PARES = [
   "donde": "Rótulo «Motivo» del resultado"
  },
  {
+  "id": "C51",
+  "texto": "--gris-cl",
+  "fondo": "--error-bg",
+  "minimo": 4.5,
+  "donde": "Texto de ejemplo (placeholder) en un campo con error"
+ },
+ {
+  "id": "C52",
+  "texto": "--gris-cl",
+  "fondo": "--solo-lectura-bg",
+  "minimo": 4.5,
+  "donde": "Texto de ejemplo (placeholder) en un campo de solo lectura"
+ },
+ {
   "id": "N19",
   "texto": "--pend",
   "fondo": "--blanco",

@@ -33,6 +33,10 @@ Qué se valida, cuándo, con qué mensaje y dónde vive la regla. Fuente única:
 
 Los campos sin `data-formato` se validan por obligatoriedad, longitud y, en opciones, pertenencia a la lista (`soloLista`), mínimo y máximo de opciones.
 
+**Lo pegado se limpia antes de medir el largo.** En `curp`, `rfc`, `folio-fiscal` y `fecha-dma`, lo que se pega pasa por `limpiaPegado` del formato (sin espacios, guiones ni puntos; la fecha `AAAA-MM-DD` o `DD-MM-AAAA`, con o sin espacios, queda como `DD/MM/AAAA`) y sólo después se aplica `maxlength`. Así « PUEF 900515-HDFRJL04 » cabe en 18 y « 2026 - 10 - 21 » no se convierte en otra fecha. Un formato propio puede declarar su `limpiaPegado`; los demás campos pegan como siempre.
+
+**La lista con opción de escribir valida su formato.** Un combo `data-libre` (o cerrado sin catálogo) con `data-formato` valida lo escrito con ese formato, como cualquier campo de texto; el servidor ya lo hacía. Mientras lo escrito no coincide con ninguna opción, su última fila es «Usar «…» (no está en la lista)», elegible y contada en el anuncio de resultados.
+
 ## 3. Validaciones cruzadas (`data-cruzada` + `data-cruzada-campos`)
 
 Se evalúan cuando todos sus campos tienen valor; marcan el campo que las lleva **y** el otro, y liberan ambos al corregir. `data-cruzada-nivel="advertencia"` informa en ámbar sin bloquear.
@@ -70,6 +74,8 @@ Un formulario agrega cruzadas propias en `FORMKIT_CONFIG.cruzadas.<clave> = { ca
 | Vacío | mínimo 1 byte | Al elegir | el archivo está vacío |
 | Duplicado | SHA-256 igual | Tras leer | ya agregaste ese mismo archivo |
 | Firma real | primeros bytes por tipo | Tras leer | el contenido del archivo no corresponde a su extensión |
+| Foto enorme | más de `optimiza.topePrevio` (4) veces el máximo | Al elegir, sin leerla | pesa 40 MB, demasiado para procesarla (el máximo es 8 MB) |
+| PDF con contraseña | diccionario `/Encrypt` en los bytes | Tras leer | el PDF tiene contraseña y nadie podría abrirlo. El servidor repite la revisión con `pdfCifrado(bytes)`, que exporta `validar.mjs` |
 | Dimensión mínima | 320 × 240 px | Tras decodificar | la imagen es demasiado pequeña |
 | Optimización | lado mayor 2048 px, calidad .82 | Imágenes | «Optimizando…» → «1.2 MB · optimizada» |
 | EXIF | `conservarExif: false` (C6) | Imágenes | Fecha y GPS sólo si el formulario lo activa; si no, la foto viaja recodificada o sin metadatos; si no se pueden quitar, se agrega como está |

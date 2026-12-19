@@ -96,6 +96,9 @@
 .control-texto{min-height:var(--alto-texto-min);max-height:var(--alto-texto-max);overflow:hidden;field-sizing:content;line-height:var(--interlineado-cuerpo);resize:none}
 .control-texto[data-tope]{overflow-y:auto}
 .control-corto{max-width:var(--ancho-tarjeta-min)}
+/* Texto de ejemplo (placeholder) con color propio (P173): el del navegador quedaba bajo 4.5:1
+   sobre el fondo de error y el de solo lectura (pares C09, C51 y C52). */
+.control::placeholder{color:var(--gris-cl);opacity:1}
 
 /* El select se dibuja igual que los demás campos. La flecha es un borde
    girado, no una imagen (una imagen incrustada es un color fuera de :root). */

@@ -484,8 +484,8 @@
   {
    "id": "FRM-28",
    "seccion": 4,
-   "titulo": "Resumen de errores al inicio, con rol de alerta, foco y enlaces",
-   "regla": "Al continuar o enviar con errores aparece un resumen con role=alert que recibe el foco y enlaza a cada respuesta; cada enlace mide al menos 24 px. El resumen habla de respuestas, no de «campos» («Para continuar, revisa 2 respuestas.»). Si varias respuestas tienen la misma etiqueta, data-contexto en el campo o en un elemento que lo rodea pone antes del mensaje de cuál se trata («Identificación oficial: …»). Cuando el que rechaza es el servidor, el título lo dice («No se pudo enviar: revisa 1 respuesta.»). Al corregir el último error el resumen desaparece.",
+   "titulo": "Resumen de errores al inicio, con foco y enlaces",
+   "regla": "Al continuar o enviar con errores aparece un resumen que recibe el foco (role=group, nombrado por su título; sin role=alert, que lo hacía leer dos veces) y enlaza a cada respuesta; cada enlace mide al menos 24 px. El resumen habla de respuestas, no de «campos» («Para continuar, revisa 2 respuestas.»). Si varias respuestas tienen la misma etiqueta, data-contexto en el campo o en un elemento que lo rodea pone antes del mensaje de cuál se trata («Identificación oficial: …»). Cuando el que rechaza es el servidor, el título lo dice («No se pudo enviar: revisa 1 respuesta.»). Al corregir el último error el resumen desaparece.",
    "porque": "Sin resumen, quien usa lector de pantalla no sabe cuántos errores hay ni dónde; sin foco, no se entera.",
    "nivel": "BASE",
    "origen": [

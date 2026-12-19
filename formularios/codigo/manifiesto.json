@@ -91,11 +91,11 @@
     ],
     "tamano": {
       "tokens.css": 8862,
-      "base.css": 6960,
-      "nucleo.css": 21504,
-      "validaciones.config.js": 53011,
+      "base.css": 7153,
+      "nucleo.css": 21728,
+      "validaciones.config.js": 55197,
       "iconos.js": 6047,
-      "formkit.core.js": 79771
+      "formkit.core.js": 83667
     }
   },
   "modulos": [
@@ -184,7 +184,7 @@
       },
       "tamano": {
         "css": 1466,
-        "js": 13067
+        "js": 13922
       }
     },
     {
@@ -352,7 +352,7 @@
       },
       "tamano": {
         "css": 4567,
-        "js": 13773
+        "js": 14235
       }
     },
     {
@@ -863,7 +863,7 @@
       },
       "tamano": {
         "css": 3210,
-        "js": 29075
+        "js": 29562
       }
     },
     {
@@ -892,7 +892,7 @@
       },
       "tamano": {
         "css": 3228,
-        "js": 12739
+        "js": 13175
       }
     },
     {
@@ -1008,5 +1008,5 @@
       }
     }
   ],
-  "generado": "2026-12-02T16:23:47.222Z"
+  "generado": "2026-12-19T04:14:58.313Z"
 }

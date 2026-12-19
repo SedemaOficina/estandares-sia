@@ -1485,3 +1485,60 @@ test('construir --comprobar no reescribe: dice qué derivado se atrasó, y se de
   assert.notEqual(sobra.status, 0);
   assert.match(sobra.stderr, /codigo\/modulos\/tabla\/ tiene archivos que el manifiesto no declara: copia-vieja\.js/);
 });
+
+/* ----- 1.9.0, bloque B (hallazgos del Sistema de acreditaciones de poda) ----- */
+const abrePasos19 = async () => {
+  const p = await nuevaPagina(navegador, PERFILES.escritorio.contexto);
+  await p.goto(`${servidor.url}/${PAGINAS['por-pasos']}`);
+  await p.waitForSelector('form[data-formkit="listo"]');
+  await p.evaluate(() => localStorage.clear());
+  await p.reload(); await p.waitForSelector('form[data-formkit="listo"]');
+  await p.evaluate(() => {
+    window.__anuncios = [];
+    let antes = '';
+    new MutationObserver(() => {
+      const r = document.querySelector('[data-anuncios]');
+      const t = r ? r.textContent : '';
+      if (t && t !== antes) window.__anuncios.push(t);
+      antes = t;
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  return p;
+};
+
+test('«Borrador guardado» se ve en cada guardado pero se anuncia una sola vez (P186)', async () => {
+  const p = await abrePasos19();
+  await llenaSolicitud(p);
+  await p.waitForTimeout(1200);
+  assert.equal(await p.locator('[data-guardado]').getAttribute('aria-live'), 'off', 'el indicador ya no es región viva');
+  const dichos = (await p.evaluate(() => window.__anuncios)).filter((t) => /Borrador guardado/.test(t));
+  assert.equal(dichos.length, 1, `se anuncia una vez: ${dichos.length}`);
+  await p.context().close();
+});
+
+test('el resumen de errores recibe el foco y se lee una vez: grupo con nombre, sin role=alert (P188)', async () => {
+  const p = await abrePasos19();
+  await continuar(p);
+  const r = p.locator('.resumen-errores');
+  assert.equal(await r.getAttribute('role'), 'group');
+  const titulo = await r.getAttribute('aria-labelledby');
+  assert.ok(titulo && await p.locator(`#${titulo}`).count() === 1, 'lo nombra su título');
+  assert.equal(await r.evaluate((x) => x === document.activeElement), true, 'recibe el foco');
+  assert.equal(await p.locator('.resumen-errores[role="alert"]').count(), 0);
+  await p.context().close();
+});
+
+test('al recargar con borrador y recuperarlo, «Atrás» del navegador regresa al paso anterior (P221)', async () => {
+  const p = await abrePasos19();
+  await llenaSolicitud(p); await continuar(p);
+  assert.equal(await pasoVisible(p), 1);
+  await p.waitForTimeout(900);
+  await p.reload(); await p.waitForSelector('form[data-formkit="listo"]'); await p.waitForTimeout(300);
+  const largo = await p.evaluate(() => history.length);
+  await p.click('[data-borrador="recuperar"]'); await p.waitForTimeout(300);
+  assert.equal(await pasoVisible(p), 1, 'recupera el paso donde estaba');
+  assert.equal(await p.evaluate(() => history.length), largo, 'recuperar no agrega otra entrada al historial');
+  await p.goBack(); await p.waitForTimeout(300);
+  assert.equal(await pasoVisible(p), 0, '«Atrás» regresa un paso, no se queda en el mismo');
+  await p.context().close();
+});
