@@ -1,13 +1,13 @@
 {
  "_nota": "Huella del título y el texto de cada regla FRM que geovisores cita, tal como estaba cuando se revisó la cita. La escribe herramientas/citas-formularios.mjs --actualizar después de revisar; no se edita a mano.",
- "revisado": "2026-12-02",
+ "revisado": "2026-12-23",
  "citas": {
   "FRM-30": {
    "huella": "2294fe02278e98af",
    "titulo": "Validaciones por formato: nombre, correo, teléfono de 10 dígitos, CP de 5 dígitos, fecha real (también día/mes/año), hora, numérico, texto, coordenadas, folio, folio fiscal, contraseña"
   },
   "FRM-34": {
-   "huella": "f972bed5db4d43f2",
+   "huella": "7a80336e2f3a5caa",
    "titulo": "Una sola acción principal por pantalla"
   },
   "FRM-38": {

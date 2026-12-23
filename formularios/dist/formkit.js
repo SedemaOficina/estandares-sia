@@ -3699,10 +3699,15 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    ========================================================= */
 (function () {
   'use strict';
-  function abre(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function abre(d) {
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    /* El foco va al título, no a la ✕: con el foco en la ✕, un Enter de más cerraba la ventana (GEO-60). */
+    const t = d.querySelector('.dialogo-titulo');
+    if (t && document.activeElement && document.activeElement.matches('.dialogo-x')) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus(); }
+  }
   function cierra(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
-  /* La ✕ va primero: el navegador enfoca lo primero al abrir, y así el foco
-     queda arriba y no al pie de un diálogo largo. */
+  /* La ✕ va primero en el orden del teclado, arriba; al abrir, el foco va al
+     título (abre), no a la ✕ ni al pie de un diálogo largo. */
   function equis(d, datos) {
     if (d.querySelector(':scope > .dialogo-x')) return;
     const b = document.createElement('button');

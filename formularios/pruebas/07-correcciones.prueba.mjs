@@ -1414,7 +1414,7 @@ test('todo diálogo trae la ✕ arriba y su salida de abajo queda a la vista (P2
     const x = d.locator(':scope > .dialogo-x');
     assert.equal(await x.count(), 1, 'el módulo agrega la ✕');
     assert.equal(await x.getAttribute('aria-label'), 'Cerrar');
-    assert.ok(await x.evaluate((b) => b === document.activeElement), 'el foco inicial queda arriba, en la ✕');
+    assert.ok(await d.locator('.dialogo-titulo').evaluate((t) => t === document.activeElement), 'el foco inicial va al título, no a la ✕ (GEO-60)');
     const [cd, cx] = [await d.boundingBox(), await x.boundingBox()];
     assert.ok(cx.y - cd.y < 30 && cd.x + cd.width - (cx.x + cx.width) < 30, 'la ✕ está en la esquina superior derecha');
     assert.ok(cx.width >= 44 && cx.height >= 44, 'la ✕ mide 44 px');
