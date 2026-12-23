@@ -2255,7 +2255,8 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 .visor-abrir{display:inline-flex;align-items:center;gap:var(--e-1);margin-left:auto}
 .visor-pagina{margin:0;font-size:var(--t-sm);font-weight:var(--peso-medio);color:var(--gris)}
 .visor-hojas{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--e-3);background:var(--linea);border-radius:var(--r-ctrl)}
-.visor-hoja-pdf{margin:0 0 var(--e-4)}
+.visor-hoja-pdf{margin:0 0 var(--e-4);display:flex;flex-direction:column;align-items:center;gap:var(--e-2)}
+.visor-girar-hoja{min-height:var(--objetivo-min)}
 .visor-lienzo{display:block;width:100%;height:auto;margin:0 auto;background:var(--blanco);box-shadow:var(--sombra-lista)}
 /* Visor del navegador, cuando pdf.js no se pudo cargar. */
 .visor-marco{display:block;width:100%;min-height:var(--alto-mapa);height:100%;background:var(--blanco);border:0}

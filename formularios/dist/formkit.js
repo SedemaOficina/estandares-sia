@@ -807,6 +807,8 @@
       visorError: 'No se pudo mostrar el documento aquí. Ábrelo en otra pestaña con el enlace de arriba.',
       visorNavegador: 'Se muestra con el visor del navegador. Si no lo ves completo, ábrelo en otra pestaña con el enlace de arriba.',
       visorHoja: 'Hoja {n} de {total}',
+      visorGirarHoja: 'Girar esta hoja',
+      visorGirarHojaNombre: 'Girar la hoja {n}',
       visorZoom: 'Acercamiento: {zoom}.',
       /* Textos de los módulos que antes estaban escritos en su código: así también se cambian aquí. */
       archRechazoProceso: 'no se pudo procesar el archivo. Intenta de nuevo.',
@@ -5147,7 +5149,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
          <p class="visor-nota" data-visor-nota hidden></p>
        </dialog>
      </div>
+   Cada hoja de un PDF trae «Girar esta hoja» (1.9.2): gira solo esa, para el plano o la tabla
+   que vino de lado en un documento derecho. «Girar» de la barra gira todas.
    Desde código: FormKit.visor.abre({ url, titulo, archivo, tipo, nota }, boton).
+   FormKit.visor.giro() dice cómo quedó: { todas: 0|90|180|270, hojas: { n: grados } }, por ejemplo
+   para guardar el PDF derecho; cada giro avisa con el evento «formkit:visor-giro» en el visor.
    Para una imagen sin extensión en la dirección (blob:), data-visor-tipo="image/png".
    ========================================================= */
 (function (global) {
@@ -5166,7 +5172,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   let listo = false;
   let pdfjs = null;
   let d, hojas, aviso, contador, ancho, cfg, M;
-  let estado = { doc: null, imagen: false, url: '', zoom: AJUSTAR, giro: 0, tarea: 0 };
+  let estado = { doc: null, imagen: false, url: '', zoom: AJUSTAR, giro: 0, giros: {}, tarea: 0 };
   let origen = null;
   let observador = null;
 
@@ -5217,7 +5223,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     for (let n = 1; n <= doc.numPages; n++) {
       const pagina = await doc.getPage(n);
       if (tarea !== estado.tarea) return; /* llegó otro documento u otro acercamiento */
-      const giro = (pagina.rotate + estado.giro) % 360;
+      const giro = (pagina.rotate + estado.giro + (estado.giros[n] || 0)) % 360;
       const medida = pagina.getViewport({ scale: 1, rotation: giro });
       const vista = pagina.getViewport({ scale: ((disponible * factor) / medida.width) * dpr, rotation: giro });
       const lienzo = document.createElement('canvas');
@@ -5232,6 +5238,14 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       /* Sin pie «Hoja n de total»: ya lo dice el contador de la barra, y repetido debajo
          de la hoja confundía. Al lector se lo dice el nombre del lienzo. */
       fig.append(lienzo);
+      /* Girar solo esta hoja (P226): el botón va bajo la hoja y su nombre dice cuál. */
+      const gira = document.createElement('button');
+      gira.type = 'button';
+      gira.className = 'btn-enlace visor-girar-hoja';
+      gira.dataset.visorGirarHoja = String(n);
+      gira.textContent = M.visorGirarHoja;
+      gira.setAttribute('aria-label', FormKit.config.plantilla(M.visorGirarHojaNombre, { n }));
+      fig.append(gira);
       figuras.push(fig);
       await pagina.render({ canvasContext: lienzo.getContext('2d'), viewport: vista }).promise;
     }
@@ -5286,7 +5300,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
        carga sigue en curso, se cierra cuando termine: cerrarla a media carga dejaba «Worker was
        terminated» como error de la página (P220). */
     if (estado.carga) cierra(estado.carga);
-    estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, tarea: estado.tarea + 1 };
+    estado = { doc: null, carga: null, imagen: false, url, zoom: AJUSTAR, giro: 0, giros: {}, tarea: estado.tarea + 1 };
     hojas.replaceChildren();
     contador.textContent = '';
     if (esImagen(tipo, archivo || url)) {
@@ -5323,6 +5337,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     }
   }
 
+  function giro() { return { todas: estado.giro, hojas: Object.fromEntries(Object.entries(estado.giros).filter(([, g]) => g)) }; }
+  function avisaGiro() { d.dispatchEvent(new CustomEvent('formkit:visor-giro', { bubbles: true, detail: giro() })); }
+
   function prepara() {
     if (listo) return Boolean(d);
     listo = true;
@@ -5349,6 +5366,15 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     });
     /* Barra del visor. */
     d.addEventListener('click', (e) => {
+      const h = e.target.closest('[data-visor-girar-hoja]');
+      if (h && estado.doc) {
+        const n = Number(h.dataset.visorGirarHoja);
+        estado.giros[n] = ((estado.giros[n] || 0) + 90) % 360;
+        const foco = n;
+        pinta().then(() => { const otro = hojas.querySelector(`[data-visor-girar-hoja="${foco}"]`); if (otro) otro.focus(); }).catch(() => di(M.visorError));
+        avisaGiro();
+        return;
+      }
       const b = e.target.closest('[data-visor-accion]');
       if (!b) return;
       const a = b.dataset.visorAccion;
@@ -5357,7 +5383,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (a === 'acercar') estado.zoom = Math.min(estado.zoom + 1, ZOOMS.length - 1);
       if (a === 'alejar') estado.zoom = Math.max(estado.zoom - 1, 0);
       if (a === 'ajustar') estado.zoom = AJUSTAR;
-      if (a === 'girar') estado.giro = (estado.giro + 90) % 360;
+      if (a === 'girar') { estado.giro = (estado.giro + 90) % 360; avisaGiro(); }
       repinta();
       if (a !== 'girar') FormKit.anuncia(FormKit.config.plantilla(M.visorZoom, { zoom: `${Math.round(ZOOMS[estado.zoom] * 100)} %` }));
     });
@@ -5371,7 +5397,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
   FormKit.registra('visor', { selector: '[data-visor],[data-visor-url]', fueraDelFormulario: true, iniciar() { prepara(); } });
   document.addEventListener('DOMContentLoaded', prepara);
-  FormKit.visor = { abre, enComputadora: () => prepara() && ancho.matches };
+  FormKit.visor = { abre, giro, enComputadora: () => prepara() && ancho.matches };
 }(window));
 
 

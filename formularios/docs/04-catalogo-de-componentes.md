@@ -61,7 +61,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `tabla` | Tabla de consulta y de captura | OPCIONAL | consulta | — | 4.6 KB | 10.6 KB |
 | `estado` | Etiquetas de estado | OPCIONAL | retroalimentacion | — | 2.0 KB | 3.4 KB |
 | `archivos` | Carga de archivos y fotografías | RECOMENDADO | archivos | — | 3.1 KB | 29.0 KB |
-| `visor` | Visor de documentos | OPCIONAL | archivos | — | 3.2 KB | 13.5 KB |
+| `visor` | Visor de documentos | OPCIONAL | archivos | — | 3.3 KB | 15.0 KB |
 | `mapa` | Mapa con selección de punto | OPCIONAL | archivos | — | 2.9 KB | 12.8 KB |
 | `enlace-mapa` | Coordenadas desde un enlace de Google Maps | OPCIONAL | archivos | — | — | 8.0 KB |
 | `cascadas` | Campos dependientes en cascada | OPCIONAL | pregunta | — | 538 B | 8.9 KB |

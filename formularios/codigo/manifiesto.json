@@ -93,7 +93,7 @@
       "tokens.css": 9117,
       "base.css": 7153,
       "nucleo.css": 22284,
-      "validaciones.config.js": 55197,
+      "validaciones.config.js": 55287,
       "iconos.js": 6047,
       "formkit.core.js": 84289
     }
@@ -891,8 +891,8 @@
         "js": "codigo/modulos/visor/visor.js"
       },
       "tamano": {
-        "css": 3228,
-        "js": 13843
+        "css": 3347,
+        "js": 15407
       }
     },
     {
@@ -1008,5 +1008,5 @@
       }
     }
   ],
-  "generado": "2026-12-23T02:02:26.159Z"
+  "generado": "2026-12-23T02:11:05.540Z"
 }

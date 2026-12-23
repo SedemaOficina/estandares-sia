@@ -805,6 +805,8 @@
       visorError: 'No se pudo mostrar el documento aquí. Ábrelo en otra pestaña con el enlace de arriba.',
       visorNavegador: 'Se muestra con el visor del navegador. Si no lo ves completo, ábrelo en otra pestaña con el enlace de arriba.',
       visorHoja: 'Hoja {n} de {total}',
+      visorGirarHoja: 'Girar esta hoja',
+      visorGirarHojaNombre: 'Girar la hoja {n}',
       visorZoom: 'Acercamiento: {zoom}.',
       /* Textos de los módulos que antes estaban escritos en su código: así también se cambian aquí. */
       archRechazoProceso: 'no se pudo procesar el archivo. Intenta de nuevo.',

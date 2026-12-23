@@ -1321,3 +1321,25 @@ test('lista con búsqueda y fecha con «Hoy» alinean con su vecino en un rengl�
   assert.deepEqual(p.registro, [], 'consola limpia');
   await p.context().close();
 });
+
+test('el visor gira una sola hoja y dice cómo quedó, para guardar el PDF derecho (P226)', async () => {
+  const p = await abreGuia();
+  await p.click('#m-visor [data-visor-url$=".pdf"]');
+  await p.waitForFunction(() => document.querySelectorAll('#m-visor canvas').length === 2, null, { timeout: 15000 });
+  const forma = () => p.locator('#m-visor canvas').evaluateAll((cs) => cs.map((c) => (c.width > c.height ? 'horizontal' : 'vertical')));
+  assert.deepEqual(await forma(), ['vertical', 'vertical']);
+  await p.evaluate(() => { window.giros = []; document.querySelector('#m-visor [data-visor]').addEventListener('formkit:visor-giro', (e) => window.giros.push(e.detail)); });
+  const boton = p.locator('#m-visor [data-visor-girar-hoja="1"]');
+  assert.equal(await boton.getAttribute('aria-label'), 'Girar la hoja 1', 'cada botón dice qué hoja gira');
+  await boton.click();
+  await p.waitForFunction(() => { const c = document.querySelector('#m-visor canvas'); return c && c.width > c.height; });
+  assert.deepEqual(await forma(), ['horizontal', 'vertical'], 'solo gira la primera hoja');
+  assert.deepEqual(await p.evaluate(() => FormKit.visor.giro()), { todas: 0, hojas: { 1: 90 } });
+  assert.deepEqual(await p.evaluate(() => window.giros), [{ todas: 0, hojas: { 1: 90 } }], 'el giro se avisa con un evento');
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.visorGirarHoja), '1', 'el foco sigue en el botón de esa hoja');
+  await p.click('#m-visor [data-visor-accion="girar"]');
+  await p.waitForFunction(() => { const c = document.querySelectorAll('#m-visor canvas'); return c.length === 2 && c[1].width > c[1].height; });
+  assert.deepEqual(await forma(), ['vertical', 'horizontal'], '«Girar» de la barra gira todas, sumado al giro de la hoja');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
