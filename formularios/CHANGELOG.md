@@ -2,7 +2,7 @@
 
 ## 1.9.2 · 2026-12-22
 
-Tres fallas y una pieza que pidió SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
+Cuatro fallas, una pieza y una indicación que pidió SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
 
 **Un campo oculto ya no se mide con 0 de ancho (P222, FRM-88).** Dentro de un plegable cerrado o de una pregunta condicional, el campo mide 0 de ancho: el núcleo decidía que su texto «no cabe» y lo mandaba al renglón completo, y al abrirse la calculadora de término, «3» y «Horas» salían en dos renglones. Ahora el campo oculto no se decide; se mide al abrirse el `<details>` (evento `toggle`, escuchado en captura) y, tras cualquier cambio, se vuelven a medir todos los campos en renglón, porque el cambio pudo mostrar los que estaban ocultos.
 
@@ -14,7 +14,11 @@ Tres fallas y una pieza que pidió SIGO (Sistema Integral de Gestión de Oficios
 
 **Barra del visor compacta, oscura y solo con iconos (P227).** Como la de un visor de PDF de navegador: nombre del documento, página actual, alejar, porcentaje (que al tocarlo vuelve a 100 %), acercar, girar todas las hojas, abrir en otra pestaña (para descargar o imprimir) y cerrar, todos de 44 px con su nombre para el lector y su `title`. «Girar esta hoja» pasa a un icono sobre la esquina de cada hoja. Iconos nuevos en el catálogo: `i-menos`, `i-girar`, `i-ajustar` (33 en total). Par de contraste nuevo C53 (blanco sobre gris, 4.5). El marcado anterior (`.visor-cabeza`) sigue funcionando.
 
-**Pruebas.** Cuatro casos nuevos en `07-correcciones` (P222, P224, P226, P227) y uno en `08-auditoria` (P223, D8), con sus cinco mutaciones.
+**La pregunta «¿Descartar lo capturado?» ocupa todo el ancho (P228).** En la franja del borrador, el aviso de confirmación se encogía a su contenido y quedaba cortado en una columna; dentro de un `.visor-area`, la franja además ocupaba solo la celda del formulario. Ahora la confirmación baja a su propio renglón a todo lo ancho y la franja abarca todas las columnas del área.
+
+**Visor dentro de un marco (P229).** El contrato del visor dice cómo mostrar un formulario con visor dentro de otra página: el marco mide el alto de la pantalla y se desplaza por dentro, para que el visor quede fijo con `position:sticky`. SIGO seguía el desplazamiento con código y el visor destellaba.
+
+**Pruebas.** Cinco casos nuevos en `07-correcciones` (P222, P224, P226, P227, P228) y uno en `08-auditoria` (P223, D8), con sus seis mutaciones.
 
 ## 1.9.1 · 2026-12-19
 

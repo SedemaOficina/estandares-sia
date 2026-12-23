@@ -4,11 +4,17 @@
    1024 px, columna fija junto a lo que se revisa (.visor-area). Las hojas
    del PDF van una debajo de otra; el acercamiento lo da data-zoom.
    Depende de: nucleo.css. Bloques: componentes → estados → adaptaciones.
+   Dentro de un marco (iframe) de otra página, el marco mide el alto de la
+   pantalla y se desplaza por dentro, para que funcione el sticky (P229): un
+   marco que crece con su contenido obliga a seguir el desplazamiento con
+   código, y el visor destella y deja blanco al final.
    ========================================================= */
 
 /* @bloque componentes */
 
 .visor-area{display:grid;gap:var(--e-5)}
+/* La franja del borrador abarca todas las columnas: dentro del área no ocupa la celda del formulario (P228). */
+.visor-area > .franja{grid-column:1 / -1}
 .visor{
   flex-direction:column;
   width:100%;

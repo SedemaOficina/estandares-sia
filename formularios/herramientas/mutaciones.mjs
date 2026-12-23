@@ -75,7 +75,8 @@ export const MUTACIONES = [
   { id: '1.9.2 clases', que: 'auditar-campos deja de avisar de una clase de módulo mal escrita (P223)', archivo: 'herramientas/auditar-campos.mjs', de: 'if (!c || vistas.has(c) || !esDeModulo(c)', a: 'if (true || !c || vistas.has(c) || !esDeModulo(c)', prueba: [P08, 'P223'] },
   { id: '1.9.2 fila', que: 'La lista con búsqueda vuelve a caer fuera de la fila del control en un renglón (P224)', archivo: 'codigo/modulos/combo/combo.css', de: '.combo{grid-row:3}', a: '.combo{}', prueba: [P07, 'P224'] },
   { id: '1.9.2 hoja', que: 'El visor vuelve a girar todas las hojas e ignora el giro de una sola (P226)', archivo: 'codigo/modulos/visor/visor.js', de: ' + (estado.giros[n] || 0)) % 360;', a: ') % 360;', prueba: [P07, 'P226'] },
-  { id: '1.9.2 barra', que: 'El giro de cada hoja vuelve a un renglón aparte, debajo de la hoja (P227)', archivo: 'codigo/modulos/visor/visor.css', de: '.visor-girar-hoja{position:absolute;', a: '.visor-girar-hoja{', prueba: [P07, 'P227'] }
+  { id: '1.9.2 barra', que: 'El giro de cada hoja vuelve a un renglón aparte, debajo de la hoja (P227)', archivo: 'codigo/modulos/visor/visor.css', de: '.visor-girar-hoja{position:absolute;', a: '.visor-girar-hoja{', prueba: [P07, 'P227'] },
+  { id: '1.9.2 franja', que: 'La confirmación de descartar el borrador vuelve a encogerse en una columna (P228)', archivo: 'codigo/css/nucleo.css', de: '.franja [data-borrador-confirma]{flex:1 1 100%;margin:0}', a: '', prueba: [P07, 'P228'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

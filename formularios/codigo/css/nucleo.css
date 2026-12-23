@@ -324,6 +324,9 @@
   box-shadow:inset 0 var(--b-3) 0 var(--dorado);
 }
 .franja-texto{flex:1 1 var(--ancho-tarjeta-min);font-size:var(--t-md)}
+/* La pregunta «¿Descartar lo capturado?» baja a su propio renglón a todo lo ancho (P228): como un elemento más de
+   la franja se encogía a su contenido y quedaba cortada en una columna. */
+.franja [data-borrador-confirma]{flex:1 1 100%;margin:0}
 
 /* Anuncio de estado de envío (error de red, plazo vencido): recibe el foco. */
 .estado-envio{margin-top:var(--e-4)}

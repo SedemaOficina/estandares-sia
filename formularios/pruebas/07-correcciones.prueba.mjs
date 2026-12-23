@@ -1350,6 +1350,21 @@ test('el visor lleva una sola barra de iconos con nombre, y el giro de cada hoja
   await p.context().close();
 });
 
+test('la pregunta «¿Descartar lo capturado?» ocupa todo el ancho de la franja (P228)', async () => {
+  const p = await abrePagina(navegador, servidor.url, PAGINAS['una-pagina'], { contexto: PERFILES.escritorio.contexto });
+  await p.click('[data-toggle]'); await p.waitForTimeout(900);
+  await p.reload(); await p.waitForSelector('form[data-formkit="listo"]');
+  await p.click('[data-borrador="descartar"]');
+  const [franja, pregunta] = await p.evaluate(() => {
+    const f = document.querySelector('[data-franja-borrador]'), c = document.querySelector('[data-borrador-confirma]');
+    const cs = getComputedStyle(f);
+    return [f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), c.getBoundingClientRect().width];
+  });
+  assert.ok(pregunta >= franja - 1, `la pregunta mide lo que el interior de la franja: ${Math.round(pregunta)} de ${Math.round(franja)} px`);
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
 test('el visor gira una sola hoja y dice cómo quedó, para guardar el PDF derecho (P226)', async () => {
   const p = await abreGuia();
   await p.click('#m-visor [data-visor-url$=".pdf"]');
