@@ -16,6 +16,7 @@
    Orden fijo de bloques: variables → base → estructura → componentes →
    estados → utilidades → @media. Un selector, una declaración.
    La zona «DEMO» (al final) NO forma parte del estándar.
+   v1.5: los submenús llevan su propio globito de pendientes (badge en el hijo).
    v1.5: la barra plegada se abre al pasar el ratón (CONFIG.abrirAlPasar) y empuja el contenido
    v1.4: variables y trazo alineados con tokens.css y .icono del Estándar
    de formularios 1.8.0. Los íconos de navegación son PROPUESTA de ampliación
@@ -192,6 +193,7 @@ body {
 .sb-sub {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 40px;
   padding: 4px 12px;
   font-size: 15px;
@@ -674,7 +676,8 @@ body {
    TABLA ÚNICA DE NAVEGACIÓN (elemento → condición)
    Es lo único que se edita por proyecto. Todo lo demás es el estándar.
    - roles: quién lo ve. El SERVIDOR revalida cada ruta igual.
-   - badge / urgentes: pendientes y, de ellos, los atrasados.
+   - badge / urgentes: pendientes y, de ellos, los atrasados. Un hijo también lleva badge (v1.5):
+     el conteo va en su globito, nunca entre paréntesis en el texto ni con número de paso.
    - hijos: máximo un nivel de submenú.
    - Nombres: 1–3 palabras, sustantivo primero, iguales en todos los perfiles.
    ===================================================================== */
@@ -791,7 +794,7 @@ const CONFIG = {
                   `${svg(i.icono,'icono')}<span class="sb-texto">${esc(i.texto)}${aviso(i)}</span>${insignia(i)}` +
                   `${svg('chevron','sb-chevron')}</button>` +
                   `<ul class="sb-sublista" id="sb-sub-${i.id}"${activoPadre ? '' : ' hidden'}>` +
-                  hijos.map(h => `<li><a class="sb-sub" href="${h.href}"${ruta === h.href ? ' aria-current="page"' : ''}>${esc(h.texto)}</a></li>`).join('') +
+                  hijos.map(h => `<li><a class="sb-sub" href="${h.href}"${ruta === h.href ? ' aria-current="page"' : ''}><span class="sb-texto">${esc(h.texto)}</span>${insignia(h)}</a></li>`).join('') +
                   `</ul></li>`;
         } else {
           html += `<li><a class="sb-item" href="${i.href}" data-etiqueta="${esc(i.texto)}"${ruta === i.href ? ' aria-current="page"' : ''}>` +

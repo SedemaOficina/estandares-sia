@@ -115,6 +115,7 @@ Cada par de la tabla es un uso real del estándar: el texto sobre el fondo donde
 | N22 | `--blanco` #FFFFFF | `--gris` #55585A | 7.17:1 | 3:1 | cumple | Icono de la marca del resultado «terminado» |
 | N23 | `--blanco` #FFFFFF | `--azul` #1A56A8 | 7.14:1 | 3:1 | cumple | Icono de la marca del resultado «en marcha» |
 | N24 | `--azul` #1A56A8 | `--blanco` #FFFFFF | 7.14:1 | 3:1 | cumple | Filete del resultado «en marcha» |
+| C53 | `--blanco` #FFFFFF | `--gris` #55585A | 7.17:1 | 4.5:1 | cumple | Barra del visor: nombre, hoja, acercamiento, iconos y anillo de foco (P227) |
 <!-- contraste:fin -->
 
 ## 3. Tipografía

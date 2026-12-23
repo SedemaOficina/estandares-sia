@@ -552,5 +552,12 @@ window.GUIA_PARES = [
   "fondo": "--blanco",
   "minimo": 3,
   "donde": "Filete del resultado «en marcha»"
+ },
+ {
+  "id": "C53",
+  "texto": "--blanco",
+  "fondo": "--gris",
+  "minimo": 4.5,
+  "donde": "Barra del visor: nombre, hoja, acercamiento, iconos y anillo de foco (P227)"
  }
 ];

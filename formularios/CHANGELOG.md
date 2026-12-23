@@ -12,7 +12,9 @@ Tres fallas y una pieza que pidió SIGO (Sistema Integral de Gestión de Oficios
 
 **El visor gira una sola hoja (P226).** Cada hoja de un PDF trae «Girar esta hoja» (con nombre «Girar la hoja N» para el lector): el plano o la tabla que vino de lado se endereza sin girar el resto; «Girar» de la barra sigue girando todas. `FormKit.visor.giro()` y el evento `formkit:visor-giro` dicen cómo quedó, para que el sistema guarde el PDF derecho. Mensajes nuevos: `visorGirarHoja` y `visorGirarHojaNombre`.
 
-**Pruebas.** Tres casos nuevos en `07-correcciones` (P222, P224, P226) y uno en `08-auditoria` (P223, D8), con sus cuatro mutaciones.
+**Barra del visor compacta, oscura y solo con iconos (P227).** Como la de un visor de PDF de navegador: nombre del documento, página actual, alejar, porcentaje (que al tocarlo vuelve a 100 %), acercar, girar todas las hojas, abrir en otra pestaña (para descargar o imprimir) y cerrar, todos de 44 px con su nombre para el lector y su `title`. «Girar esta hoja» pasa a un icono sobre la esquina de cada hoja. Iconos nuevos en el catálogo: `i-menos`, `i-girar`, `i-ajustar` (33 en total). Par de contraste nuevo C53 (blanco sobre gris, 4.5). El marcado anterior (`.visor-cabeza`) sigue funcionando.
+
+**Pruebas.** Cuatro casos nuevos en `07-correcciones` (P222, P224, P226, P227) y uno en `08-auditoria` (P223, D8), con sus cinco mutaciones.
 
 ## 1.9.1 · 2026-12-19
 

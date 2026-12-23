@@ -1322,6 +1322,34 @@ test('lista con búsqueda y fecha con «Hoy» alinean con su vecino en un rengl�
   await p.context().close();
 });
 
+test('el visor lleva una sola barra de iconos con nombre, y el giro de cada hoja va sobre la hoja (P227)', async () => {
+  const p = await abreGuia();
+  await p.click('#m-visor [data-visor-url$=".pdf"]');
+  await p.waitForFunction(() => document.querySelectorAll('#m-visor canvas').length === 2, null, { timeout: 15000 });
+  const iconos = await p.locator('#m-visor .visor-barra .visor-icono:visible').evaluateAll((bs) => bs.map((b) => {
+    const r = b.getBoundingClientRect();
+    return { nombre: b.getAttribute('aria-label'), ancho: r.width, alto: r.height };
+  }));
+  assert.ok(iconos.length >= 5, 'alejar, ajustar, acercar, girar y abrir');
+  for (const i of iconos) {
+    assert.ok(i.nombre, 'cada icono dice qué hace');
+    assert.ok(i.ancho >= 44 && i.alto >= 44, `«${i.nombre}» mide al menos 44 px`);
+  }
+  const dentro = await p.evaluate(() => {
+    const b = document.querySelector('#m-visor [data-visor-girar-hoja="1"]').getBoundingClientRect();
+    const h = document.querySelector('#m-visor canvas').getBoundingClientRect();
+    return b.top >= h.top && b.bottom <= h.bottom && b.right <= h.right + 1;
+  });
+  assert.equal(dentro, true, '«Girar esta hoja» va sobre la esquina de la hoja, no en un renglón aparte');
+  await p.click('#m-visor [data-visor-accion="acercar"]');
+  await p.waitForFunction(() => document.querySelector('#m-visor [data-visor-hojas]').dataset.zoom === '125');
+  await p.click('#m-visor [data-visor-accion="ajustar"]');
+  await p.waitForFunction(() => document.querySelector('#m-visor [data-visor-hojas]').dataset.zoom === '100');
+  assert.equal((await p.locator('#m-visor [data-visor-zoom]').textContent()).trim(), '100 %', 'el «100 %» de la barra ajusta al ancho');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
 test('el visor gira una sola hoja y dice cómo quedó, para guardar el PDF derecho (P226)', async () => {
   const p = await abreGuia();
   await p.click('#m-visor [data-visor-url$=".pdf"]');
