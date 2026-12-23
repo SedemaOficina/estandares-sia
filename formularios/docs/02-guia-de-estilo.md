@@ -115,6 +115,13 @@ Cada par de la tabla es un uso real del estándar: el texto sobre el fondo donde
 | N22 | `--blanco` #FFFFFF | `--gris` #55585A | 7.17:1 | 3:1 | cumple | Icono de la marca del resultado «terminado» |
 | N23 | `--blanco` #FFFFFF | `--azul` #1A56A8 | 7.14:1 | 3:1 | cumple | Icono de la marca del resultado «en marcha» |
 | N24 | `--azul` #1A56A8 | `--blanco` #FFFFFF | 7.14:1 | 3:1 | cumple | Filete del resultado «en marcha» |
+| C53 | `--blanco` #FFFFFF | `--gris` #55585A | 7.17:1 | 4.5:1 | cumple | Barra del visor: nombre, hoja, acercamiento, iconos y anillo de foco (P227) |
+| C54 | `--blanco` #FFFFFF | `--ok` #1B6B43 | 6.50:1 | 4.5:1 | cumple | Botón de confirmar relleno (.btn-confirma) |
+| C55 | `--blanco` #FFFFFF | `--ok-txt` #145032 | 9.45:1 | 4.5:1 | cumple | Botón de confirmar relleno al pasar el cursor |
+| C56 | `--ok-txt` #145032 | `--ok-bg` #F1F8F4 | 8.76:1 | 4.5:1 | cumple | Botón de confirmar suave (.btn-confirma-suave) |
+| C57 | `--error-txt` #8C1D18 | `--error-bg` #FDF3F2 | 8.37:1 | 4.5:1 | cumple | Botón de peligro suave (.btn-peligro-suave) |
+| C58 | `--azul` #1A56A8 | `--azul-cl` #EEF3FA | 6.41:1 | 4.5:1 | cumple | Botón de regresar suave (.btn-regreso-suave) |
+| C59 | `--texto` #2B2D2E | `--aviso-bg` #F7F8F9 | 13.01:1 | 4.5:1 | cumple | Botón neutro suave (.btn-neutro-suave) |
 <!-- contraste:fin -->
 
 ## 3. Tipografía

@@ -1,5 +1,35 @@
 # Historial de cambios
 
+## 1.9.2 · 2026-12-22
+
+Seis fallas, tres piezas (una de ellas, el módulo «ocr») y una indicación que pidió SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
+
+**Un campo oculto ya no se mide con 0 de ancho (P222, FRM-88).** Dentro de un plegable cerrado o de una pregunta condicional, el campo mide 0 de ancho: el núcleo decidía que su texto «no cabe» y lo mandaba al renglón completo, y al abrirse la calculadora de término, «3» y «Horas» salían en dos renglones. Ahora el campo oculto no se decide; se mide al abrirse el `<details>` (evento `toggle`, escuchado en captura) y, tras cualquier cambio, se vuelven a medir todos los campos en renglón, porque el cambio pudo mostrar los que estaban ocultos.
+
+**`auditar-campos` avisa de una clase de módulo mal escrita (D8, P223).** La calculadora usaba `acordeon` y `acordeon-titulo`, que no existen (el módulo acordeón usa `plegable`): se veía como texto suelto y ni axe ni el navegador lo dicen. D8 marca cada clase con nombre de módulo del estándar (`acordeon`, `combo-…`) que no definen sus hojas, ni el contrato HTML de sus comentarios, ni sus scripts, ni las hojas y estilos de la propia página.
+
+**La lista con búsqueda y la fecha con «Hoy» alinean en un renglón (P224).** La subrejilla del núcleo pone `.control`, `.select` y `.control-grupo` en la fila del control, pero no `.combo` ni `.fecha-grupo`: junto a un campo con ayuda, la caja de Institución quedaba unos 120 px más abajo que la de Cargo. Ahora `combo.css` y `fecha.css` los ponen en esa fila (dentro de `@supports`, como el núcleo).
+
+**El visor gira una sola hoja (P226).** Cada hoja de un PDF trae «Girar esta hoja» (con nombre «Girar la hoja N» para el lector): el plano o la tabla que vino de lado se endereza sin girar el resto; «Girar» de la barra sigue girando todas. `FormKit.visor.giro()` y el evento `formkit:visor-giro` dicen cómo quedó, para que el sistema guarde el PDF derecho. Mensajes nuevos: `visorGirarHoja` y `visorGirarHojaNombre`.
+
+**Barra del visor compacta, oscura y solo con iconos (P227).** Como la de un visor de PDF de navegador: nombre del documento, página actual, alejar, porcentaje (que al tocarlo vuelve a 100 %), acercar, girar todas las hojas, abrir en otra pestaña (para descargar o imprimir) y cerrar, todos de 44 px con su nombre para el lector y su `title`. «Girar esta hoja» pasa a un icono sobre la esquina de cada hoja. Iconos nuevos en el catálogo: `i-menos`, `i-girar`, `i-ajustar` (33 en total). Par de contraste nuevo C53 (blanco sobre gris, 4.5). El marcado anterior (`.visor-cabeza`) sigue funcionando.
+
+**La pregunta «¿Descartar lo capturado?» ocupa todo el ancho (P228).** En la franja del borrador, el aviso de confirmación se encogía a su contenido y quedaba cortado en una columna; dentro de un `.visor-area`, la franja además ocupaba solo la celda del formulario. Ahora la confirmación baja a su propio renglón a todo lo ancho y la franja abarca todas las columnas del área.
+
+**Visor dentro de un marco (P229).** El contrato del visor dice cómo mostrar un formulario con visor dentro de otra página: el marco mide el alto de la pantalla y se desplaza por dentro, para que el visor quede fijo con `position:sticky`. SIGO seguía el desplazamiento con código y el visor destellaba.
+
+**El primer clic después de corregir un error ya no se pierde (P230).** Con el resumen de errores a la vista, se elegía el último dato de una lista y, sin salir del campo, se pulsaba el botón: el campo validaba al perder el foco, el resumen se quitaba, el botón subía entre que se oprimía y se soltaba, y el clic caía en vacío. Había que pulsar dos veces («Avisar que una parte le toca a otra área», en SIGO). Ahora, mientras se está pulsando, el resumen espera y se quita después del clic.
+
+**Todo diálogo trae la ✕ arriba y su salida de abajo queda a la vista (P231).** Unos diálogos se cerraban con «Cerrar» al pie, que en uno largo obligaba a bajar, y el visor con una ✕ arriba. Ahora el módulo modal agrega a cada `dialog.dialogo` una ✕ arriba a la derecha (`.dialogo-x`, 44 px, nombre «Cerrar», mensaje `dialogoCerrar`), y en las confirmaciones la ✕ equivale a «Volver sin cambios». Como va primero, el foco inicial queda arriba y no al pie. El pie (`.dialogo-acciones`, `.dialogo-cierre`) queda fijo abajo en los diálogos largos. Si el HTML ya trae su `.dialogo-x`, se respeta.
+
+**Botones suaves por lo que hacen (P232).** En SIGO todo era guinda y editar, anular o devolver se distinguían solo por el texto. Para un renglón o una ficha con varias acciones hay variantes suaves: `.btn-confirma-suave` (recibir, recuperar), `.btn-peligro-suave` (anular, cancelar), `.btn-regreso-suave` (devolver, reabrir, deshacer) y `.btn-neutro-suave` (editar o corregir un dato); ver e imprimir siguen como enlace-botón. Si la acción principal confirma lo recibido, su botón relleno puede ser verde (`.btn-confirma`). FRM-34 lo dice; pares de contraste nuevos C54 a C59.
+
+**El botón para elegir archivos dice en su nombre todo lo que se ve (P233).** El límite («Un archivo de hasta 100 MB») se veía en el botón pero no estaba en su nombre accesible, y quien usa control por voz no podía nombrarlo (axe, `label-content-name-mismatch`; lo encontró la auditoría de SIGO). Ahora el nombre incluye la etiqueta, el texto y el límite.
+
+**Copiar texto de un PDF escaneado: módulo nuevo «ocr» (P234).** En SIGO, los oficios llegan escaneados y su número o sus párrafos no se podían copiar. El módulo, opcional y sobre el visor, agrega a la barra «Copiar texto de una zona»: se dibuja un recuadro sobre la hoja (o «Toda la hoja N», sin dibujar) y Tesseract.js reconoce el texto en el mismo equipo, sin servicios externos. La zona se vuelve a pintar a 300 ppp con el giro que se ve (a la resolución de pantalla el reconocimiento falla), y el texto queda en un cuadro editable con la advertencia de revisarlo. Se carga al primer uso (unos 14 MB). Bibliotecas nuevas en `vendor/`, del registro de npm con su suma: tesseract.js 7.0.0 y tesseract.js-core 7.0.0 (Apache-2.0) y el modelo de español @tesseract.js-data/spa 1.0.0 (MIT). `FormKit.visor.documento()` da el PDF que se ve. Icono nuevo `i-texto` (34 en total); configuración `FORMKIT_CONFIG.ocr`; 20 mensajes `ocr…`; evento `formkit:ocr-texto`.
+
+**Pruebas.** Diez casos nuevos en `07-correcciones` (P222, P224, P226, P227, P228, P230, P231, P232, P233 y P234) y uno en `08-auditoria` (P223, D8), con sus doce mutaciones. Página nueva de prueba: `pruebas/paginas/pulsacion.html`.
+
 ## 1.9.1 · 2026-12-19
 
 **El servidor aplica el mismo total que el navegador a un campo de un archivo (P154).** La 1.9.0 hizo que, con `data-max="1"` y sin `data-total-mb`, el navegador tomara como total el máximo por archivo; `validar.mjs` seguía aplicando los 25 MB por omisión y rechazaba lo que el navegador ya había aceptado (un PDF de 26 MB en un campo de 30 MB). Ahora los dos aplican la misma regla.

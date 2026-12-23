@@ -1,7 +1,9 @@
-# Estándar de barra lateral de navegación SEDEMA · v1.4 (2026-12-16)
+# Estándar de barra lateral de navegación SEDEMA · v1.5 (2026-12-22)
 
 Referencia de implementación: `sidebar-sedema.html` (CSS + sprite + motor JS + tabla `MENU`). Se prueba abriéndola en el navegador.
 Alcance: escritorio, lado izquierdo; comportamiento en pantallas angostas en §8.
+
+**Cambios v1.5** (pedido del responsable, 22/12/2026, en SIGO): la barra plegada se abre al pasar el ratón sobre ella y se pliega al salir (`CONFIG.abrirAlPasar`, §6); abierta así, empuja el contenido en vez de taparlo. El botón de plegar se conserva. Con el teclado y en pantallas táctiles no cambia nada.
 
 **Cambios v1.4** (alineación con el Estándar de formularios del SIA 1.8.0, leído de `SedemaOficina/estandares-sia`): las variables de la barra pasan a los tokens de `tokens.css` (`--guinda`, `--gris`, `--foco`, `--r-ctrl`, `--objetivo-min`, `--icono`, `--pend*`…); trazo de íconos de 2 px y clase `.icono`; tipografías autoalojadas (sin CDN, FRM-77); la urgencia pasa de rojo a ámbar + palabra (D14); íconos de navegación como propuesta de ampliación del sprite (D13). Anchos y capa de la barra se proponen como tokens nuevos.
 
@@ -94,6 +96,7 @@ Cada proyecto declara en `CONFIG` su **perfil de uso** (`uso`) y el **tipo de ca
 
 - **Preferencia:** el botón de plegar la cambia en cualquier ancho, pero **solo desde 1600 px se recuerda**, y una por tipo de pantalla (`{bandeja, trabajo}` en `localStorage`, con `try/catch`: en Apps Script puede estar bloqueado y entonces rige el valor por defecto).
 - **Por qué:** una columna fija de 264 px desborda tablas y visores entre 1280 y 1440 px (problema real de acreditaciones). NN/g admite el riel de íconos como arranque solo en sistemas de **uso diario**; en uso ocasional la persona no aprende el significado de los íconos.
+- **Abrir al pasar (v1.5, `CONFIG.abrirAlPasar`, activo por omisión):** con ratón (`hover: hover` y `pointer: fine`) y desde 1024 px, la barra plegada se abre a los 200 ms de entrar el puntero (cruzarla de prisa no la abre) y se pliega 300 ms después de salir, solo si la abrió el ratón. Abierta así, **empuja** el contenido también en uso diario de 1024 a 1599 px, para que la pantalla se ajuste y nada quede debajo. No cambia el teclado, la preferencia guardada ni las pantallas táctiles. Un proyecto la apaga con `abrirAlPasar: false`.
 - Plegada, un ítem con submenú **expande** la barra y lo abre. Las etiquetas emergentes aparecen con el puntero y con el foco de teclado (no con clic de ratón).
 - **Estado activo, en tres señales a la vez:** barra guinda de 4 px, negritas y fondo tinte `#F7F1F3`.
 

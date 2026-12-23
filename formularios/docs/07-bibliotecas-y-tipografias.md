@@ -9,6 +9,9 @@ Todo lo que el estándar usa y no escribió. Regla: **todo autoalojado** (FRM-77
 | Leaflet | 1.9.4 | BSD-2-Clause | Mapa del módulo `mapa` (sólo si el formulario pide un punto). | Sólo con el módulo `mapa` |
 | leaflet-gesture-handling | 1.2.2 | MIT | Un dedo desplaza la página, dos el mapa; Ctrl + rueda acerca. | Sólo con el módulo `mapa`, que lo carga si Leaflet cargó (su dirección en `FORMKIT_CONFIG.mapa.gestos`); no lleva `<script>` en la página |
 | pdfjs-dist | 4.10.38 | Apache-2.0 | Visor de documentos (módulo `visor`); se carga al abrir el primer PDF, con `isEvalSupported: false`. | Sólo con el módulo `visor` |
+| tesseract.js | 7.0.0 | Apache-2.0 | Copiar texto de un PDF escaneado (módulo `ocr`): reconoce el texto en el mismo equipo; se carga al primer uso. | Sólo con el módulo `ocr` |
+| tesseract.js-core | 7.0.0 | Apache-2.0 | Motor de tesseract.js en WebAssembly, en sus tres variantes (el navegador usa la que admite). | Sólo con el módulo `ocr` |
+| @tesseract.js-data/spa | 1.0.0 | MIT | Modelo de español (variante `best_int`) para el módulo `ocr`. El paquete no trae archivo de licencia: se guarda su README. | Sólo con el módulo `ocr` |
 | axe-core | 4.13.0 | MPL-2.0 | Auditoría de accesibilidad en las pruebas. | **No** (sólo verificación) |
 
 `vendor/MANIFIESTO.json` registra cada archivo con su SHA-256; `node herramientas/vendor.mjs --verificar` comprueba que lo que hay en disco es lo registrado, y `node herramientas/vendor.mjs` lo vuelve a descargar del registro de npm. Las licencias completas están junto a cada biblioteca (`vendor/<paquete>/LICENSE`). Al actualizar una versión: se actualiza `herramientas/vendor.json`, se corre `vendor.mjs`, se revisa el CHANGELOG del paquete y se vuelven a correr las pruebas.

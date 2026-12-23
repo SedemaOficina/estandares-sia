@@ -21,6 +21,10 @@
      D7 · una casilla de consentimiento (aviso de privacidad, «acepto») o de
           «No soy un programa automático» lleva data-sin-borrador: se contesta
           en cada visita y no vuelve marcada desde el borrador.
+     D8 · (por página, no por campo) ninguna clase con nombre de módulo del
+          estándar («acordeon», «acordeon-titulo», «combo-…») que no exista en
+          sus hojas: la pieza se vería como texto suelto y ni axe ni el
+          navegador lo dicen (P223, SIGO: «acordeon» en lugar de «plegable»).
    Uso: node herramientas/auditar-campos.mjs [archivo.html …]
         (sin argumentos revisa codigo/plantillas, guia-visual/ejemplos y guia-visual/index.html)
    Sale con 1 si hay hallazgos. No modifica nada.
@@ -41,6 +45,23 @@ const archivos = argumentos.length ? argumentos.map((a) => resolve(a)) : [
   ...readdirSync(resolve(RAIZ, 'guia-visual/ejemplos')).filter((f) => f.endsWith('.html')).map((f) => resolve(RAIZ, 'guia-visual/ejemplos', f)),
   resolve(RAIZ, 'guia-visual/index.html')
 ].filter(existsSync);
+
+/* D8: clases que definen las hojas del estándar y nombres de sus módulos. */
+const MODULOS = JSON.parse(readFileSync(resolve(RAIZ, 'codigo/manifiesto.json'), 'utf8')).modulos.map((m) => m.nombre);
+const clasesDe = (css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+/* Cuentan las clases de las reglas, las del contrato HTML escrito en los comentarios de cada hoja y las que
+   ponen o buscan los scripts del estándar (marcas sin estilo propio, como «escala» o «estado-terminado»). */
+const clasesDeAtributo = (t) => [...t.matchAll(/class=\\?["']([^"'\\]*)/g)].flatMap((x) => x[1].split(/\s+/)).filter(Boolean);
+const clasesDeScript = (t) => [...clasesDeAtributo(t), ...[...t.matchAll(/classList\.(?:add|remove|toggle|contains)\(([^)]*)\)/g)].flatMap((x) => [...x[1].matchAll(/'([\w-]+)'/g)].map((y) => y[1])),
+  ...[...t.matchAll(/['"`][^'"`]*\.([a-z][\w-]*)[^'"`]*['"`]/g)].map((x) => x[1]), ...[...t.matchAll(/className\s*=\s*['"`]([^'"`]*)/g)].flatMap((x) => x[1].split(/\s+/))];
+const carpetasEstandar = [resolve(RAIZ, 'codigo/css'), resolve(RAIZ, 'codigo/js'), ...readdirSync(resolve(RAIZ, 'codigo/modulos')).map((d) => resolve(RAIZ, 'codigo/modulos', d))].filter(existsSync);
+const CLASES_ESTANDAR = new Set(carpetasEstandar.flatMap((d) => readdirSync(d).map((f) => resolve(d, f))).flatMap((f) => {
+  const t = readFileSync(f, 'utf8');
+  if (f.endsWith('.css')) return [...clasesDe(t), ...clasesDeAtributo(t)];
+  if (f.endsWith('.js')) return clasesDeScript(t);
+  return [];
+}));
+const esDeModulo = (c) => MODULOS.some((m) => c === m || c.startsWith(m + '-'));
 
 const atributos = (tag) => { const a = {}; for (const m of tag.matchAll(/\s([a-zA-Z][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) a[m[1]] = m[2] ?? m[3] ?? m[4] ?? ''; return a; };
 const hallazgos = [];
@@ -65,6 +86,18 @@ for (const ruta of archivos) {
   const html = readFileSync(ruta, 'utf8');
   const rel = relative(RAIZ, ruta);
   const re = /<(\w+)([^>]*\sdata-campo="([^"]+)"[^>]*)>/g;
+  /* D8: lo que define la propia página (sus <style> y sus hojas enlazadas que existan) también cuenta. */
+  const propias = new Set([
+    ...[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].flatMap((x) => [...clasesDe(x[1])]),
+    ...[...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)].map((x) => atributos(x[0]).href).filter((h) => h && !/^[a-z]+:/i.test(h))
+      .map((h) => resolve(dirname(ruta), h.split(/[?#]/)[0])).filter(existsSync).flatMap((f) => [...clasesDe(readFileSync(f, 'utf8'))])
+  ]);
+  const vistas = new Set();
+  for (const x of html.matchAll(/\sclass="([^"]*)"/g)) for (const c of x[1].split(/\s+/)) {
+    if (!c || vistas.has(c) || !esDeModulo(c) || CLASES_ESTANDAR.has(c) || propias.has(c)) continue;
+    vistas.add(c);
+    hallazgos.push(`D8 ${rel}:${html.slice(0, x.index).split('\n').length}: la clase «${c}» parece de un módulo del estándar pero ninguna hoja la define; revisa el nombre en el contrato HTML del módulo`);
+  }
   const posiciones = [];
   let m;
   while ((m = re.exec(html))) posiciones.push({ attrs: atributos(m[2]), nombre: m[3], inicio: m.index, fin: m.index + m[0].length, linea: html.slice(0, m.index).split('\n').length });
@@ -102,4 +135,4 @@ for (const ruta of archivos) {
 }
 
 if (hallazgos.length) { console.error(hallazgos.join('\n')); console.error(`\nFALLA · ${hallazgos.length} hallazgo(s) en ${campos} campos de ${archivos.length} archivo(s)`); process.exit(1); }
-console.log(`CORRECTO · ${campos} campos en ${archivos.length} archivo(s): todos declaran uso; los personales, autocompletado y sensibilidad; los formatos, su teclado; ninguna ayuda se repite; los consentimientos no vuelven del borrador`);
+console.log(`CORRECTO · ${campos} campos en ${archivos.length} archivo(s): todos declaran uso; los personales, autocompletado y sensibilidad; los formatos, su teclado; ninguna ayuda se repite; los consentimientos no vuelven del borrador; ninguna clase de módulo mal escrita`);

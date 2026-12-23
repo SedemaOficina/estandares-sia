@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-muestras>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba del clic tras un error</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../codigo/css/tokens.css">
+<link rel="stylesheet" href="../../codigo/css/base.css">
+<link rel="stylesheet" href="../../codigo/css/nucleo.css">
+<link rel="stylesheet" href="../../codigo/modulos/combo/combo.css">
+</head>
+<body>
+<main class="pagina" id="contenido">
+  <h1 class="titulo-pagina">Prueba del clic tras un error</h1>
+  <!-- Página solo para pruebas automáticas: al elegir el último dato de una lista y pulsar el botón, el resumen de errores no debe mover el botón antes del clic (P230). Datos ficticios. -->
+  <form id="formulario" class="tarjeta" data-formkit action="../../api/prueba-230" method="post">
+    <div class="campo" data-campo="area" data-uso="Prueba.">
+      <label class="etiqueta" for="area">Área que debe atenderlo</label>
+      <div class="combo" data-combo data-catalogo="areas"><input class="control" id="area" name="area" type="text" required autocomplete="off"><ul class="combo-lista" hidden></ul></div>
+    </div>
+    <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+    <div class="acciones">
+      <button type="submit" class="btn btn-primario" data-accion="enviar">Avisar a la otra área</button>
+    </div>
+  </form>
+</main>
+<script src="pulsacion-config.js"></script>
+<script src="../../codigo/js/validaciones.config.js"></script>
+<script src="../../codigo/js/iconos.js"></script>
+<script src="../../codigo/js/formkit.core.js"></script>
+<script src="../../codigo/modulos/combo/combo.js"></script>
+</body>
+</html>

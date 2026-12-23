@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../../codigo/css/base.css">
 <link rel="stylesheet" href="../../codigo/css/nucleo.css">
 <link rel="stylesheet" href="../../codigo/modulos/combo/combo.css">
+<link rel="stylesheet" href="../../codigo/modulos/fecha/fecha.css">
 <link rel="stylesheet" href="../../codigo/modulos/archivos/archivos.css">
 </head>
 <body>
@@ -44,6 +45,32 @@
     <div class="campo" data-campo="cp" data-formato="cp" data-uso="Prueba.">
       <label class="etiqueta" for="cp">Código postal</label>
       <div class="combo" data-combo data-libre data-catalogo="codigos"><input class="control control-corto" id="cp" name="cp" type="text" autocomplete="off"><ul class="combo-lista" hidden></ul></div>
+    </div>
+    <!-- Lista con búsqueda y fecha con «Hoy» junto a un campo con ayuda, en un renglón: alinean (P224). -->
+    <div class="fila">
+      <div class="campo" data-campo="cargo_224" data-uso="Prueba.">
+        <label class="etiqueta" for="cargo_224">Cargo</label>
+        <p class="ayuda" id="ay-cargo_224">Como aparece en la firma.</p>
+        <input class="control" id="cargo_224" name="cargo_224" type="text" aria-describedby="ay-cargo_224" autocomplete="off">
+      </div>
+      <div class="campo" data-campo="lista_224" data-uso="Prueba.">
+        <label class="etiqueta" for="lista_224">Institución</label>
+        <div class="combo" data-combo data-libre data-catalogo="codigos"><input class="control" id="lista_224" name="lista_224" type="text" autocomplete="off"><ul class="combo-lista" hidden></ul></div>
+      </div>
+    </div>
+    <div class="fila">
+      <div class="campo" data-campo="nota_224" data-uso="Prueba.">
+        <label class="etiqueta" for="nota_224">Referencia</label>
+        <p class="ayuda" id="ay-nota_224">Número que trae el oficio.</p>
+        <input class="control" id="nota_224" name="nota_224" type="text" aria-describedby="ay-nota_224" autocomplete="off">
+      </div>
+      <div class="campo fecha" data-campo="dia_224" data-formato="fecha-dma" data-uso="Prueba.">
+        <label class="etiqueta" for="dia_224">Fecha</label>
+        <div class="fecha-grupo">
+          <input class="control control-corto" id="dia_224" name="dia_224" type="text" inputmode="numeric" maxlength="10" autocomplete="off">
+          <button type="button" class="btn btn-secundario fecha-hoy" data-hoy>Hoy</button>
+        </div>
+      </div>
     </div>
     <!-- PDF con contraseña (P153). -->
     <div class="campo" data-campo="oficio" data-uso="Prueba." data-max="1" data-extensiones="pdf">

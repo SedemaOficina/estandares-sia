@@ -1,7 +1,7 @@
 /* GENERADO: núcleo + todos los módulos. Para copiar sólo lo que se usa, toma los archivos de codigo/. */
 /* ===== codigo/css/tokens.css ===== */
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.1
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.2
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -597,6 +597,13 @@ a{color:var(--azul)}
    confirmación, el botón que la abre va con contorno (.btn-peligro-contorno). */
 .btn-peligro{background:var(--error);border-color:var(--error);color:var(--blanco)}
 .btn-peligro-contorno{background:var(--blanco);border-color:var(--error);color:var(--error-txt)}
+/* Color por lo que hace el botón (P232, SIGO): en un renglón con varias acciones,
+   la versión suave dice qué hace cada una sin competir con la principal. */
+.btn-confirma{background:var(--ok);border-color:var(--ok);color:var(--blanco)}
+.btn-confirma-suave{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok-txt)}
+.btn-peligro-suave{background:var(--error-bg);border-color:var(--error-bg);color:var(--error-txt)}
+.btn-regreso-suave{background:var(--azul-cl);border-color:var(--azul-cl);color:var(--azul)}
+.btn-neutro-suave{background:var(--aviso-bg);border-color:var(--linea);color:var(--texto)}
 /* Compacto (P192): para las acciones de cada fila de una tabla. En teléfono y en pantalla táctil
    conserva los 44 px; sólo en computadora con ratón baja a --objetivo-compacto. */
 .btn-compacto{width:auto;align-self:center;min-height:var(--objetivo-min);padding:var(--e-1) var(--e-3);font-size:var(--t-sm)}
@@ -711,6 +718,9 @@ a{color:var(--azul)}
   box-shadow:inset 0 var(--b-3) 0 var(--dorado);
 }
 .franja-texto{flex:1 1 var(--ancho-tarjeta-min);font-size:var(--t-md)}
+/* La pregunta «¿Descartar lo capturado?» baja a su propio renglón a todo lo ancho (P228): como un elemento más de
+   la franja se encogía a su contenido y quedaba cortada en una columna. */
+.franja [data-borrador-confirma]{flex:1 1 100%;margin:0}
 
 /* Anuncio de estado de envío (error de red, plazo vencido): recibe el foco. */
 .estado-envio{margin-top:var(--e-4)}
@@ -796,6 +806,11 @@ a{color:var(--azul)}
 .btn-secundario:hover{border-color:var(--gris);color:var(--texto)}
 .btn-peligro:hover{background:var(--error-txt);border-color:var(--error-txt)}
 .btn-peligro-contorno:hover{background:var(--error-bg)}
+.btn-confirma:hover{background:var(--ok-txt);border-color:var(--ok-txt)}
+.btn-confirma-suave:hover{border-color:var(--ok)}
+.btn-peligro-suave:hover{border-color:var(--error)}
+.btn-regreso-suave:hover{border-color:var(--azul)}
+.btn-neutro-suave:hover{border-color:var(--borde)}
 .btn-atras:hover{text-decoration:underline}
 .btn-icono:hover{background:var(--azul-cl);color:var(--azul)}
 .redes-enlace:hover{background:var(--azul-cl);border-color:var(--azul);color:var(--azul)}
@@ -1003,7 +1018,7 @@ a{color:var(--azul)}
 /* =========================================================
    combo.css · Módulo «combo» · nivel RECOMENDADO
    Lista desplegable con búsqueda. Depende de: nucleo.css (.control).
-   Bloques: componentes → estados.
+   Bloques: componentes → estados → adaptaciones.
    ========================================================= */
 
 /* @bloque componentes */
@@ -1045,6 +1060,13 @@ a{color:var(--azul)}
 .combo-opcion:hover,.combo-opcion[aria-selected="true"]{background:var(--azul-cl)}
 .combo-opcion[aria-selected="true"] .combo-nombre{color:var(--azul);font-weight:var(--peso-semi)}
 
+/* @bloque adaptaciones */
+/* En un renglón (.fila) la lista ocupa la fila del control de la subrejilla del núcleo, como .control:
+   sin esto caía en otra fila y quedaba más abajo que el campo vecino (P224, 1.9.2). */
+@supports (grid-template-rows: subgrid){
+  .combo{grid-row:3}
+}
+
 
 /* ===== codigo/modulos/fecha/fecha.css ===== */
 /* =========================================================
@@ -1071,6 +1093,11 @@ a{color:var(--azul)}
   .fecha-grupo{flex-direction:row}
   .fecha-hoy{width:auto}
   .fecha-atajo{flex:0 1 auto}
+}
+
+/* En un renglón (.fila) la fecha con «Hoy» ocupa la fila del control de la subrejilla del núcleo (P224, 1.9.2). */
+@supports (grid-template-rows: subgrid){
+  .fecha-grupo{grid-row:3}
 }
 
 
@@ -1516,14 +1543,17 @@ a{color:var(--azul)}
   color:var(--texto);
 }
 .dialogo::backdrop{background:var(--velo)}
-.dialogo-titulo{margin-top:0;padding-top:0;border-top:0}
-.dialogo-acciones{margin-top:var(--e-5)}
+.dialogo-titulo{margin-top:0;padding-top:0;padding-right:var(--objetivo-min);border-top:0}
+/* La ✕ de arriba a la derecha, en todos los diálogos (P231). */
+.dialogo-x{position:absolute;top:var(--e-3);right:var(--e-3);color:var(--gris)}
+/* La salida de abajo queda a la vista aunque el contenido sea largo. */
+.dialogo-acciones{margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
 /* Confirmación: qué pasará, en lista, y si no se puede deshacer, con icono y palabras. */
 .dialogo-consecuencias-titulo{margin-top:var(--e-4);font-weight:var(--peso-semi)}
 .dialogo-consecuencias{margin:var(--e-2) 0 0 var(--e-5);font-size:var(--t-md);list-style:disc}
 .dialogo-consecuencias li{padding:var(--e-1) 0}
 .dialogo-irreversible{display:flex;align-items:center;gap:var(--e-2);margin-top:var(--e-4);font-weight:var(--peso-semi);color:var(--error-txt)}
-.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5)}
+.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
 
 /* Aviso en línea antes del diálogo de privacidad. */
 .priv{margin:var(--e-1) 0 var(--e-4);padding:var(--e-4);background:var(--blanco);border:var(--b-1) solid var(--linea);border-radius:var(--r-caja)}
@@ -1543,6 +1573,8 @@ a{color:var(--azul)}
     border-radius:var(--r-caja);
     box-shadow:none;
   }
+  .dialogo-acciones,
+  .dialogo-cierre{bottom:calc(-1 * var(--e-6));padding-bottom:var(--e-6);margin-bottom:calc(-1 * var(--e-6))}
 }
 
 
@@ -2212,47 +2244,62 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
    1024 px, columna fija junto a lo que se revisa (.visor-area). Las hojas
    del PDF van una debajo de otra; el acercamiento lo da data-zoom.
    Depende de: nucleo.css. Bloques: componentes → estados → adaptaciones.
+   Dentro de un marco (iframe) de otra página, el marco mide el alto de la
+   pantalla y se desplaza por dentro, para que funcione el sticky (P229): un
+   marco que crece con su contenido obliga a seguir el desplazamiento con
+   código, y el visor destella y deja blanco al final.
    ========================================================= */
 
 /* @bloque componentes */
 
 .visor-area{display:grid;gap:var(--e-5)}
+/* La franja del borrador abarca todas las columnas: dentro del área no ocupa la celda del formulario (P228). */
+.visor-area > .franja{grid-column:1 / -1}
 .visor{
   flex-direction:column;
-  gap:var(--e-2);
   width:100%;
   max-width:none;
   height:100dvh;
   max-height:none;
   margin:0;
-  padding:var(--e-4);
-  background:var(--blanco);
+  padding:0;
+  overflow:hidden;
+  background:var(--linea);
   border:0;
   color:var(--texto);
 }
 .visor::backdrop{background:var(--velo)}
-.visor-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--e-3)}
-.visor-nombre{min-width:0}
-.visor-titulo{margin:0;font-family:var(--fuente-titulo);font-size:var(--t-md);font-weight:var(--peso-semi);line-height:var(--interlineado-titulo);color:var(--guinda)}
-.visor-archivo{margin:0;font-size:var(--t-xs);color:var(--gris);overflow-wrap:anywhere}
-.visor-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e-2)}
-/* En la barra, los botones van a la medida de su texto, también en teléfono. */
+/* Una sola barra oscura sobre el documento (P227): nombre, hoja y los iconos que se usan. */
+.visor-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--e-1) var(--e-3);padding:var(--e-1) var(--e-2) var(--e-1) var(--e-4);background:var(--gris);color:var(--blanco)}
+.visor-nombre{flex:1 1 100%;min-width:0}
+.visor-titulo{margin:0;overflow:hidden;font-family:var(--fuente-titulo);font-size:var(--t-sm);font-weight:var(--peso-semi);line-height:var(--interlineado-compacto);color:var(--blanco);text-overflow:ellipsis;white-space:nowrap}
+.visor-archivo{margin:0;overflow:hidden;font-size:var(--t-xs);color:var(--blanco);text-overflow:ellipsis;white-space:nowrap}
+.visor-pagina{margin:0;font-size:var(--t-sm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.visor-controles{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}
+.visor-icono{display:inline-flex;align-items:center;justify-content:center;width:var(--objetivo-min);height:var(--objetivo-min);padding:0;background:transparent;border:0;border-radius:var(--r-ctrl);color:var(--blanco);cursor:pointer}
+.visor-icono.visor-zoom{width:auto;min-width:var(--e-9);padding:0 var(--e-1);font-size:var(--t-xs);font-variant-numeric:tabular-nums}
+/* Barra anterior a la 1.9.2 (botones con texto): sigue funcionando. */
+.visor-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--e-3);padding:var(--e-3) var(--e-4) 0;background:var(--blanco)}
 .visor-barra .btn{width:auto;min-width:var(--objetivo-min)}
 .visor-paso{font-size:var(--t-lg);line-height:var(--interlineado-compacto)}
-.visor-zoom{min-width:var(--e-9);font-size:var(--t-sm);font-variant-numeric:tabular-nums;text-align:center}
-.visor-abrir{display:inline-flex;align-items:center;gap:var(--e-1);margin-left:auto}
-.visor-pagina{margin:0;font-size:var(--t-sm);font-weight:var(--peso-medio);color:var(--gris)}
-.visor-hojas{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--e-3);background:var(--linea);border-radius:var(--r-ctrl)}
-.visor-hoja-pdf{margin:0 0 var(--e-4)}
+.visor-abrir{display:inline-flex;align-items:center;gap:var(--e-1);margin-left:auto;color:var(--blanco)}
+.visor-aviso{margin:var(--e-2)}
+.visor-hojas{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--e-3);background:var(--linea)}
+.visor-hoja-pdf{position:relative;margin:0 0 var(--e-4)}
+/* Girar una hoja: icono sobre la esquina de la hoja, no un renglón aparte. */
+.visor-girar-hoja{position:absolute;top:var(--e-1);right:var(--e-1);background:var(--velo)}
 .visor-lienzo{display:block;width:100%;height:auto;margin:0 auto;background:var(--blanco);box-shadow:var(--sombra-lista)}
 /* Visor del navegador, cuando pdf.js no se pudo cargar. */
 .visor-marco{display:block;width:100%;min-height:var(--alto-mapa);height:100%;background:var(--blanco);border:0}
-.visor-nota{margin:0;font-size:var(--t-xs)}
+.visor-nota{margin:0;padding:var(--e-2) var(--e-4);font-size:var(--t-xs);background:var(--blanco)}
 
 /* @bloque estados */
 
 .visor[open]{display:flex}
-.visor-hojas:focus-visible{outline:var(--foco-ancho) solid var(--foco);outline-offset:var(--foco-sep)}
+.visor-hojas:focus-visible{outline:var(--foco-ancho) solid var(--foco);outline-offset:calc(var(--foco-ancho) * -1)}
+.visor-icono:hover{background:var(--velo)}
+/* Sobre la barra oscura, el anillo de foco va en blanco: el azul no se distingue del gris. */
+.visor-icono:focus-visible{outline:var(--foco-ancho) solid var(--blanco);outline-offset:calc(var(--foco-ancho) * -1)}
 .visor-hojas[data-zoom="50"] .visor-lienzo{width:50%}
 .visor-hojas[data-zoom="75"] .visor-lienzo{width:75%}
 .visor-hojas[data-zoom="125"] .visor-lienzo{width:125%}
@@ -2265,11 +2312,42 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 
 /* @bloque adaptaciones */
 
+/* Con lugar, todo en un renglón: nombre, hoja e iconos; si el visor es angosto, los iconos bajan solos. */
+@media (min-width:560px){
+  .visor-nombre{flex-basis:0}
+}
 @media (min-width:1024px){
   .visor-area{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
   .visor{position:sticky;top:var(--e-3);height:calc(100dvh - var(--e-6));border:var(--b-1) solid var(--linea);border-radius:var(--r-caja)}
   .visor-cerrar{display:none}
 }
+
+
+/* ===== codigo/modulos/ocr/ocr.css ===== */
+/* =========================================================
+   ocr.css · Módulo «ocr» · nivel OPCIONAL · depende de «visor»
+   Franja de instrucción y panel del texto reconocido, bajo la barra del
+   visor; recuadro que se dibuja sobre la hoja (capa SVG).
+   Depende de: nucleo.css, visor.css. Bloques: componentes.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.ocr-boton[aria-pressed="true"]{background:var(--blanco);color:var(--texto)}
+.ocr-franja{flex-wrap:wrap;align-items:center;gap:var(--e-2) var(--e-3);margin:0;padding:var(--e-2) var(--e-4);background:var(--blanco);border-bottom:var(--b-1) solid var(--linea)}
+.ocr-franja-texto{flex:1 1 14rem;margin:0;font-size:var(--t-sm);font-weight:var(--peso-semi)}
+.visor-hojas.ocr-modo .visor-lienzo{cursor:crosshair;touch-action:none;user-select:none}
+.ocr-capa{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ocr-recuadro{fill:var(--pend-bg);fill-opacity:.55;stroke:var(--azul);stroke-width:var(--b-2);stroke-dasharray:6 4}
+.ocr-panel{gap:var(--e-2);margin:0;padding:var(--e-3) var(--e-4);background:var(--blanco);border-bottom:var(--b-1) solid var(--linea)}
+.ocr-titulo{margin:0;font-size:var(--t-md)}
+.ocr-estado{margin:0;font-size:var(--t-sm);color:var(--gris)}
+.ocr-nota{margin:0;font-size:var(--t-sm);color:var(--gris)}
+.ocr-texto{width:100%;resize:vertical}
+.ocr-acciones{display:flex;flex-wrap:wrap;gap:var(--e-2)}
+/* Con :not([hidden]): la franja y el panel nacen ocultos y [hidden] debe ganar. */
+.ocr-franja:not([hidden]){display:flex}
+.ocr-panel:not([hidden]){display:grid}
 
 
 /* ===== codigo/modulos/mapa/mapa.css ===== */

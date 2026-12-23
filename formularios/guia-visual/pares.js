@@ -552,5 +552,54 @@ window.GUIA_PARES = [
   "fondo": "--blanco",
   "minimo": 3,
   "donde": "Filete del resultado «en marcha»"
+ },
+ {
+  "id": "C53",
+  "texto": "--blanco",
+  "fondo": "--gris",
+  "minimo": 4.5,
+  "donde": "Barra del visor: nombre, hoja, acercamiento, iconos y anillo de foco (P227)"
+ },
+ {
+  "id": "C54",
+  "texto": "--blanco",
+  "fondo": "--ok",
+  "minimo": 4.5,
+  "donde": "Botón de confirmar relleno (.btn-confirma)"
+ },
+ {
+  "id": "C55",
+  "texto": "--blanco",
+  "fondo": "--ok-txt",
+  "minimo": 4.5,
+  "donde": "Botón de confirmar relleno al pasar el cursor"
+ },
+ {
+  "id": "C56",
+  "texto": "--ok-txt",
+  "fondo": "--ok-bg",
+  "minimo": 4.5,
+  "donde": "Botón de confirmar suave (.btn-confirma-suave)"
+ },
+ {
+  "id": "C57",
+  "texto": "--error-txt",
+  "fondo": "--error-bg",
+  "minimo": 4.5,
+  "donde": "Botón de peligro suave (.btn-peligro-suave)"
+ },
+ {
+  "id": "C58",
+  "texto": "--azul",
+  "fondo": "--azul-cl",
+  "minimo": 4.5,
+  "donde": "Botón de regresar suave (.btn-regreso-suave)"
+ },
+ {
+  "id": "C59",
+  "texto": "--texto",
+  "fondo": "--aviso-bg",
+  "minimo": 4.5,
+  "donde": "Botón neutro suave (.btn-neutro-suave)"
  }
 ];

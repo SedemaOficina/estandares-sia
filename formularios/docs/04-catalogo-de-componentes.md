@@ -2,7 +2,7 @@
 
 > Este documento se **genera** de `codigo/manifiesto.json` (`node herramientas/construir.mjs`). No se edita a mano: se corrige el manifiesto y se vuelve a construir. La versión interactiva, con muestras vivas y HTML para copiar, es `guia-visual/index.html`.
 
-El paquete tiene un **núcleo** obligatorio y **32 módulos** que se copian sólo si el formulario los usa. Niveles: **BASE** obligatorio en todo formulario; **RECOMENDADO** salvo justificación escrita; **OPCIONAL** si el formulario necesita la pieza. Quien programa elige los módulos, no el nivel.
+El paquete tiene un **núcleo** obligatorio y **33 módulos** que se copian sólo si el formulario los usa. Niveles: **BASE** obligatorio en todo formulario; **RECOMENDADO** salvo justificación escrita; **OPCIONAL** si el formulario necesita la pieza. Quien programa elige los módulos, no el nivel.
 
 ## Núcleo (BASE)
 
@@ -36,8 +36,8 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 |---|---|---|---|---|---|---|
 | `opciones` | Opciones elegibles | BASE | pregunta | — | 5.1 KB | — |
 | `otro` | Opción «Otro» con especificación | RECOMENDADO | pregunta | opciones | — | 4.2 KB |
-| `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.4 KB | 13.6 KB |
-| `fecha` | Fecha y hora con «Hoy» y atajos | RECOMENDADO | pregunta | — | 1003 B | 7.8 KB |
+| `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.7 KB | 13.6 KB |
+| `fecha` | Fecha y hora con «Hoy» y atajos | RECOMENDADO | pregunta | — | 1.2 KB | 7.8 KB |
 | `identificadores` | CURP, RFC y folios | OPCIONAL | pregunta | — | — | 4.4 KB |
 | `repetibles` | Grupos repetibles («Agregar otro») | OPCIONAL | pregunta | modal | 1.1 KB | 9.5 KB |
 | `toggle` | Interruptor | OPCIONAL | pregunta | — | 1.4 KB | 2.9 KB |
@@ -46,7 +46,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `revision` | Pantalla de revisión | RECOMENDADO | retroalimentacion | pasos | 1.8 KB | 3.2 KB |
 | `acuse` | Acuse y «qué sigue» | RECOMENDADO | retroalimentacion | copiar | 2.2 KB | 7.2 KB |
 | `resultado` | Resultado de una decisión | RECOMENDADO | retroalimentacion | — | 2.5 KB | 6.3 KB |
-| `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 2.1 KB | 6.0 KB |
+| `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 2.9 KB | 6.9 KB |
 | `cambios` | Cambios sin guardar | RECOMENDADO | retroalimentacion | modal | 913 B | 6.3 KB |
 | `trabajando` | Aviso de operación en curso y de éxito | RECOMENDADO | retroalimentacion | — | 2.8 KB | 5.7 KB |
 | `copiar` | Copiar y compartir | RECOMENDADO | retroalimentacion | — | 542 B | 4.4 KB |
@@ -60,8 +60,9 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `tooltip` | Ayuda desplegable | OPCIONAL | pregunta | — | 1.5 KB | 2.9 KB |
 | `tabla` | Tabla de consulta y de captura | OPCIONAL | consulta | — | 4.6 KB | 10.6 KB |
 | `estado` | Etiquetas de estado | OPCIONAL | retroalimentacion | — | 2.0 KB | 3.4 KB |
-| `archivos` | Carga de archivos y fotografías | RECOMENDADO | archivos | — | 3.1 KB | 29.0 KB |
-| `visor` | Visor de documentos | OPCIONAL | archivos | — | 3.2 KB | 13.5 KB |
+| `archivos` | Carga de archivos y fotografías | RECOMENDADO | archivos | — | 3.1 KB | 29.6 KB |
+| `visor` | Visor de documentos | OPCIONAL | archivos | — | 5.0 KB | 16.1 KB |
+| `ocr` | Copiar texto de un PDF escaneado | OPCIONAL | archivos | visor | 1.6 KB | 12.5 KB |
 | `mapa` | Mapa con selección de punto | OPCIONAL | archivos | — | 2.9 KB | 12.8 KB |
 | `enlace-mapa` | Coordenadas desde un enlace de Google Maps | OPCIONAL | archivos | — | — | 8.0 KB |
 | `cascadas` | Campos dependientes en cascada | OPCIONAL | pregunta | — | 538 B | 8.9 KB |
@@ -680,6 +681,28 @@ Para quien revisa lo que se cargó: muestra todas las hojas de un PDF, una debaj
 - Cargar pdf.js de una CDN.
 - Usar una versión de pdf.js anterior a la 4.2.67, que deja ejecutar código desde un PDF malicioso.
 - Repetir «Hoja n de total» debajo de cada hoja: el contador va sólo en la barra.
+
+### Copiar texto de un PDF escaneado (`ocr`) · OPCIONAL
+
+Agrega a la barra del visor «Copiar texto de una zona»: se dibuja un recuadro sobre la hoja (o «Toda la hoja») y el texto se reconoce en el mismo equipo, con Tesseract.js y el modelo de español guardados en vendor/, sin servicios externos. El texto queda en un cuadro editable para revisarlo y copiarlo. Se carga sólo al primer uso (unos 14 MB).
+
+**Cuándo.** Capturar datos de documentos escaneados que no traen texto (oficios, actas): número, fecha, nombre o un párrafo para la síntesis.
+
+**Cuándo no.** Documentos que ya traen texto (se selecciona en el visor del navegador), datos que la persona debe escribir tal cual, o sitios donde 14 MB al primer uso son demasiados.
+
+**Depende de.** visor · **Archivos.** `codigo/modulos/ocr/ocr.css`, `codigo/modulos/ocr/ocr.js`
+
+**Accesibilidad.** Botón de la barra con nombre y aria-pressed; Escape sale del modo de dibujar; «Toda la hoja N» es la alternativa de teclado al recuadro; el avance se anuncia (aria-live) y el texto queda en un cuadro con etiqueta; al terminar, el foco va a «Copiar texto».
+
+**En teléfono.** El recuadro se dibuja con el dedo (touch-action: none sólo en el modo de dibujar); «Toda la hoja» evita dibujar en pantallas chicas.
+
+**En escritorio.** Franja de instrucción y panel del texto bajo la barra del visor, sin taparlo.
+
+**Errores frecuentes que evita.**
+- Mandar el documento a un servicio externo de reconocimiento: sale del equipo.
+- Reconocer la hoja al ancho de pantalla: a unos 60 ppp el reconocimiento falla; se pinta a 300.
+- Pegar el texto reconocido sin dejar revisarlo: con sellos, firmas o letra a mano se equivoca.
+- Cargar Tesseract.js al abrir la página: son unos 14 MB que sólo se necesitan al usarlo.
 
 ### Mapa con selección de punto (`mapa`) · OPCIONAL
 

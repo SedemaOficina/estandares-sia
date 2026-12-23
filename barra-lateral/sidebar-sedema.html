@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barra lateral SEDEMA · Estándar de navegación v1.4</title>
+<title>Barra lateral SEDEMA · Estándar de navegación v1.5</title>
 <style>
 /* Tipografías autoalojadas, como en tokens.css (FRM-77): sin CDN. */
 @font-face{font-family:'Cabin';font-style:normal;font-weight:600;font-display:swap;src:url('../formularios/codigo/fuentes/cabin-latin-600-normal.woff2') format('woff2')}
@@ -12,10 +12,12 @@
 @font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url('../formularios/codigo/fuentes/roboto-latin-500-normal.woff2') format('woff2')}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url('../formularios/codigo/fuentes/roboto-latin-700-normal.woff2') format('woff2')}
 /* =====================================================================
-   ESTÁNDAR DE BARRA LATERAL SEDEMA · v1.4 (2026-12-16)
+   ESTÁNDAR DE BARRA LATERAL SEDEMA · v1.5 (2026-12-22)
    Orden fijo de bloques: variables → base → estructura → componentes →
    estados → utilidades → @media. Un selector, una declaración.
    La zona «DEMO» (al final) NO forma parte del estándar.
+   v1.5: los submenús llevan su propio globito de pendientes (badge en el hijo).
+   v1.5: la barra plegada se abre al pasar el ratón (CONFIG.abrirAlPasar) y empuja el contenido
    v1.4: variables y trazo alineados con tokens.css y .icono del Estándar
    de formularios 1.8.0. Los íconos de navegación son PROPUESTA de ampliación
    del sprite (FRM-72); hasta aprobarse viven en este archivo.
@@ -191,6 +193,7 @@ body {
 .sb-sub {
   display: flex;
   align-items: center;
+  gap: 8px;
   min-height: 40px;
   padding: 4px 12px;
   font-size: 15px;
@@ -517,6 +520,17 @@ body {
     width: var(--ancho-barra);
     box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18);
   }
+
+  /* Abierta por el ratón (v1.5, CONFIG.abrirAlPasar): empuja el contenido en vez de taparlo */
+  .app[data-uso="diario"][data-sb="expandida"][data-pasar="si"] {
+    grid-template-columns: var(--ancho-barra) minmax(0, 1fr);
+  }
+
+  .app[data-uso="diario"][data-sb="expandida"][data-pasar="si"] .sb {
+    position: sticky;
+    width: auto;
+    box-shadow: none;
+  }
 }
 
 /* < 1024 px: un renglón con «Menú»; la lista se despliega dentro de la página */
@@ -618,7 +632,7 @@ body {
 
     <div class="sb-pie">
       <div class="sb-cuenta"></div>
-      <p class="sb-version">v1.4 · 2026-12-16</p>
+      <p class="sb-version">v1.5 · 2026-12-22</p>
       <p class="solo-lectores" id="sb-estado" role="status"></p>
     </div>
   </aside>
@@ -662,7 +676,8 @@ body {
    TABLA ÚNICA DE NAVEGACIÓN (elemento → condición)
    Es lo único que se edita por proyecto. Todo lo demás es el estándar.
    - roles: quién lo ve. El SERVIDOR revalida cada ruta igual.
-   - badge / urgentes: pendientes y, de ellos, los atrasados.
+   - badge / urgentes: pendientes y, de ellos, los atrasados. Un hijo también lleva badge (v1.5):
+     el conteo va en su globito, nunca entre paréntesis en el texto ni con número de paso.
    - hijos: máximo un nivel de submenú.
    - Nombres: 1–3 palabras, sustantivo primero, iguales en todos los perfiles.
    ===================================================================== */
@@ -696,6 +711,7 @@ const CONFIG = {
   tipoPantalla: 'bandeja',         // 'bandeja' | 'trabajo' (tablas anchas, visores: arrancan plegadas)
   urlLogin: '#/entrar',            // SIA: ruta de inicio de sesión · Apps Script: la propia cuenta de Google
   urlPerfil: '#/perfil',
+  abrirAlPasar: true,              // con ratón y desde 1024 px, la barra plegada se abre al pasar sobre ella (v1.5)
   antesDeSalir: null,              // función opcional: devuelve false si hay cambios sin guardar
   alSalir: null                    // función opcional: cierra la sesión en el servidor
 };
@@ -740,6 +756,7 @@ const CONFIG = {
   const encima = () => !MQ_CHICO.matches && !MQ_ANCHO.matches && CONFIG.uso === 'diario';
 
   function fijarEstado(nuevo, guardar) {
+    if (nuevo === 'colapsada') delete app.dataset.pasar;
     app.dataset.sb = MQ_CHICO.matches ? 'expandida' : nuevo;
     const colapsada = app.dataset.sb === 'colapsada';
     btnCol.setAttribute('aria-expanded', String(!colapsada));
@@ -777,7 +794,7 @@ const CONFIG = {
                   `${svg(i.icono,'icono')}<span class="sb-texto">${esc(i.texto)}${aviso(i)}</span>${insignia(i)}` +
                   `${svg('chevron','sb-chevron')}</button>` +
                   `<ul class="sb-sublista" id="sb-sub-${i.id}"${activoPadre ? '' : ' hidden'}>` +
-                  hijos.map(h => `<li><a class="sb-sub" href="${h.href}"${ruta === h.href ? ' aria-current="page"' : ''}>${esc(h.texto)}</a></li>`).join('') +
+                  hijos.map(h => `<li><a class="sb-sub" href="${h.href}"${ruta === h.href ? ' aria-current="page"' : ''}><span class="sb-texto">${esc(h.texto)}</span>${insignia(h)}</a></li>`).join('') +
                   `</ul></li>`;
         } else {
           html += `<li><a class="sb-item" href="${i.href}" data-etiqueta="${esc(i.texto)}"${ruta === i.href ? ' aria-current="page"' : ''}>` +
@@ -840,7 +857,23 @@ const CONFIG = {
     if (!abrir && devolverFoco) btnAbr.focus();
   }
 
+  /* ---- Abrir al pasar el ratón (v1.5): solo con ratón fino y desde 1024 px; el botón se conserva.
+     Abre a los 200 ms (cruzar la barra no la abre) y se pliega 300 ms después de salir, solo si la
+     abrió el ratón. Con el teclado y en pantallas táctiles nada cambia. ---- */
+  const MQ_RATON = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let tPasar = 0;
+  aside.addEventListener('mouseenter', () => {
+    clearTimeout(tPasar);
+    if (!CONFIG.abrirAlPasar || !MQ_RATON.matches || MQ_CHICO.matches || app.dataset.sb !== 'colapsada') return;
+    tPasar = setTimeout(() => { app.dataset.pasar = 'si'; fijarEstado('expandida', false); }, 200);
+  });
+  aside.addEventListener('mouseleave', () => {
+    clearTimeout(tPasar);
+    if (app.dataset.pasar === 'si') tPasar = setTimeout(() => fijarEstado('colapsada', false), 300);
+  });
+
   /* ---- Eventos ---- */
+  btnCol.addEventListener('click', () => clearTimeout(tPasar));
   btnCol.addEventListener('click', () => fijarEstado(app.dataset.sb === 'colapsada' ? 'expandida' : 'colapsada', true));
   btnAbr.addEventListener('click', () => abrirMovil(app.dataset.movil !== 'abierta', false));
 
