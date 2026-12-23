@@ -2,7 +2,7 @@
 
 ## 1.9.2 · 2026-12-22
 
-Seis fallas, dos piezas y una indicación que pidió SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
+Seis fallas, tres piezas (una de ellas, el módulo «ocr») y una indicación que pidió SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
 
 **Un campo oculto ya no se mide con 0 de ancho (P222, FRM-88).** Dentro de un plegable cerrado o de una pregunta condicional, el campo mide 0 de ancho: el núcleo decidía que su texto «no cabe» y lo mandaba al renglón completo, y al abrirse la calculadora de término, «3» y «Horas» salían en dos renglones. Ahora el campo oculto no se decide; se mide al abrirse el `<details>` (evento `toggle`, escuchado en captura) y, tras cualquier cambio, se vuelven a medir todos los campos en renglón, porque el cambio pudo mostrar los que estaban ocultos.
 
@@ -26,7 +26,9 @@ Seis fallas, dos piezas y una indicación que pidió SIGO (Sistema Integral de G
 
 **El botón para elegir archivos dice en su nombre todo lo que se ve (P233).** El límite («Un archivo de hasta 100 MB») se veía en el botón pero no estaba en su nombre accesible, y quien usa control por voz no podía nombrarlo (axe, `label-content-name-mismatch`; lo encontró la auditoría de SIGO). Ahora el nombre incluye la etiqueta, el texto y el límite.
 
-**Pruebas.** Nueve casos nuevos en `07-correcciones` (P222, P224, P226, P227, P228, P230, P231, P232 y P233) y uno en `08-auditoria` (P223, D8), con sus once mutaciones. Página nueva de prueba: `pruebas/paginas/pulsacion.html`.
+**Copiar texto de un PDF escaneado: módulo nuevo «ocr» (P234).** En SIGO, los oficios llegan escaneados y su número o sus párrafos no se podían copiar. El módulo, opcional y sobre el visor, agrega a la barra «Copiar texto de una zona»: se dibuja un recuadro sobre la hoja (o «Toda la hoja N», sin dibujar) y Tesseract.js reconoce el texto en el mismo equipo, sin servicios externos. La zona se vuelve a pintar a 300 ppp con el giro que se ve (a la resolución de pantalla el reconocimiento falla), y el texto queda en un cuadro editable con la advertencia de revisarlo. Se carga al primer uso (unos 14 MB). Bibliotecas nuevas en `vendor/`, del registro de npm con su suma: tesseract.js 7.0.0 y tesseract.js-core 7.0.0 (Apache-2.0) y el modelo de español @tesseract.js-data/spa 1.0.0 (MIT). `FormKit.visor.documento()` da el PDF que se ve. Icono nuevo `i-texto` (34 en total); configuración `FORMKIT_CONFIG.ocr`; 20 mensajes `ocr…`; evento `formkit:ocr-texto`.
+
+**Pruebas.** Diez casos nuevos en `07-correcciones` (P222, P224, P226, P227, P228, P230, P231, P232, P233 y P234) y uno en `08-auditoria` (P223, D8), con sus doce mutaciones. Página nueva de prueba: `pruebas/paginas/pulsacion.html`.
 
 ## 1.9.1 · 2026-12-19
 

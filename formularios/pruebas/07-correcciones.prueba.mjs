@@ -1464,3 +1464,33 @@ test('el botón para elegir archivos lleva en su nombre todo su texto visible, l
   assert.match(nombre, /MB/, `el límite forma parte del nombre: «${nombre}»`);
   await p.context().close();
 });
+
+test('el visor copia el texto de un PDF escaneado, reconocido en el mismo equipo (P234)', async () => {
+  const p = await abreGuia();
+  const externas = [];
+  p.on('request', (r) => { if (!r.url().startsWith(servidor.url) && !/^(data|blob):/.test(r.url())) externas.push(r.url()); });
+  await p.click('#m-visor [data-visor-url$=".pdf"]');
+  await p.waitForFunction(() => document.querySelectorAll('#m-visor canvas').length === 2, null, { timeout: 15000 });
+  const activa = p.locator('#m-visor .ocr-boton');
+  assert.equal(await activa.getAttribute('aria-label'), 'Copiar texto de una zona de la hoja');
+  await activa.click();
+  assert.equal(await activa.getAttribute('aria-pressed'), 'true', 'el botón dice que está activo');
+  const toda = p.locator('#m-visor .ocr-franja button').first();
+  assert.equal((await toda.textContent()).trim(), 'Toda la hoja 1', '«Toda la hoja» es la salida sin dibujar');
+  await p.keyboard.press('Escape');
+  assert.equal(await activa.getAttribute('aria-pressed'), 'false', 'Escape sale del modo de dibujar sin cerrar el visor');
+  /* Un recuadro dibujado con el ratón sobre la parte de arriba de la hoja. */
+  await activa.click();
+  await p.locator('#m-visor .visor-lienzo').first().scrollIntoViewIfNeeded();
+  const hoja = await p.locator('#m-visor .visor-lienzo').first().boundingBox();
+  await p.mouse.move(hoja.x + hoja.width * 0.05, hoja.y + hoja.height * 0.03);
+  await p.mouse.down(); await p.mouse.move(hoja.x + hoja.width * 0.95, hoja.y + hoja.height * 0.3, { steps: 5 }); await p.mouse.up();
+  const texto = p.locator('#m-visor .ocr-texto');
+  await p.waitForFunction(() => /^(Listo|No se)/.test(document.querySelector('#m-visor .ocr-estado').textContent), null, { timeout: 90000 });
+  const leido = await texto.inputValue();
+  assert.match(leido, /P[ée]rez/i, `reconoce el texto de la zona: «${leido.slice(0, 120)}»`);
+  assert.ok(await p.evaluate(() => document.activeElement.textContent.trim() === 'Copiar texto'), 'el foco va a «Copiar texto»');
+  assert.deepEqual(externas, [], 'nada sale del equipo');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});

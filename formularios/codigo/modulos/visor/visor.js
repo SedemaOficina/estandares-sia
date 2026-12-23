@@ -290,5 +290,6 @@
 
   FormKit.registra('visor', { selector: '[data-visor],[data-visor-url]', fueraDelFormulario: true, iniciar() { prepara(); } });
   document.addEventListener('DOMContentLoaded', prepara);
-  FormKit.visor = { abre, giro, enComputadora: () => prepara() && ancho.matches };
+  /* documento(): el PDF que se ve (de pdf.js), para el módulo «ocr» y quien necesite volver a pintar una hoja. */
+  FormKit.visor = { abre, giro, documento: () => estado.doc, enComputadora: () => prepara() && ancho.matches };
 }(window));

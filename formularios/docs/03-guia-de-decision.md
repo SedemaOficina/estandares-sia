@@ -40,6 +40,7 @@ Para quien arma un formulario nuevo. Cada fila dice qué pieza del paquete resue
 | Agregar varios elementos iguales (personas, domicilios, vehículos) | `repetibles` con `data-min`/`data-max` | OPCIONAL | Siempre son exactamente dos: dos bloques fijos. |
 | Adjuntar fotos o documentos | `archivos`: formatos, peso, cámara, firma, duplicados | RECOMENDADO (decir formatos, peso y número antes de elegir es BASE, FRM-51) | — |
 | Revisar los documentos que alguien cargó | `visor`: todas las hojas del PDF (o la imagen) junto a la decisión, con contador, acercar y girar; en teléfono, a pantalla completa | OPCIONAL | La persona sólo revisa lo que ella misma adjuntó: basta la vista previa de `archivos`. |
+| Copiar datos de un documento escaneado (número, fecha, un párrafo) | `ocr`, sobre `visor`: «Copiar texto de una zona» reconoce el texto en el mismo equipo y lo deja editable para revisarlo | OPCIONAL | El documento ya trae texto, o el dato debe escribirse tal cual lo dice la persona. |
 | Marcar un punto en el mapa | `mapa` (Leaflet autoalojado) **además** de la dirección | OPCIONAL | La dirección basta; no hay mapa base acordado. |
 | Dar coordenadas a mano | `data-formato="coordenadas"` con ámbito | OPCIONAL | — |
 | Pegar el enlace de Google Maps del lugar | `enlace-mapa` sobre el campo de coordenadas: toma el lugar marcado, avisa si sólo trae el centro de la pantalla y explica los enlaces cortos | OPCIONAL | Como única vía: la dirección también se pide escrita (FRM-46). |

@@ -93,8 +93,8 @@
       "tokens.css": 9117,
       "base.css": 7153,
       "nucleo.css": 23431,
-      "validaciones.config.js": 55322,
-      "iconos.js": 6473,
+      "validaciones.config.js": 56766,
+      "iconos.js": 6728,
       "formkit.core.js": 85119
     }
   },
@@ -892,7 +892,37 @@
       },
       "tamano": {
         "css": 5092,
-        "js": 16365
+        "js": 16512
+      }
+    },
+    {
+      "nombre": "ocr",
+      "titulo": "Copiar texto de un PDF escaneado",
+      "nivel": "OPCIONAL",
+      "tipo": "archivos",
+      "proposito": "Agrega a la barra del visor «Copiar texto de una zona»: se dibuja un recuadro sobre la hoja (o «Toda la hoja») y el texto se reconoce en el mismo equipo, con Tesseract.js y el modelo de español guardados en vendor/, sin servicios externos. El texto queda en un cuadro editable para revisarlo y copiarlo. Se carga sólo al primer uso (unos 14 MB).",
+      "cuando": "Capturar datos de documentos escaneados que no traen texto (oficios, actas): número, fecha, nombre o un párrafo para la síntesis.",
+      "cuandoNo": "Documentos que ya traen texto (se selecciona en el visor del navegador), datos que la persona debe escribir tal cual, o sitios donde 14 MB al primer uso son demasiados.",
+      "dependencias": [
+        "visor"
+      ],
+      "js": true,
+      "accesibilidad": "Botón de la barra con nombre y aria-pressed; Escape sale del modo de dibujar; «Toda la hoja N» es la alternativa de teclado al recuadro; el avance se anuncia (aria-live) y el texto queda en un cuadro con etiqueta; al terminar, el foco va a «Copiar texto».",
+      "movil": "El recuadro se dibuja con el dedo (touch-action: none sólo en el modo de dibujar); «Toda la hoja» evita dibujar en pantallas chicas.",
+      "escritorio": "Franja de instrucción y panel del texto bajo la barra del visor, sin taparlo.",
+      "errores": [
+        "Mandar el documento a un servicio externo de reconocimiento: sale del equipo.",
+        "Reconocer la hoja al ancho de pantalla: a unos 60 ppp el reconocimiento falla; se pinta a 300.",
+        "Pegar el texto reconocido sin dejar revisarlo: con sellos, firmas o letra a mano se equivoca.",
+        "Cargar Tesseract.js al abrir la página: son unos 14 MB que sólo se necesitan al usarlo."
+      ],
+      "archivos": {
+        "css": "codigo/modulos/ocr/ocr.css",
+        "js": "codigo/modulos/ocr/ocr.js"
+      },
+      "tamano": {
+        "css": 1616,
+        "js": 12774
       }
     },
     {
@@ -1008,5 +1038,5 @@
       }
     }
   ],
-  "generado": "2026-12-23T16:33:20.937Z"
+  "generado": "2026-12-23T17:01:41.289Z"
 }

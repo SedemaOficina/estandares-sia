@@ -621,6 +621,8 @@
        al paquete), desde qué ancho queda fijo junto a lo que se revisa en lugar
        de abrirse a pantalla completa, y la espera para repintar al cambiar el tamaño. */
     visor: { pdfjs: '', fijoDesde: '(min-width: 1024px)', retardoMs: 250 },
+    /* Módulo «ocr»: rutas de tesseract.js, su núcleo y el modelo de idioma, si no están en vendor/ junto al estándar; resolución del reconocimiento. */
+    ocr: { tesseract: '', nucleo: '', idiomas: '', idioma: 'spa', ppp: 300 },
     mensajes: {
       prefijoError: 'Error:',
       obligatorioTexto: 'Completa «{etiqueta}».',
@@ -811,6 +813,26 @@
       visorGirarHoja: 'Girar esta hoja',
       visorGirarHojaNombre: 'Girar la hoja {n}',
       visorZoom: 'Acercamiento: {zoom}.',
+      ocrBoton: 'Copiar texto de una zona',
+      ocrBotonNombre: 'Copiar texto de una zona de la hoja',
+      ocrInstruccion: 'Dibuja un recuadro sobre el texto que quieres copiar.',
+      ocrTodaLaHoja: 'Toda la hoja {n}',
+      ocrCancelar: 'Cancelar',
+      ocrTitulo: 'Texto reconocido',
+      ocrEtiqueta: 'Texto reconocido, para revisar y copiar',
+      ocrRevisa: 'Revísalo antes de pegarlo: con sellos, firmas o letra a mano se equivoca.',
+      ocrCopiar: 'Copiar texto',
+      ocrOtraZona: 'Otra zona',
+      ocrCerrar: 'Cerrar',
+      ocrPreparandoZona: 'Preparando la zona…',
+      ocrPreparando: 'Preparando el reconocimiento de texto (solo la primera vez)…',
+      ocrLeyendo: 'Leyendo el texto…',
+      ocrLeyendoAvance: 'Leyendo el texto… {n} %',
+      ocrListo: 'Listo. Puedes corregirlo aquí antes de copiar.',
+      ocrSinTexto: 'No se encontró texto en esa zona. Prueba con un recuadro más grande o con «Toda la hoja».',
+      ocrError: 'No se pudo reconocer el texto en este equipo. Captúralo a mano; lo que llevas no se pierde.',
+      ocrCopiado: 'Copiado. Pégalo en el campo con Ctrl+V.',
+      ocrCopiaManual: 'El texto quedó seleccionado: cópialo con Ctrl+C.',
       /* Textos de los módulos que antes estaban escritos en su código: así también se cambian aquí. */
       archRechazoProceso: 'no se pudo procesar el archivo. Intenta de nuevo.',
       copiarBoton: 'Copiado',
@@ -884,9 +906,9 @@
 
 /* ===== codigo/js/iconos.js ===== */
 /* GENERADO por herramientas/construir.mjs desde codigo/iconos/sprite.svg. No se edita a mano.
-   Catálogo cerrado de 33 iconos: i-alerta, i-error, i-ok, i-info, i-ayuda, i-cerrar, i-palomita, i-flecha-izq, i-flecha-der, i-abajo, i-descarga, i-copiar, i-compartir, i-eliminar, i-editar, i-ubicacion, i-fecha, i-adjunto, i-camara, i-buscar, i-mas, i-menos, i-girar, i-ajustar, i-cargando, i-reloj, i-externo, i-archivo, i-facebook, i-x, i-instagram, i-tiktok, i-youtube.
+   Catálogo cerrado de 34 iconos: i-alerta, i-error, i-ok, i-info, i-ayuda, i-cerrar, i-palomita, i-flecha-izq, i-flecha-der, i-abajo, i-descarga, i-copiar, i-compartir, i-eliminar, i-editar, i-ubicacion, i-fecha, i-adjunto, i-camara, i-buscar, i-mas, i-menos, i-girar, i-ajustar, i-texto, i-cargando, i-reloj, i-externo, i-archivo, i-facebook, i-x, i-instagram, i-tiktok, i-youtube.
    formkit.core.js lo inyecta una vez por página. */
-window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symbol id=\"i-alerta\" viewBox=\"0 0 24 24\"><path d=\"M12 3 2.5 20h19L12 3z\"/><path d=\"M12 9v5\"/><path d=\"M12 17.5h.01\"/></symbol> <symbol id=\"i-error\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v6\"/><path d=\"M12 16.5h.01\"/></symbol> <symbol id=\"i-ok\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.5 2.5 2.5L16 9.5\"/></symbol> <symbol id=\"i-info\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6\"/><path d=\"M12 7.5h.01\"/></symbol> <symbol id=\"i-ayuda\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7\"/><path d=\"M12 17h.01\"/></symbol> <symbol id=\"i-cerrar\" viewBox=\"0 0 24 24\"><path d=\"m6 6 12 12\"/><path d=\"M18 6 6 18\"/></symbol> <symbol id=\"i-palomita\" viewBox=\"0 0 24 24\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol> <symbol id=\"i-flecha-izq\" viewBox=\"0 0 24 24\"><path d=\"M19 12H5\"/><path d=\"m11 6-6 6 6 6\"/></symbol> <symbol id=\"i-flecha-der\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/><path d=\"m13 6 6 6-6 6\"/></symbol> <symbol id=\"i-abajo\" viewBox=\"0 0 24 24\"><path d=\"m6 9 6 6 6-6\"/></symbol> <symbol id=\"i-descarga\" viewBox=\"0 0 24 24\"><path d=\"M12 4v11\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M4 19h16\"/></symbol> <symbol id=\"i-copiar\" viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h9\"/></symbol> <symbol id=\"i-compartir\" viewBox=\"0 0 24 24\"><circle cx=\"18\" cy=\"5\" r=\"2.5\"/><circle cx=\"6\" cy=\"12\" r=\"2.5\"/><circle cx=\"18\" cy=\"19\" r=\"2.5\"/><path d=\"m8.3 10.8 7.4-4.6\"/><path d=\"m8.3 13.2 7.4 4.6\"/></symbol> <symbol id=\"i-eliminar\" viewBox=\"0 0 24 24\"><path d=\"M4 7h16\"/><path d=\"M9 7V4h6v3\"/><path d=\"M6 7l1 13h10l1-13\"/></symbol> <symbol id=\"i-editar\" viewBox=\"0 0 24 24\"><path d=\"M4 20h4l11-11-4-4L4 16v4z\"/><path d=\"m13 7 4 4\"/></symbol> <symbol id=\"i-ubicacion\" viewBox=\"0 0 24 24\"><path d=\"M12 21s-6-6.3-6-11a6 6 0 0 1 12 0c0 4.7-6 11-6 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.2\"/></symbol> <symbol id=\"i-fecha\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/><path d=\"M8 3v4\"/><path d=\"M16 3v4\"/></symbol> <symbol id=\"i-adjunto\" viewBox=\"0 0 24 24\"><path d=\"m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.6 1.6 0 0 1-2.3-2.3L15 7\"/></symbol> <symbol id=\"i-camara\" viewBox=\"0 0 24 24\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></symbol> <symbol id=\"i-buscar\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"m20 20-4.5-4.5\"/></symbol> <symbol id=\"i-mas\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></symbol> <symbol id=\"i-menos\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/></symbol> <symbol id=\"i-girar\" viewBox=\"0 0 24 24\"><path d=\"M19.5 12a7.5 7.5 0 1 1-2.2-5.3\"/><path d=\"M19.5 4v4.5H15\"/></symbol> <symbol id=\"i-ajustar\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 12h10\"/><path d=\"m9 10-2 2 2 2\"/><path d=\"m15 10 2 2-2 2\"/></symbol> <symbol id=\"i-cargando\" viewBox=\"0 0 24 24\"><path d=\"M12 3a9 9 0 1 0 9 9\"/></symbol> <symbol id=\"i-reloj\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></symbol> <symbol id=\"i-externo\" viewBox=\"0 0 24 24\"><path d=\"M14 4h6v6\"/><path d=\"M20 4 10 14\"/><path d=\"M19 14v5H5V5h5\"/></symbol> <symbol id=\"i-archivo\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9\"/><path d=\"M10 13h4\"/></symbol> <symbol id=\"i-facebook\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.45 2.91h-2.33V22c4.78-.79 8.44-4.93 8.44-9.94Z\"/></symbol> <symbol id=\"i-x\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M17.53 3h3.03l-6.62 7.57L21.75 21h-6.09l-4.77-6.24L5.42 21H2.38l7.08-8.09L2.25 3h6.24l4.31 5.7L17.53 3Zm-1.07 16.17h1.68L7.62 4.73H5.82l10.64 14.44Z\"/></symbol> <symbol id=\"i-instagram\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16Zm0 3.29a6.55 6.55 0 1 0 0 13.1 6.55 6.55 0 0 0 0-13.1Zm0 10.8a4.25 4.25 0 1 1 0-8.5 4.25 4.25 0 0 1 0 8.5Zm8.34-11.06a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0Z\"/></symbol> <symbol id=\"i-tiktok\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.1v12.4a2.59 2.59 0 1 1-1.84-2.48V9.75a5.72 5.72 0 1 0 4.94 5.66V9.01a7.35 7.35 0 0 0 4.3 1.38V7.28a4.29 4.29 0 0 1-3.24-1.46Z\"/></symbol> <symbol id=\"i-youtube\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M23.5 6.5a3.02 3.02 0 0 0-2.12-2.14C19.5 3.85 12 3.85 12 3.85s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.5C0 8.39 0 12 0 12s0 3.61.5 5.5a3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14C24 15.61 24 12 24 12s0-3.61-.5-5.5ZM9.6 15.57V8.43L15.82 12 9.6 15.57Z\"/></symbol> </svg>";
+window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symbol id=\"i-alerta\" viewBox=\"0 0 24 24\"><path d=\"M12 3 2.5 20h19L12 3z\"/><path d=\"M12 9v5\"/><path d=\"M12 17.5h.01\"/></symbol> <symbol id=\"i-error\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v6\"/><path d=\"M12 16.5h.01\"/></symbol> <symbol id=\"i-ok\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.5 2.5 2.5L16 9.5\"/></symbol> <symbol id=\"i-info\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6\"/><path d=\"M12 7.5h.01\"/></symbol> <symbol id=\"i-ayuda\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7\"/><path d=\"M12 17h.01\"/></symbol> <symbol id=\"i-cerrar\" viewBox=\"0 0 24 24\"><path d=\"m6 6 12 12\"/><path d=\"M18 6 6 18\"/></symbol> <symbol id=\"i-palomita\" viewBox=\"0 0 24 24\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol> <symbol id=\"i-flecha-izq\" viewBox=\"0 0 24 24\"><path d=\"M19 12H5\"/><path d=\"m11 6-6 6 6 6\"/></symbol> <symbol id=\"i-flecha-der\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/><path d=\"m13 6 6 6-6 6\"/></symbol> <symbol id=\"i-abajo\" viewBox=\"0 0 24 24\"><path d=\"m6 9 6 6 6-6\"/></symbol> <symbol id=\"i-descarga\" viewBox=\"0 0 24 24\"><path d=\"M12 4v11\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M4 19h16\"/></symbol> <symbol id=\"i-copiar\" viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h9\"/></symbol> <symbol id=\"i-compartir\" viewBox=\"0 0 24 24\"><circle cx=\"18\" cy=\"5\" r=\"2.5\"/><circle cx=\"6\" cy=\"12\" r=\"2.5\"/><circle cx=\"18\" cy=\"19\" r=\"2.5\"/><path d=\"m8.3 10.8 7.4-4.6\"/><path d=\"m8.3 13.2 7.4 4.6\"/></symbol> <symbol id=\"i-eliminar\" viewBox=\"0 0 24 24\"><path d=\"M4 7h16\"/><path d=\"M9 7V4h6v3\"/><path d=\"M6 7l1 13h10l1-13\"/></symbol> <symbol id=\"i-editar\" viewBox=\"0 0 24 24\"><path d=\"M4 20h4l11-11-4-4L4 16v4z\"/><path d=\"m13 7 4 4\"/></symbol> <symbol id=\"i-ubicacion\" viewBox=\"0 0 24 24\"><path d=\"M12 21s-6-6.3-6-11a6 6 0 0 1 12 0c0 4.7-6 11-6 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.2\"/></symbol> <symbol id=\"i-fecha\" viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16\"/><path d=\"M8 3v4\"/><path d=\"M16 3v4\"/></symbol> <symbol id=\"i-adjunto\" viewBox=\"0 0 24 24\"><path d=\"m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.6 1.6 0 0 1-2.3-2.3L15 7\"/></symbol> <symbol id=\"i-camara\" viewBox=\"0 0 24 24\"><path d=\"M4 8h3l2-3h6l2 3h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></symbol> <symbol id=\"i-buscar\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"m20 20-4.5-4.5\"/></symbol> <symbol id=\"i-mas\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></symbol> <symbol id=\"i-menos\" viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/></symbol> <symbol id=\"i-girar\" viewBox=\"0 0 24 24\"><path d=\"M19.5 12a7.5 7.5 0 1 1-2.2-5.3\"/><path d=\"M19.5 4v4.5H15\"/></symbol> <symbol id=\"i-ajustar\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 12h10\"/><path d=\"m9 10-2 2 2 2\"/><path d=\"m15 10 2 2-2 2\"/></symbol> <symbol id=\"i-texto\" viewBox=\"0 0 24 24\"><path d=\"M4 8V5a1 1 0 0 1 1-1h3\"/><path d=\"M16 4h3a1 1 0 0 1 1 1v3\"/><path d=\"M20 16v3a1 1 0 0 1-1 1h-3\"/><path d=\"M8 20H5a1 1 0 0 1-1-1v-3\"/><path d=\"M9 9h6\"/><path d=\"M12 9v7\"/></symbol> <symbol id=\"i-cargando\" viewBox=\"0 0 24 24\"><path d=\"M12 3a9 9 0 1 0 9 9\"/></symbol> <symbol id=\"i-reloj\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></symbol> <symbol id=\"i-externo\" viewBox=\"0 0 24 24\"><path d=\"M14 4h6v6\"/><path d=\"M20 4 10 14\"/><path d=\"M19 14v5H5V5h5\"/></symbol> <symbol id=\"i-archivo\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"5\" rx=\"1\"/><path d=\"M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9\"/><path d=\"M10 13h4\"/></symbol> <symbol id=\"i-facebook\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.45 2.91h-2.33V22c4.78-.79 8.44-4.93 8.44-9.94Z\"/></symbol> <symbol id=\"i-x\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M17.53 3h3.03l-6.62 7.57L21.75 21h-6.09l-4.77-6.24L5.42 21H2.38l7.08-8.09L2.25 3h6.24l4.31 5.7L17.53 3Zm-1.07 16.17h1.68L7.62 4.73H5.82l10.64 14.44Z\"/></symbol> <symbol id=\"i-instagram\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16Zm0 3.29a6.55 6.55 0 1 0 0 13.1 6.55 6.55 0 0 0 0-13.1Zm0 10.8a4.25 4.25 0 1 1 0-8.5 4.25 4.25 0 0 1 0 8.5Zm8.34-11.06a1.53 1.53 0 1 1-3.06 0 1.53 1.53 0 0 1 3.06 0Z\"/></symbol> <symbol id=\"i-tiktok\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.1v12.4a2.59 2.59 0 1 1-1.84-2.48V9.75a5.72 5.72 0 1 0 4.94 5.66V9.01a7.35 7.35 0 0 0 4.3 1.38V7.28a4.29 4.29 0 0 1-3.24-1.46Z\"/></symbol> <symbol id=\"i-youtube\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" stroke=\"none\" d=\"M23.5 6.5a3.02 3.02 0 0 0-2.12-2.14C19.5 3.85 12 3.85 12 3.85s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.5C0 8.39 0 12 0 12s0 3.61.5 5.5a3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14C24 15.61 24 12 24 12s0-3.61-.5-5.5ZM9.6 15.57V8.43L15.82 12 9.6 15.57Z\"/></symbol> </svg>";
 
 
 /* ===== codigo/js/formkit.core.js ===== */
@@ -5443,8 +5465,240 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
   FormKit.registra('visor', { selector: '[data-visor],[data-visor-url]', fueraDelFormulario: true, iniciar() { prepara(); } });
   document.addEventListener('DOMContentLoaded', prepara);
-  FormKit.visor = { abre, giro, enComputadora: () => prepara() && ancho.matches };
+  /* documento(): el PDF que se ve (de pdf.js), para el módulo «ocr» y quien necesite volver a pintar una hoja. */
+  FormKit.visor = { abre, giro, documento: () => estado.doc, enComputadora: () => prepara() && ancho.matches };
 }(window));
+
+
+/* ===== codigo/modulos/ocr/ocr.js ===== */
+/* =========================================================
+   ocr.js · Módulo «ocr» · nivel OPCIONAL · depende de «visor»
+
+   Copiar texto de un PDF escaneado. Muchos documentos llegan escaneados: el
+   PDF es una imagen y su texto no se puede seleccionar. El botón «Copiar
+   texto de una zona» de la barra del visor deja dibujar un recuadro sobre
+   la hoja (o elegir «Toda la hoja») y reconoce su texto en el mismo equipo,
+   con Tesseract.js y el modelo de español guardados junto al sistema
+   (vendor/tesseract.js, vendor/tesseract.js-core, vendor/@tesseract.js-data/spa):
+   ningún dato sale del equipo y no se usa ningún servicio externo. Se carga
+   la primera vez que se usa (unos 14 MB) y el texto queda en un cuadro
+   editable, con la advertencia de revisarlo antes de pegarlo (P234, SIGO).
+
+   Por qué se vuelve a pintar la zona: el visor pinta la hoja al ancho de la
+   pantalla (unos 60 puntos por pulgada) y con eso el reconocimiento falla.
+   Aquí la zona se pinta a FORMKIT_CONFIG.ocr.ppp (300), con el mismo giro
+   que se ve en el visor (FormKit.visor.giro()).
+
+   Contrato HTML: ninguno propio. Se carga después de visor.js y agrega su
+   botón a la barra del visor, antes de «Abrir en otra pestaña». Las rutas,
+   si las bibliotecas no están en vendor/ junto a la carpeta del estándar:
+   FORMKIT_CONFIG.ocr.tesseract, .nucleo y .idiomas.
+   CUÁNDO NO: documentos que ya traen texto (se selecciona en el visor del
+   navegador) o datos que se deben capturar tal cual los dice la persona.
+   ========================================================= */
+(function () {
+  'use strict';
+  const src = document.currentScript && document.currentScript.src;
+  const raiz = src && src.match(/^(.*\/)(?:modulos\/ocr\/ocr|formkit)\.js(?:\?.*)?$/);
+  const VENDOR = raiz ? new URL('../vendor/', raiz[1]).href : new URL('vendor/', document.baseURI).href;
+  const carpeta = (r, defecto) => { const x = r || new URL(defecto, VENDOR).href; return new URL(x.endsWith('/') ? x : `${x}/`, document.baseURI).href; };
+  const SVG = 'http://www.w3.org/2000/svg';
+  let listo = false;
+
+  function prepara() {
+    const d = document.querySelector('[data-visor]');
+    if (listo || !d || !FormKit.visor) return;
+    listo = true;
+    const cfg = Object.assign({ tesseract: '', nucleo: '', idiomas: '', idioma: 'spa', ppp: 300 }, FormKit.config.ocr || {});
+    const M = FormKit.config.mensajes;
+    const { plantilla, idUnico } = FormKit.utilidades;
+    const hojas = d.querySelector('[data-visor-hojas]');
+    const controles = d.querySelector('.visor-controles');
+    const abrir = d.querySelector('[data-visor-abrir]');
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    const boton = (cls, txt) => { const b = el('button', cls, txt); b.type = 'button'; return b; };
+
+    /* Botón en la barra del visor. */
+    const activa = boton('visor-icono ocr-boton');
+    activa.title = M.ocrBoton;
+    activa.setAttribute('aria-label', M.ocrBotonNombre);
+    activa.setAttribute('aria-pressed', 'false');
+    activa.appendChild(FormKit.icono('texto'));
+    controles.insertBefore(activa, abrir || null);
+
+    /* Franja de instrucción, bajo la barra. */
+    const franja = el('div', 'ocr-franja'); franja.hidden = true;
+    const toda = boton('btn btn-secundario btn-compacto');
+    const cancela = boton('btn btn-secundario btn-compacto', M.ocrCancelar);
+    franja.append(el('p', 'ocr-franja-texto', M.ocrInstruccion), toda, cancela);
+
+    /* Panel con el texto reconocido. */
+    const panel = el('section', 'ocr-panel'); panel.hidden = true;
+    const titulo = el('h4', 'ocr-titulo', M.ocrTitulo); titulo.id = idUnico('ocr-titulo');
+    panel.setAttribute('aria-labelledby', titulo.id);
+    const estado = el('p', 'ocr-estado'); estado.setAttribute('aria-live', 'polite');
+    const texto = el('textarea', 'control ocr-texto'); texto.id = idUnico('ocr-texto'); texto.rows = 4; texto.spellcheck = false;
+    const etiqueta = el('label', 'solo-lector', M.ocrEtiqueta); etiqueta.htmlFor = texto.id;
+    const nota = el('p', 'ocr-nota', M.ocrRevisa);
+    const acciones = el('div', 'ocr-acciones');
+    const copia = boton('btn btn-primario btn-compacto', M.ocrCopiar);
+    const otra = boton('btn btn-secundario btn-compacto', M.ocrOtraZona);
+    const cierra = boton('btn btn-secundario btn-compacto', M.ocrCerrar);
+    acciones.append(copia, otra, cierra);
+    panel.append(titulo, estado, etiqueta, texto, nota, acciones);
+    d.querySelector('.visor-barra').after(franja, panel);
+
+    /* Modo «dibujar recuadro». */
+    let modo = false;
+    const hojaVisible = () => {
+      const figs = [...hojas.querySelectorAll('.visor-hoja-pdf, .visor-imagen')];
+      const caja = hojas.getBoundingClientRect();
+      let mejor = figs[0], area = -1;
+      for (const f of figs) { const r = f.getBoundingClientRect(); const a = Math.max(0, Math.min(r.bottom, caja.bottom) - Math.max(r.top, caja.top)); if (a > area) { area = a; mejor = f; } }
+      return mejor;
+    };
+    const numHoja = (f) => (f && f.dataset.hoja ? Number(f.dataset.hoja) : 1);
+    const rotulaToda = () => { toda.textContent = plantilla(M.ocrTodaLaHoja, { n: numHoja(hojaVisible()) }); };
+    const ponModo = (si) => {
+      modo = si;
+      activa.setAttribute('aria-pressed', String(si));
+      hojas.classList.toggle('ocr-modo', si);
+      franja.hidden = !si;
+      if (si) { rotulaToda(); panel.hidden = true; }
+    };
+    activa.addEventListener('click', () => ponModo(!modo));
+    cancela.addEventListener('click', () => { ponModo(false); activa.focus(); });
+    otra.addEventListener('click', () => ponModo(true));
+    cierra.addEventListener('click', () => { panel.hidden = true; activa.focus(); });
+    d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modo) { e.preventDefault(); e.stopPropagation(); ponModo(false); activa.focus(); } }, true);
+    hojas.addEventListener('scroll', () => { if (modo) rotulaToda(); });
+    toda.addEventListener('click', () => { const f = hojaVisible(); if (f) { ponModo(false); reconoce(f, [0, 0, 1, 1]); } });
+
+    /* El recuadro se dibuja en una capa SVG sobre la hoja: sin estilos en línea. */
+    let inicio = null;
+    const limita = (v, a, b) => Math.min(Math.max(v, a), b);
+    hojas.addEventListener('pointerdown', (e) => {
+      if (!modo || e.button !== 0) return;
+      const lienzo = e.target.closest('.visor-lienzo');
+      if (!lienzo) return;
+      e.preventDefault();
+      const fig = lienzo.closest('.visor-hoja-pdf') || lienzo.parentElement;
+      const f = fig.getBoundingClientRect();
+      const capa = document.createElementNS(SVG, 'svg');
+      capa.setAttribute('class', 'ocr-capa'); capa.setAttribute('aria-hidden', 'true');
+      capa.setAttribute('viewBox', `0 0 ${f.width} ${f.height}`);
+      const rect = document.createElementNS(SVG, 'rect'); rect.setAttribute('class', 'ocr-recuadro');
+      capa.appendChild(rect); fig.appendChild(capa);
+      inicio = { lienzo, fig, capa, rect, r: lienzo.getBoundingClientRect(), f, x: e.clientX, y: e.clientY };
+      hojas.setPointerCapture(e.pointerId);
+      dibuja(e);
+    });
+    function dibuja(e) {
+      const { r, f, rect, x, y } = inicio;
+      const x0 = limita(Math.min(x, e.clientX), r.left, r.right), x1 = limita(Math.max(x, e.clientX), r.left, r.right);
+      const y0 = limita(Math.min(y, e.clientY), r.top, r.bottom), y1 = limita(Math.max(y, e.clientY), r.top, r.bottom);
+      rect.setAttribute('x', x0 - f.left); rect.setAttribute('y', y0 - f.top);
+      rect.setAttribute('width', x1 - x0); rect.setAttribute('height', y1 - y0);
+      inicio.zona = [(x0 - r.left) / r.width, (y0 - r.top) / r.height, (x1 - r.left) / r.width, (y1 - r.top) / r.height];
+    }
+    hojas.addEventListener('pointermove', (e) => { if (inicio) dibuja(e); });
+    hojas.addEventListener('pointerup', (e) => {
+      if (!inicio) return;
+      dibuja(e);
+      const { zona, fig, capa } = inicio;
+      inicio = null;
+      setTimeout(() => capa.remove(), 400);
+      if (!zona || zona[2] - zona[0] < 0.02 || zona[3] - zona[1] < 0.01) return; /* un clic, no un recuadro */
+      ponModo(false);
+      reconoce(fig, zona);
+    });
+
+    /* La zona, pintada a la resolución del reconocimiento. */
+    async function lienzoDeZona(fig, zona) {
+      const img = fig.matches('.visor-imagen') ? fig : fig.querySelector('img');
+      const fuente = el('canvas');
+      if (img) {
+        fuente.width = img.naturalWidth; fuente.height = img.naturalHeight;
+        fuente.getContext('2d').drawImage(img, 0, 0);
+      } else {
+        const doc = FormKit.visor.documento();
+        const n = numHoja(fig), pagina = await doc.getPage(n);
+        const g = FormKit.visor.giro();
+        const giro = (pagina.rotate + (g.todas || 0) + ((g.hojas || {})[n] || 0)) % 360;
+        const vista = pagina.getViewport({ scale: cfg.ppp / 72, rotation: giro });
+        fuente.width = Math.floor(vista.width); fuente.height = Math.floor(vista.height);
+        await pagina.render({ canvasContext: fuente.getContext('2d'), viewport: vista }).promise;
+      }
+      const [a, b, c, e] = zona;
+      const x = Math.floor(a * fuente.width), y = Math.floor(b * fuente.height);
+      const w = Math.max(1, Math.floor((c - a) * fuente.width)), h = Math.max(1, Math.floor((e - b) * fuente.height));
+      const recorte = el('canvas');
+      recorte.width = w; recorte.height = h;
+      const ctx = recorte.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(fuente, x, y, w, h, 0, 0, w, h);
+      return recorte;
+    }
+
+    /* Tesseract.js, cargado la primera vez. */
+    let trabajador = null;
+    const cargaScript = (url) => new Promise((ok, mal) => { const s = el('script'); s.src = url; s.addEventListener('load', ok); s.addEventListener('error', () => mal(new Error(`No se pudo cargar ${url}`))); document.head.append(s); });
+    async function dameTrabajador() {
+      if (trabajador) return trabajador;
+      const base = carpeta(cfg.tesseract, 'tesseract.js/');
+      trabajador = (async () => {
+        if (!window.Tesseract) await cargaScript(new URL('tesseract.min.js', base).href);
+        return window.Tesseract.createWorker(cfg.idioma, 1, {
+          workerPath: new URL('worker.min.js', base).href,
+          corePath: carpeta(cfg.nucleo, 'tesseract.js-core/'),
+          langPath: carpeta(cfg.idiomas, '@tesseract.js-data/spa/'),
+          workerBlobURL: false,
+          logger: (m) => {
+            if (m.status === 'recognizing text') estado.textContent = plantilla(M.ocrLeyendoAvance, { n: Math.round(m.progress * 100) });
+            else if (/load|initializ/.test(m.status)) estado.textContent = M.ocrPreparando;
+          }
+        });
+      })();
+      try { return await trabajador; } catch (e) { trabajador = null; throw e; }
+    }
+
+    /* Renglones de un mismo párrafo se unen; la palabra cortada con guion al final del renglón, también. */
+    const limpia = (t) => t.replace(/\r/g, '').replace(/(\p{L})-\n(\p{L})/gu, '$1$2').split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n\n');
+
+    async function reconoce(fig, zona) {
+      panel.hidden = false;
+      texto.value = '';
+      texto.hidden = true; nota.hidden = true; copia.hidden = true;
+      estado.textContent = M.ocrPreparandoZona;
+      panel.scrollIntoView({ block: 'nearest' });
+      try {
+        const [lienzo, t] = await Promise.all([lienzoDeZona(fig, zona), dameTrabajador()]);
+        estado.textContent = M.ocrLeyendo;
+        const r = await t.recognize(lienzo);
+        const limpio = limpia(r.data.text || '');
+        texto.value = limpio;
+        texto.hidden = false; nota.hidden = !limpio; copia.hidden = !limpio;
+        texto.rows = Math.min(10, Math.max(3, Math.ceil(limpio.length / 70)));
+        estado.textContent = limpio ? M.ocrListo : M.ocrSinTexto;
+        if (limpio) copia.focus();
+        d.dispatchEvent(new CustomEvent('formkit:ocr-texto', { bubbles: true, detail: { hoja: numHoja(fig), texto: limpio } }));
+      } catch (e) {
+        console.warn('FormKit, copiar texto:', e);
+        estado.textContent = M.ocrError;
+      }
+    }
+
+    copia.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(texto.value); estado.textContent = M.ocrCopiado; }
+      catch (e) { texto.select(); estado.textContent = M.ocrCopiaManual; }
+    });
+
+    /* Al cerrar el visor u abrir otro documento, lo anterior no se mezcla. */
+    d.addEventListener('close', () => { ponModo(false); panel.hidden = true; });
+  }
+
+  FormKit.registra('ocr', { selector: '[data-visor]', fueraDelFormulario: true, iniciar() { prepara(); } });
+}());
 
 
 /* ===== codigo/modulos/mapa/mapa.js ===== */

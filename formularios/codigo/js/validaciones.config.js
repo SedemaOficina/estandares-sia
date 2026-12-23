@@ -619,6 +619,8 @@
        al paquete), desde qué ancho queda fijo junto a lo que se revisa en lugar
        de abrirse a pantalla completa, y la espera para repintar al cambiar el tamaño. */
     visor: { pdfjs: '', fijoDesde: '(min-width: 1024px)', retardoMs: 250 },
+    /* Módulo «ocr»: rutas de tesseract.js, su núcleo y el modelo de idioma, si no están en vendor/ junto al estándar; resolución del reconocimiento. */
+    ocr: { tesseract: '', nucleo: '', idiomas: '', idioma: 'spa', ppp: 300 },
     mensajes: {
       prefijoError: 'Error:',
       obligatorioTexto: 'Completa «{etiqueta}».',
@@ -809,6 +811,26 @@
       visorGirarHoja: 'Girar esta hoja',
       visorGirarHojaNombre: 'Girar la hoja {n}',
       visorZoom: 'Acercamiento: {zoom}.',
+      ocrBoton: 'Copiar texto de una zona',
+      ocrBotonNombre: 'Copiar texto de una zona de la hoja',
+      ocrInstruccion: 'Dibuja un recuadro sobre el texto que quieres copiar.',
+      ocrTodaLaHoja: 'Toda la hoja {n}',
+      ocrCancelar: 'Cancelar',
+      ocrTitulo: 'Texto reconocido',
+      ocrEtiqueta: 'Texto reconocido, para revisar y copiar',
+      ocrRevisa: 'Revísalo antes de pegarlo: con sellos, firmas o letra a mano se equivoca.',
+      ocrCopiar: 'Copiar texto',
+      ocrOtraZona: 'Otra zona',
+      ocrCerrar: 'Cerrar',
+      ocrPreparandoZona: 'Preparando la zona…',
+      ocrPreparando: 'Preparando el reconocimiento de texto (solo la primera vez)…',
+      ocrLeyendo: 'Leyendo el texto…',
+      ocrLeyendoAvance: 'Leyendo el texto… {n} %',
+      ocrListo: 'Listo. Puedes corregirlo aquí antes de copiar.',
+      ocrSinTexto: 'No se encontró texto en esa zona. Prueba con un recuadro más grande o con «Toda la hoja».',
+      ocrError: 'No se pudo reconocer el texto en este equipo. Captúralo a mano; lo que llevas no se pierde.',
+      ocrCopiado: 'Copiado. Pégalo en el campo con Ctrl+V.',
+      ocrCopiaManual: 'El texto quedó seleccionado: cópialo con Ctrl+C.',
       /* Textos de los módulos que antes estaban escritos en su código: así también se cambian aquí. */
       archRechazoProceso: 'no se pudo procesar el archivo. Intenta de nuevo.',
       copiarBoton: 'Copiado',

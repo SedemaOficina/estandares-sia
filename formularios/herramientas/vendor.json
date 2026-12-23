@@ -38,6 +38,39 @@
       "archivoLicencia": "LICENSE"
     },
     {
+      "paquete": "tesseract.js",
+      "version": "7.0.0",
+      "licencia": "Apache-2.0",
+      "uso": "Copiar texto de un PDF escaneado (módulo «ocr»): reconoce el texto de una zona de la hoja en el mismo equipo, sin servicios externos. Se carga sólo al primer uso.",
+      "archivos": [
+        "dist/tesseract.min.js",
+        "dist/worker.min.js"
+      ],
+      "archivoLicencia": "LICENSE.md"
+    },
+    {
+      "paquete": "tesseract.js-core",
+      "version": "7.0.0",
+      "licencia": "Apache-2.0",
+      "uso": "Motor de reconocimiento de tesseract.js, compilado a WebAssembly (módulo «ocr»). Las tres variantes: el navegador usa la que admite (simd, relaxedsimd o ninguna).",
+      "archivos": [
+        "tesseract-core-lstm.wasm.js",
+        "tesseract-core-simd-lstm.wasm.js",
+        "tesseract-core-relaxedsimd-lstm.wasm.js"
+      ],
+      "archivoLicencia": "LICENSE"
+    },
+    {
+      "paquete": "@tesseract.js-data/spa",
+      "version": "1.0.0",
+      "licencia": "MIT",
+      "uso": "Modelo de español para el módulo «ocr» (variante best_int, la más precisa en tamaño entero). El paquete no trae archivo de licencia; se guarda su README como constancia.",
+      "archivos": [
+        "4.0.0_best_int/spa.traineddata.gz"
+      ],
+      "archivoLicencia": "README.md"
+    },
+    {
       "paquete": "axe-core",
       "version": "4.13.0",
       "licencia": "MPL-2.0",
