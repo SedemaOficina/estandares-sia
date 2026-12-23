@@ -724,6 +724,9 @@ a{color:var(--azul)}
   .fecha-hoy{width:auto}
   .fecha-atajo{flex:0 1 auto}
 }
+@supports (grid-template-rows: subgrid){
+  .fecha-grupo{grid-row:3}
+}
 /* ../modulos/combo/combo.css */
 .combo{position:relative}
 .combo-lista{
@@ -757,6 +760,9 @@ a{color:var(--azul)}
 .combo-vacio{padding:var(--e-3);font-size:var(--t-sm);font-style:italic;color:var(--gris-cl)}
 .combo-opcion:hover,.combo-opcion[aria-selected="true"]{background:var(--azul-cl)}
 .combo-opcion[aria-selected="true"] .combo-nombre{color:var(--azul);font-weight:var(--peso-semi)}
+@supports (grid-template-rows: subgrid){
+  .combo{grid-row:3}
+}
 /* ../modulos/chips/chips.css */
 .chips:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:var(--e-2);margin-bottom:var(--e-2)}
 .chip{

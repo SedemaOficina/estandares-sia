@@ -1003,7 +1003,7 @@ a{color:var(--azul)}
 /* =========================================================
    combo.css · Módulo «combo» · nivel RECOMENDADO
    Lista desplegable con búsqueda. Depende de: nucleo.css (.control).
-   Bloques: componentes → estados.
+   Bloques: componentes → estados → adaptaciones.
    ========================================================= */
 
 /* @bloque componentes */
@@ -1045,6 +1045,13 @@ a{color:var(--azul)}
 .combo-opcion:hover,.combo-opcion[aria-selected="true"]{background:var(--azul-cl)}
 .combo-opcion[aria-selected="true"] .combo-nombre{color:var(--azul);font-weight:var(--peso-semi)}
 
+/* @bloque adaptaciones */
+/* En un renglón (.fila) la lista ocupa la fila del control de la subrejilla del núcleo, como .control:
+   sin esto caía en otra fila y quedaba más abajo que el campo vecino (P224, 1.9.2). */
+@supports (grid-template-rows: subgrid){
+  .combo{grid-row:3}
+}
+
 
 /* ===== codigo/modulos/fecha/fecha.css ===== */
 /* =========================================================
@@ -1071,6 +1078,11 @@ a{color:var(--azul)}
   .fecha-grupo{flex-direction:row}
   .fecha-hoy{width:auto}
   .fecha-atajo{flex:0 1 auto}
+}
+
+/* En un renglón (.fila) la fecha con «Hoy» ocupa la fila del control de la subrejilla del núcleo (P224, 1.9.2). */
+@supports (grid-template-rows: subgrid){
+  .fecha-grupo{grid-row:3}
 }
 
 

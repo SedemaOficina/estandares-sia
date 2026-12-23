@@ -687,6 +687,9 @@ a{color:var(--azul)}
 .combo-vacio{padding:var(--e-3);font-size:var(--t-sm);font-style:italic;color:var(--gris-cl)}
 .combo-opcion:hover,.combo-opcion[aria-selected="true"]{background:var(--azul-cl)}
 .combo-opcion[aria-selected="true"] .combo-nombre{color:var(--azul);font-weight:var(--peso-semi)}
+@supports (grid-template-rows: subgrid){
+  .combo{grid-row:3}
+}
 /* ../modulos/cascadas/cascadas.css */
 .cascada-manual{padding:var(--e-4);background:var(--aviso-bg);border:var(--b-1) dashed var(--borde);border-radius:var(--r-caja)}
 /* ../modulos/fecha/fecha.css */
@@ -699,6 +702,9 @@ a{color:var(--azul)}
   .fecha-grupo{flex-direction:row}
   .fecha-hoy{width:auto}
   .fecha-atajo{flex:0 1 auto}
+}
+@supports (grid-template-rows: subgrid){
+  .fecha-grupo{grid-row:3}
 }
 /* ../modulos/pasos/pasos.css */
 .barra-fija{

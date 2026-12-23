@@ -2,13 +2,15 @@
 
 ## 1.9.2 · 2026-12-22
 
-Dos fallas que encontró SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
+Tres fallas que encontró SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
 
 **Un campo oculto ya no se mide con 0 de ancho (P222, FRM-88).** Dentro de un plegable cerrado o de una pregunta condicional, el campo mide 0 de ancho: el núcleo decidía que su texto «no cabe» y lo mandaba al renglón completo, y al abrirse la calculadora de término, «3» y «Horas» salían en dos renglones. Ahora el campo oculto no se decide; se mide al abrirse el `<details>` (evento `toggle`, escuchado en captura) y, tras cualquier cambio, se vuelven a medir todos los campos en renglón, porque el cambio pudo mostrar los que estaban ocultos.
 
 **`auditar-campos` avisa de una clase de módulo mal escrita (D8, P223).** La calculadora usaba `acordeon` y `acordeon-titulo`, que no existen (el módulo acordeón usa `plegable`): se veía como texto suelto y ni axe ni el navegador lo dicen. D8 marca cada clase con nombre de módulo del estándar (`acordeon`, `combo-…`) que no definen sus hojas, ni el contrato HTML de sus comentarios, ni sus scripts, ni las hojas y estilos de la propia página.
 
-**Pruebas.** Un caso nuevo en `07-correcciones` (renglón dentro de un plegable cerrado) y uno en `08-auditoria` (D8), con sus dos mutaciones.
+**La lista con búsqueda y la fecha con «Hoy» alinean en un renglón (P224).** La subrejilla del núcleo pone `.control`, `.select` y `.control-grupo` en la fila del control, pero no `.combo` ni `.fecha-grupo`: junto a un campo con ayuda, la caja de Institución quedaba unos 120 px más abajo que la de Cargo. Ahora `combo.css` y `fecha.css` los ponen en esa fila (dentro de `@supports`, como el núcleo).
+
+**Pruebas.** Dos casos nuevos en `07-correcciones` (renglón dentro de un plegable cerrado; lista y fecha junto a un campo con ayuda) y uno en `08-auditoria` (D8), con sus tres mutaciones.
 
 ## 1.9.1 · 2026-12-19
 

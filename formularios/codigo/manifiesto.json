@@ -183,7 +183,7 @@
         "js": "codigo/modulos/combo/combo.js"
       },
       "tamano": {
-        "css": 1466,
+        "css": 1771,
         "js": 13922
       }
     },
@@ -212,7 +212,7 @@
         "js": "codigo/modulos/fecha/fecha.js"
       },
       "tamano": {
-        "css": 1003,
+        "css": 1194,
         "js": 7957
       }
     },
@@ -1008,5 +1008,5 @@
       }
     }
   ],
-  "generado": "2026-12-23T01:35:41.046Z"
+  "generado": "2026-12-23T02:02:26.159Z"
 }

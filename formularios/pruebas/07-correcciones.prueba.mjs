@@ -1312,3 +1312,12 @@ test('el visor no anuncia el acercamiento ni la hoja al cargar; sí el acercamie
   await p.waitForFunction(() => window.__anuncios.some((t) => /Acercamiento: 125 %/.test(t)));
   await p.context().close();
 });
+
+test('lista con búsqueda y fecha con «Hoy» alinean con su vecino en un renglón (P224)', async () => {
+  const p = await abre19();
+  const tops = await p.evaluate(() => ['cargo_224', 'lista_224', 'nota_224', 'dia_224'].map((n) => Math.round(document.getElementById(n).getBoundingClientRect().top)));
+  assert.equal(tops[0], tops[1], `la lista queda a la altura del campo vecino: ${tops}`);
+  assert.equal(tops[2], tops[3], `la fecha queda a la altura del campo vecino: ${tops}`);
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
