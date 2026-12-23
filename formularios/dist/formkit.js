@@ -1682,10 +1682,12 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (pulsando) { resumenPendiente = true; return; }
       if (!$('[aria-invalid="true"]', form)) quitaResumen();
     }
+    /* Al soltar ya se sabe a qué elemento va el clic (el que estaba bajo el puntero al
+       oprimir y al soltar): el resumen se puede quitar en ese momento, sin esperar. */
     function sueltaPulsacion() {
       if (!pulsando) return;
-      /* Después del clic, que llega tras pointerup en la misma vuelta. */
-      setTimeout(() => { pulsando = false; if (resumenPendiente) { resumenPendiente = false; revisaResumen(); } }, 0);
+      pulsando = false;
+      if (resumenPendiente) { resumenPendiente = false; revisaResumen(); }
     }
     document.addEventListener('pointerdown', () => { pulsando = true; }, true);
     document.addEventListener('pointerup', sueltaPulsacion, true);

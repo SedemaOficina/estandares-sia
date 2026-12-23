@@ -1315,7 +1315,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     }
     function sueltaPulsacion() {
       if (!pulsando) return;
-      setTimeout(() => { pulsando = false; if (resumenPendiente) { resumenPendiente = false; revisaResumen(); } }, 0);
+      pulsando = false;
+      if (resumenPendiente) { resumenPendiente = false; revisaResumen(); }
     }
     document.addEventListener('pointerdown', () => { pulsando = true; }, true);
     document.addEventListener('pointerup', sueltaPulsacion, true);
