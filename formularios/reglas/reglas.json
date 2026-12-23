@@ -353,7 +353,7 @@
    "id": "FRM-20",
    "seccion": 3,
    "titulo": "Fechas con «Hoy», horas con «Ahora», rangos con atajos, sin fechas imposibles y edad calculada",
-   "regla": "Los campos de fecha son type=date con botón «Hoy» (módulo «fecha»); los de hora, «Ahora». La fecha de nacimiento no usa calendario: se escribe día/mes/año (formato «fecha-dma», 23/07/1985), la escritura se acomoda sola y la cruza con la CURP curp-fecha (o curp-fecha-dma). Un rango declara data-rango y atajos; la fecha final anterior a la inicial es una validación cruzada. data-no-futura rechaza fechas posteriores a hoy, que el servidor resuelve con su propio reloj. La edad no se escribe: se calcula de la fecha de nacimiento (escrita o tomada de la CURP) en un campo de solo lectura (data-deriva=\"edad=…\"), o se pide en rangos sin huecos ni encimados cuando basta el grupo de edad. En una fecha día/mes/año, «Hoy» escribe la fecha en día/mes/año, y una fecha AAAA-MM-DD completa (pegada o del autocompletado) se pasa a día/mes/año. La edad mínima o máxima (cruzada edad) y el periodo (rango-fechas) se revisan igual con fechas día/mes/año. «Hoy» y el límite «no futura» se calculan al momento, no al abrir la página: después de medianoche, «Hoy» es el día nuevo.",
+   "regla": "Los campos de fecha son type=date con botón «Hoy» (módulo «fecha»); los de hora, «Ahora». La fecha de nacimiento no usa calendario: se escribe día/mes/año (formato «fecha-dma», 23/07/1985), la escritura se acomoda sola y la cruza con la CURP curp-fecha (o curp-fecha-dma). Un rango declara data-rango y atajos; la fecha final anterior a la inicial es una validación cruzada. data-no-futura rechaza fechas posteriores a hoy, que el servidor resuelve con su propio reloj. La edad no se escribe: se calcula de la fecha de nacimiento (escrita o tomada de la CURP) en un campo de solo lectura (data-deriva=\"edad=…\"), o se pide en rangos sin huecos ni encimados cuando basta el grupo de edad. En una fecha día/mes/año, «Hoy» escribe la fecha en día/mes/año, y una fecha AAAA-MM-DD completa (pegada o del autocompletado) se pasa a día/mes/año. La edad mínima o máxima (cruzada edad) y el periodo (rango-fechas) se revisan igual con fechas día/mes/año. «Hoy» y el límite «no futura» se calculan al momento, no al abrir la página: después de medianoche, «Hoy» es el día nuevo. Cuando la hora se elige de una lista (citas, turnos de atención), es un <select data-hora-cada=\"15\" data-hora-desde data-hora-hasta> que llena el módulo, no una lista escrita a mano: «Ahora» elige la hora más cercana y, fuera del horario de la lista, lo dice en vez de elegir un extremo; el servidor admite las mismas horas (1.9.3).",
    "porque": "Escribir la fecha de hoy es el caso más frecuente; un rango invertido o una fecha futura de nacimiento son errores silenciosos; una edad escrita junto a la fecha puede contradecirla. El calendario obliga a recorrer décadas para llegar a una fecha de nacimiento, y en México nadie la escribe como AAAA-MM-DD.",
    "nivel": "RECOMENDADO",
    "origen": [
@@ -361,10 +361,11 @@
     "A FRM-29",
     "edad calculada o en rangos (la Secretaría, 14 oct 2026)",
     "P70 (proyecto de acreditaciones, 16 oct 2026)",
-    "auditoría del estándar, 19 oct 2026"
+    "auditoría del estándar, 19 oct 2026",
+    "P237 (SIGO, 23 dic 2026)"
    ],
    "tipo": "decisión del encargo",
-   "verificacion": "02-una-pagina: rango y atajos; 06-servidor: max «hoy»; 06 y 07: fecha día/mes/año; 08: edad y periodo con fecha día/mes/año (A1-01), «Hoy» y fecha pegada (E3-06); 08: «Hoy» después de medianoche (E3-08)"
+   "verificacion": "02-una-pagina: rango y atajos; 06-servidor: max «hoy»; 06 y 07: fecha día/mes/año; 08: edad y periodo con fecha día/mes/año (A1-01), «Hoy» y fecha pegada (E3-06); 08: «Hoy» después de medianoche (E3-08); 07: hora de una lista cada 15 minutos y «Ahora» (P237)"
   },
   {
    "id": "FRM-21",
@@ -1416,15 +1417,16 @@
    "id": "FRM-88",
    "seccion": 2,
    "titulo": "Lo elegido o escrito nunca se corta: el campo que no cabe se ensancha",
-   "regla": "Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe. Un campo oculto (plegable cerrado, pregunta condicional) no se mide: se mide al verse (1.9.2).",
+   "regla": "Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe. Un campo oculto (plegable cerrado, pregunta condicional) no se mide: se mide al verse (1.9.2). Un renglón con fecha u hora pone sus campos lado a lado sólo si a cada uno le cabe su control con «Hoy» o «Ahora», y el botón baja de renglón cuando no cabe junto al control: se decide por el espacio del formulario, no por el ancho de la ventana, porque con un visor abierto o dentro de un recuadro el formulario mide menos que la pantalla (1.9.3).",
    "porque": "Una opción larga cortada («Dirección General de Zonas Urb…») obliga a abrir la lista para saber qué se eligió, y en una revisión rápida se confunde con otra.",
    "nivel": "BASE",
    "origen": [
     "decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna",
-    "SIGO, 22 dic 2026: la calculadora de término plegada salía en dos renglones"
+    "SIGO, 22 dic 2026: la calculadora de término plegada salía en dos renglones",
+    "P235 (SIGO, 23 dic 2026): «Ahora» se salía de su recuadro con el PDF abierto"
    ],
    "tipo": "mejor práctica adicional",
-   "verificacion": "07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8); un renglón dentro de un plegable cerrado no se ensancha al abrirse (1.9.2, P222)"
+   "verificacion": "07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8); un renglón dentro de un plegable cerrado no se ensancha al abrirse (1.9.2, P222); 07: renglón de fecha y hora en un formulario angosto dentro de una ventana ancha (P235)"
   },
   {
    "id": "FRM-89",
@@ -1464,6 +1466,19 @@
    ],
    "tipo": "mejor práctica adicional",
    "verificacion": "07: el menú ordena por columna y por dato oculto, se conserva al repintar y se sincroniza con el encabezado (1.8)"
+  },
+  {
+   "id": "FRM-92",
+   "seccion": 2,
+   "titulo": "Lo que llena el sistema se ve como sugerencia hasta que la persona lo revisa",
+   "regla": "Un dato que el sistema infiere y deja puesto (el área según el tema, el cargo con que firmó la misma persona antes, un plazo) se marca con el módulo «sugerencia»: control en azul con contorno punteado y, debajo, «Sugerencia: revísala.» con el motivo, enlazado al control para el lector de pantalla. No se marca sólo con color. La marca se quita en cuanto la persona cambia el dato; acomodar espacios o mayúsculas no cuenta. Lo que el sistema no sabe con certeza no se llena: si hay dos opciones posibles, se dicen, no se elige una.",
+   "porque": "Un dato llenado por el sistema se veía igual que uno escrito por la persona y se enviaba sin revisar; el error del sistema quedaba como si alguien lo hubiera capturado.",
+   "nivel": "OPCIONAL",
+   "origen": [
+    "P236 (SIGO, 23 dic 2026): área, cargo y plazo sugeridos que se enviaban sin revisar"
+   ],
+   "tipo": "mejor práctica adicional",
+   "verificacion": "07: data-sugerencia y FormKit.sugiere marcan con palabra, motivo y contorno, sin desalinear el renglón, y la marca se quita al cambiar el dato (P236)"
   }
  ]
 }

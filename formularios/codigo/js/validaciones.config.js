@@ -114,6 +114,16 @@
     const g = (t) => p.find((x) => x.type === t).value;
     return `${g('hour')}:${g('minute')}`;
   };
+  /* Horas de una lista (módulo fecha, P237): cada «cada» minutos desde «desde» hasta «hasta», en HH:MM. La usan el
+     navegador para llenar el <select data-hora-cada> y esquema-desde-html para que el servidor admita las mismas. */
+  const horasCada = (cada, desde = '00:00', hasta = '23:59') => {
+    const min = (t) => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(t || '').trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
+    const paso = Math.floor(Number(cada)), ini = min(desde), fin = min(hasta);
+    if (!(paso >= 1 && paso <= 720) || Number.isNaN(ini) || Number.isNaN(fin) || fin < ini) return [];
+    const r = [];
+    for (let t = ini; t <= fin; t += paso) r.push(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`);
+    return r;
+  };
   const edadEn = (nacISO, refISO) => {
     const [a, m, d] = nacISO.split('-').map(Number); const [ra, rm, rd] = refISO.split('-').map(Number);
     let e = ra - a; if (rm < m || (rm === m && rd < d)) e--; return e;
@@ -848,6 +858,9 @@
       fechaEdadCalculada: '{etiqueta}: {edad} años, según la fecha de nacimiento.',
       fechaAtajos: 'Atajos de periodo',
       fechaUltimos: 'Últimos {n} días',
+      horaElige: 'Elige la hora',
+      horaFueraDeLista: 'La hora actual no está en la lista: elige la más cercana.',
+      sugerencia: 'Sugerencia: revísala.',
       fechaPeriodo: 'Periodo: del {desde} al {hasta}',
       curpDerivado: '{etiqueta}: {valor}, según la CURP.',
       sexoH: 'Hombre',
@@ -898,5 +911,5 @@
     }
   };
 
-  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, limpiaFechaPegada, pdfCifrado, guiaFechaDma, hoyISO, ahoraHM, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
+  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, limpiaFechaPegada, pdfCifrado, guiaFechaDma, hoyISO, ahoraHM, horasCada, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
 }));

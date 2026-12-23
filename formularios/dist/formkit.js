@@ -116,6 +116,16 @@
     const g = (t) => p.find((x) => x.type === t).value;
     return `${g('hour')}:${g('minute')}`;
   };
+  /* Horas de una lista (módulo fecha, P237): cada «cada» minutos desde «desde» hasta «hasta», en HH:MM. La usan el
+     navegador para llenar el <select data-hora-cada> y esquema-desde-html para que el servidor admita las mismas. */
+  const horasCada = (cada, desde = '00:00', hasta = '23:59') => {
+    const min = (t) => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(t || '').trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
+    const paso = Math.floor(Number(cada)), ini = min(desde), fin = min(hasta);
+    if (!(paso >= 1 && paso <= 720) || Number.isNaN(ini) || Number.isNaN(fin) || fin < ini) return [];
+    const r = [];
+    for (let t = ini; t <= fin; t += paso) r.push(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`);
+    return r;
+  };
   const edadEn = (nacISO, refISO) => {
     const [a, m, d] = nacISO.split('-').map(Number); const [ra, rm, rd] = refISO.split('-').map(Number);
     let e = ra - a; if (rm < m || (rm === m && rd < d)) e--; return e;
@@ -850,6 +860,9 @@
       fechaEdadCalculada: '{etiqueta}: {edad} años, según la fecha de nacimiento.',
       fechaAtajos: 'Atajos de periodo',
       fechaUltimos: 'Últimos {n} días',
+      horaElige: 'Elige la hora',
+      horaFueraDeLista: 'La hora actual no está en la lista: elige la más cercana.',
+      sugerencia: 'Sugerencia: revísala.',
       fechaPeriodo: 'Periodo: del {desde} al {hasta}',
       curpDerivado: '{etiqueta}: {valor}, según la CURP.',
       sexoH: 'Hombre',
@@ -900,7 +913,7 @@
     }
   };
 
-  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, limpiaFechaPegada, pdfCifrado, guiaFechaDma, hoyISO, ahoraHM, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
+  return Object.assign(CONFIG, { pareceTexto, fechaDeCurp, digitoCurp, letrasDeCurp, prefijoCurp, isoDeDma, dmaDeIso, limpiaFechaPegada, pdfCifrado, guiaFechaDma, hoyISO, ahoraHM, horasCada, edadEn, plantilla, recorta, soloDigitos, distancia, formatosArchivo });
 }));
 
 
@@ -913,7 +926,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.2
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.3
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -2682,6 +2695,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
        </div>
      </div>
    Para hora: type="time", data-formato="hora" y data-ahora en el botón.
+   Para hora de una lista (cada 15 minutos, por ejemplo), en lugar del reloj
+   del navegador: <select class="control select" data-hora-cada="15"
+   data-hora-desde="08:00" data-hora-hasta="20:00"> vacío, en un campo con
+   data-formato="hora"; el módulo pone las horas y «Ahora» elige la más
+   cercana. El servidor admite las mismas (esquema-desde-html).
    Para rango: en el contenedor data-rango="inicio,fin" data-atajos="7,30,90".
    Para edad: data-deriva="edad=edad" en el campo de la fecha de nacimiento;
    el destino es un [data-campo] con <input readonly>. La edad nunca se
@@ -2693,7 +2711,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 (function () {
   'use strict';
   FormKit.registra('fecha', {
-    selector: '[data-hoy],[data-ahora],[data-rango],[data-formato="fecha"][data-deriva],[data-formato="fecha-dma"]',
+    selector: '[data-hoy],[data-ahora],[data-rango],[data-hora-cada],[data-formato="fecha"][data-deriva],[data-formato="fecha-dma"]',
     iniciar(form, ctx) {
       const { $$, cfg, M, plantilla, anuncia, envoltura, controlPrincipal, validaYPinta, programaBorrador } = ctx;
 
@@ -2706,7 +2724,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         if (!ctl) return;
         /* En una fecha día/mes/año, «Hoy» se escribe en ese formato. */
         const hoy = campo.dataset.formato === 'fecha-dma' ? cfg.dmaDeIso(cfg.hoyISO()) : cfg.hoyISO();
-        ctl.value = b.hasAttribute('data-hoy') ? hoy : cfg.ahoraHM();
+        if (ctl.tagName === 'SELECT' && b.hasAttribute('data-ahora')) {
+          const h = horaCercana(ctl, cfg.ahoraHM());
+          if (!h) { anuncia(M.horaFueraDeLista); return; }
+          ctl.value = h;
+        } else ctl.value = b.hasAttribute('data-hoy') ? hoy : cfg.ahoraHM();
         ctl.dispatchEvent(new Event('input', { bubbles: true }));
         ctl.dispatchEvent(new Event('change', { bubbles: true }));
         ctx.estadoDe(campo.dataset.campo).tocado = true;
@@ -2715,6 +2737,26 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         anuncia(`${ctx.etiquetaDe(campo.dataset.campo)}: ${ctx.textoDeValor(campo.dataset.campo)}`);
         programaBorrador();
       });
+
+      /* Hora de una lista: se llena una sola vez (un borrador restaurado ya encuentra sus opciones). */
+      const minutos = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+      function horaCercana(sel, hm) {
+        const horas = [...sel.options].map((o) => o.value).filter(Boolean);
+        const paso = Number(sel.dataset.horaCada) || 0, ahora = minutos(hm);
+        let mejor = '', dif = Infinity;
+        for (const h of horas) { const d = Math.abs(minutos(h) - ahora); if (d < dif) { dif = d; mejor = h; } }
+        /* Fuera del horario de la lista no se elige el extremo: se avisa. */
+        return dif <= paso / 2 ? mejor : '';
+      }
+      for (const sel of $$('select[data-hora-cada]', form)) {
+        if (sel.querySelector('option[value]:not([value=""])')) continue;
+        const horas = cfg.horasCada(sel.dataset.horaCada, sel.dataset.horaDesde, sel.dataset.horaHasta);
+        if (!horas.length) { console.warn('FormKit: data-hora-cada, data-hora-desde o data-hora-hasta no forman una lista de horas.', sel); continue; }
+        const actual = sel.value;
+        sel.replaceChildren(new Option(M.horaElige, ''), ...horas.map((h) => new Option(h, h)));
+        sel.value = horas.includes(actual) ? actual : '';
+        sel.toggleAttribute('data-vacio', !sel.value);
+      }
 
       /* Textos de los botones desde la configuración; límites por omisión. */
       for (const b of $$('[data-hoy]', form)) if (!b.textContent.trim()) b.textContent = M.hoy;
@@ -6346,6 +6388,95 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         form.addEventListener('reset', () => setTimeout(pinta, 0));
         pinta();
       }
+    }
+  });
+}());
+
+
+/* ===== codigo/modulos/sugerencia/sugerencia.js ===== */
+/* =========================================================
+   sugerencia.js · Módulo «sugerencia» · nivel OPCIONAL
+
+   Lo que el sistema llena por su cuenta (el área según el tema, el cargo de
+   quien ya escribió antes, un plazo) se distingue de lo que escribió la
+   persona: el control se ve en azul con contorno punteado y debajo dice
+   «Sugerencia: revísala.» con el motivo, también para el lector de pantalla.
+   En cuanto la persona cambia el dato, la marca se quita: ya es suyo.
+   Acomodar espacios y mayúsculas al salir del campo no cuenta como cambio.
+
+   Contrato HTML (dato que llega sugerido desde el servidor):
+     <div class="campo" data-campo="area" data-sugerencia="El asunto menciona «tala».">
+       … <select class="control select" id="area" name="area">…</select> …
+     </div>
+   Desde el código de la página, cuando el sistema propone un dato:
+     FormKit.sugiere('area', 'El asunto menciona «tala».', 'DGIVA');  // el valor es opcional
+     FormKit.sugerido('area');        // true mientras siga la sugerencia sin cambio
+     FormKit.quitaSugerencia('area');
+   Al quitarse se dispara «formkit:sugerencia-quitada» en el campo.
+   ========================================================= */
+(function () {
+  'use strict';
+  const porForm = new Map();
+  const formDe = (nombre) => { const c = document.querySelector(`[data-campo="${nombre}"]`); return c && c.closest('form'); };
+  const llama = (nombre, fn, ...args) => { const f = formDe(nombre); const api = f && porForm.get(f); return api ? api[fn](nombre, ...args) : false; };
+  FormKit.sugiere = (nombre, motivo, valor) => llama(nombre, 'sugiere', motivo, valor);
+  FormKit.sugerido = (nombre) => llama(nombre, 'sugerido');
+  FormKit.quitaSugerencia = (nombre) => llama(nombre, 'quita');
+
+  FormKit.registra('sugerencia', {
+    iniciar(form, ctx) {
+      const { $$, M, envoltura, controlesDe, valorDe, idUnico } = ctx;
+      const marcados = new Map();
+      const comparable = (v) => (Array.isArray(v) ? v.join('\u0001') : String(v == null ? '' : v)).trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-MX');
+
+      function quita(nombre) {
+        const m = marcados.get(nombre); if (!m) return false;
+        marcados.delete(nombre);
+        m.campo.removeAttribute('data-sugerido');
+        m.nota.remove();
+        for (const c of controlesDe(nombre)) {
+          const d = (c.getAttribute('aria-describedby') || '').split(/\s+/).filter((x) => x && x !== m.nota.id);
+          if (d.length) c.setAttribute('aria-describedby', d.join(' ')); else c.removeAttribute('aria-describedby');
+        }
+        m.campo.dispatchEvent(new CustomEvent('formkit:sugerencia-quitada', { bubbles: true, detail: { campo: nombre } }));
+        return true;
+      }
+
+      function sugiere(nombre, motivo, valor) {
+        const campo = envoltura(nombre); if (!campo) return false;
+        quita(nombre);
+        const ctls = controlesDe(nombre);
+        if (valor !== undefined && ctls.length) {
+          const radio = ctls.find((c) => c.type === 'radio' && c.value === String(valor));
+          if (radio) radio.checked = true; else ctls[0].value = valor;
+          const ctl = radio || ctls[0];
+          ctl.dispatchEvent(new Event('input', { bubbles: true }));
+          ctl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const v = valorDe(nombre);
+        if (!comparable(v)) return false;
+        const nota = document.createElement('p');
+        nota.className = 'sugerencia-nota';
+        nota.id = idUnico(`sugerencia-${nombre}`);
+        const b = document.createElement('strong'); b.textContent = M.sugerencia;
+        nota.append(b);
+        if (motivo) nota.append(` ${motivo}`);
+        /* Debajo del control y antes del error: en un renglón ocupa la cuarta fila de la subrejilla del núcleo. */
+        const err = campo.querySelector(':scope > .err');
+        if (err) campo.insertBefore(nota, err); else campo.append(nota);
+        for (const c of ctls) c.setAttribute('aria-describedby', `${c.getAttribute('aria-describedby') || ''} ${nota.id}`.trim());
+        campo.setAttribute('data-sugerido', '');
+        marcados.set(nombre, { campo, nota, valor: comparable(v) });
+        return true;
+      }
+
+      const revisa = () => { for (const [n, m] of marcados) if (comparable(valorDe(n)) !== m.valor) quita(n); };
+      /* Después de que el núcleo acomoda el valor (espacios, mayúsculas) y de que otros módulos lo cambian. */
+      for (const t of ['input', 'change', 'focusout']) form.addEventListener(t, () => setTimeout(revisa, 0));
+      form.addEventListener('reset', () => setTimeout(() => { for (const n of [...marcados.keys()]) quita(n); }, 0));
+
+      porForm.set(form, { sugiere, quita, sugerido: (n) => marcados.has(n) });
+      for (const campo of $$('[data-campo][data-sugerencia]', form)) sugiere(campo.dataset.campo, campo.dataset.sugerencia);
     }
   });
 }());

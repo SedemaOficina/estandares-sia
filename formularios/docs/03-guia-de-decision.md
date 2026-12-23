@@ -29,6 +29,7 @@ Para quien arma un formulario nuevo. Cada fila dice qué pieza del paquete resue
 | Dar una fecha | `type=date` + botón «Hoy» (`fecha`); `data-no-futura` si aplica | RECOMENDADO | — |
 | Dar un rango de fechas | `data-rango` + `data-atajos` (`fecha`) | OPCIONAL | — |
 | Dar una hora | `type=time` + «Ahora» (`fecha`) | OPCIONAL | — |
+| Elegir una hora de un horario (citas, atención cada 15 minutos) | `<select data-hora-cada>` con `data-hora-desde` y `data-hora-hasta` (`fecha`): el módulo pone las horas, «Ahora» elige la más cercana y el servidor admite las mismas | OPCIONAL | Cualquier hora sirve: `type=time`. |
 | Dar su CURP o RFC | `identificadores`: mayúsculas, 18/13 caracteres, derivados en solo lectura; con nombre y apellidos, las cruzadas `curp-nombre` y `curp-segundo-apellido` (coherencia, no existencia) | OPCIONAL | No hay uso declarado para la CURP: no se pide. |
 | Dar el folio fiscal de una factura | `data-formato="folio-fiscal"` (UUID 8-4-4-4-12; acepta minúsculas y sin guiones) | OPCIONAL | Es un folio de la Secretaría o de un acuse: `folio`. |
 | Dar su fecha de nacimiento sin CURP | **Bloque listo «Fecha de nacimiento y edad»**: fecha escrita día/mes/año, sin calendario (`data-formato="fecha-dma"`, la escritura se acomoda sola), con `data-no-futura`, y edad calculada en solo lectura (`data-deriva="edad=…"`, módulo `fecha`) | OPCIONAL | Se pide la CURP: la fecha y la edad salen de ella. |
@@ -41,6 +42,7 @@ Para quien arma un formulario nuevo. Cada fila dice qué pieza del paquete resue
 | Adjuntar fotos o documentos | `archivos`: formatos, peso, cámara, firma, duplicados | RECOMENDADO (decir formatos, peso y número antes de elegir es BASE, FRM-51) | — |
 | Revisar los documentos que alguien cargó | `visor`: todas las hojas del PDF (o la imagen) junto a la decisión, con contador, acercar y girar; en teléfono, a pantalla completa | OPCIONAL | La persona sólo revisa lo que ella misma adjuntó: basta la vista previa de `archivos`. |
 | Copiar datos de un documento escaneado (número, fecha, un párrafo) | `ocr`, sobre `visor`: «Copiar texto de una zona» reconoce el texto en el mismo equipo y lo deja editable para revisarlo | OPCIONAL | El documento ya trae texto, o el dato debe escribirse tal cual lo dice la persona. |
+| Dejar puesto un dato que el sistema infiere (área según el tema, cargo de quien ya escribió, un plazo) | `sugerencia`: azul, contorno punteado y «Sugerencia: revísala.» con el motivo, hasta que la persona lo cambia (`data-sugerencia` o `FormKit.sugiere`) | OPCIONAL | El sistema no está seguro entre dos opciones: se dicen, no se llena una. |
 | Marcar un punto en el mapa | `mapa` (Leaflet autoalojado) **además** de la dirección | OPCIONAL | La dirección basta; no hay mapa base acordado. |
 | Dar coordenadas a mano | `data-formato="coordenadas"` con ámbito | OPCIONAL | — |
 | Pegar el enlace de Google Maps del lugar | `enlace-mapa` sobre el campo de coordenadas: toma el lugar marcado, avisa si sólo trae el centro de la pantalla y explica los enlaces cortos | OPCIONAL | Como única vía: la dirección también se pide escrita (FRM-46). |

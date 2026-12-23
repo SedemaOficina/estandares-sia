@@ -29,7 +29,7 @@ import { execFile } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { sirve, abreNavegador, abrePagina, abrePlantilla, PERFILES, PAGINAS, RAIZ, copiaCarpeta, pngRuido, jpegConExif } from './ayudas.mjs';
+import { sirve, abreNavegador, abrePagina, abrePlantilla, PERFILES, PAGINAS, RAIZ, copiaCarpeta, pngRuido, jpegConExif, nuevaPagina } from './ayudas.mjs';
 
 let servidor, navegador;
 test.before(async () => { servidor = await sirve(); navegador = await abreNavegador(); });
@@ -1492,5 +1492,92 @@ test('el visor copia el texto de un PDF escaneado, reconocido en el mismo equipo
   assert.ok(await p.evaluate(() => document.activeElement.textContent.trim() === 'Copiar texto'), 'el foco va a «Copiar texto»');
   assert.deepEqual(externas, [], 'nada sale del equipo');
   assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+/* ----- 1.9.3, sobre pruebas/paginas/correcciones-193.html: lo que pidió SIGO en su segunda vuelta ----- */
+const R193 = 'pruebas/paginas/correcciones-193.html';
+
+test('un renglón con fecha y hora se parte según su espacio, no el de la ventana (P235)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R193, { contexto: PERFILES.escritorio.contexto });
+  const mide = () => p.evaluate(() => {
+    const f = document.querySelector('#formulario').getBoundingClientRect();
+    const fila = document.querySelector('.fila');
+    const campos = [...fila.children].map((c) => c.getBoundingClientRect());
+    const fuera = [...document.querySelectorAll('.fecha-grupo > *')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > f.right + 0.5 || r.left < f.left - 0.5; }).map((e) => e.textContent.trim() || e.id);
+    const hoy = [...document.querySelectorAll('.fecha-grupo')].map((g) => { const [c, b] = g.children; return c.getBoundingClientRect().top === b.getBoundingClientRect().top; });
+    return { lado: campos[0].top === campos[1].top, fuera, hoy };
+  });
+  const ancho = await mide();
+  assert.ok(ancho.lado, 'con espacio, fecha y hora van lado a lado');
+  assert.deepEqual(ancho.hoy, [true, true, true], 'con espacio, «Hoy» y «Ahora» quedan junto a su control');
+  /* El formulario angosto en una ventana ancha: como con el visor abierto o dentro de un recuadro. */
+  await p.addStyleTag({ content: '#formulario{max-width:360px}' });
+  const angosto = await mide();
+  assert.ok(!angosto.lado, 'sin espacio, el renglón se apila aunque la ventana sea ancha');
+  assert.deepEqual(angosto.fuera, [], 'nada se sale del formulario');
+  await p.addStyleTag({ content: '#formulario{max-width:220px}' });
+  const muyAngosto = await mide();
+  assert.deepEqual(muyAngosto.fuera, [], 'tampoco en 220 px');
+  assert.deepEqual(muyAngosto.hoy, [false, false, false], 'sin espacio, el botón baja de renglón');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('lo que llena el sistema se ve como sugerencia hasta que la persona lo cambia (P236)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R193, { contexto: PERFILES.escritorio.contexto });
+  const area = p.locator('[data-campo="area"]');
+  assert.equal(await area.getAttribute('data-sugerido'), '', 'data-sugerencia en el HTML marca el dato al cargar');
+  assert.equal((await area.locator('.sugerencia-nota').textContent()).trim(), 'Sugerencia: revísala. El asunto menciona «tala».', 'con la palabra y el motivo, no solo el color');
+  const desc = await p.locator('#area').getAttribute('aria-describedby');
+  assert.ok(desc.split(' ').includes(await area.locator('.sugerencia-nota').getAttribute('id')), 'el lector de pantalla la lee con el control');
+  const estilo = await p.locator('#area').evaluate((e) => getComputedStyle(e).borderStyle);
+  assert.equal(estilo, 'dashed', 'contorno punteado');
+  /* En un renglón, el control sugerido y el vecino con ayuda siguen alineados. */
+  const alineados = await p.evaluate(() => Math.abs(document.querySelector('#area').getBoundingClientRect().top - document.querySelector('#cargo').getBoundingClientRect().top) < 1);
+  assert.ok(alineados, 'la nota no desalinea el renglón');
+  await p.selectOption('#area', 'Dirección de Prueba Dos');
+  await p.waitForTimeout(50);
+  assert.equal(await area.getAttribute('data-sugerido'), null, 'al cambiar el dato, ya es de la persona');
+  assert.equal(await area.locator('.sugerencia-nota').count(), 0);
+  assert.equal(await p.locator('#area').getAttribute('aria-describedby') || '', (desc.split(' ').filter((x) => !x.startsWith('sugerencia-')).join(' ')), 'se quita también para el lector');
+  /* Desde el código de la página, con valor. Acomodar espacios no cuenta como cambio. */
+  assert.ok(await p.evaluate(() => FormKit.sugiere('cargo', 'Así venía en su último oficio.', 'Directora de Prueba')));
+  assert.equal(await p.inputValue('#cargo'), 'Directora de Prueba');
+  await p.focus('#cargo'); await p.locator('#cargo').blur(); await p.waitForTimeout(50);
+  assert.ok(await p.evaluate(() => FormKit.sugerido('cargo')), 'entrar y salir del campo no la quita');
+  await p.fill('#cargo', 'Subdirectora de Prueba'); await p.waitForTimeout(50);
+  assert.ok(!(await p.evaluate(() => FormKit.sugerido('cargo'))), 'escribir otra cosa la quita');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('la hora se elige de una lista cada 15 minutos y «Ahora» toma la más cercana (P237)', async () => {
+  const p = await nuevaPagina(navegador, PERFILES.escritorio.contexto);
+  /* 10:07 en la Ciudad de México (UTC−6). */
+  await p.clock.install({ time: new Date('2026-12-23T16:07:00Z') });
+  await p.goto(`${servidor.url}/${R193}`);
+  const opciones = await p.locator('#hora_cita option').evaluateAll((o) => o.map((x) => x.value));
+  assert.equal(opciones[0], '', 'empieza sin elegir');
+  assert.deepEqual(opciones.slice(1, 4), ['08:00', '08:15', '08:30']);
+  assert.equal(opciones.at(-1), '20:00');
+  assert.equal(opciones.length, 50, '49 horas y la opción vacía');
+  await p.locator('[data-campo="hora_cita"] [data-ahora]').click();
+  assert.equal(await p.inputValue('#hora_cita'), '10:00', '10:07 → 10:00');
+  /* Fuera del horario de la lista no elige un extremo: lo dice. */
+  await p.clock.setSystemTime(new Date('2026-12-24T03:00:00Z'));
+  await p.selectOption('#hora_cita', '');
+  await p.locator('[data-campo="hora_cita"] [data-ahora]').click();
+  assert.equal(await p.inputValue('#hora_cita'), '', 'a las 21:00 no la elige');
+  await p.clock.runFor(1000); /* el anuncio se escribe con un instante de espera, para que el lector lo note */
+  assert.match(await p.locator('[aria-live]').allTextContents().then((t) => t.join(' ')), /no está en la lista/);
+  /* El servidor admite las mismas horas: el esquema se calcula con la misma función. */
+  const { stdout } = await new Promise((ok, mal) => execFile(process.execPath, ['herramientas/esquema-desde-html.mjs', R193], { cwd: RAIZ }, (e, so, se) => (e ? mal(e) : ok({ stdout: so }))));
+  const esquema = JSON.parse(stdout);
+  const campo = (esquema.campos || esquema)['hora_cita'];
+  assert.equal(campo.tipo, 'select');
+  assert.deepEqual(campo.opciones.slice(0, 2), ['08:00', '08:15']);
+  assert.equal(campo.opciones.length, 49);
+  assert.deepEqual(p.registro || [], [], 'consola limpia');
   await p.context().close();
 });

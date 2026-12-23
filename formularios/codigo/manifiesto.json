@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -90,10 +90,10 @@
       }
     ],
     "tamano": {
-      "tokens.css": 9117,
+      "tokens.css": 9312,
       "base.css": 7153,
-      "nucleo.css": 23431,
-      "validaciones.config.js": 56766,
+      "nucleo.css": 23510,
+      "validaciones.config.js": 57753,
       "iconos.js": 6728,
       "formkit.core.js": 85200
     }
@@ -192,7 +192,7 @@
       "titulo": "Fecha y hora con «Hoy» y atajos",
       "nivel": "RECOMENDADO",
       "tipo": "pregunta",
-      "proposito": "Control nativo de fecha u hora con botón «Hoy»/«Ahora» en la zona horaria de la Ciudad de México, límites por atributo, atajos de rango y edad calculada desde la fecha de nacimiento (data-deriva=\"edad=…\"), que nunca se escribe a mano. Para la fecha de nacimiento, sin calendario: formato «fecha-dma», escrita día/mes/año (23/07/1985) con la escritura acomodada sola.",
+      "proposito": "Control nativo de fecha u hora con botón «Hoy»/«Ahora» en la zona horaria de la Ciudad de México, límites por atributo, atajos de rango y edad calculada desde la fecha de nacimiento (data-deriva=\"edad=…\"), que nunca se escribe a mano. Para la fecha de nacimiento, sin calendario: formato «fecha-dma», escrita día/mes/año (23/07/1985) con la escritura acomodada sola. Para una hora de una lista (cada 15 minutos, por ejemplo), un <select data-hora-cada> que llena el módulo; «Ahora» elige la más cercana. El control y su botón, y el renglón de fecha y hora, se acomodan al espacio del formulario, no al de la ventana.",
       "cuando": "Cualquier fecha u hora.",
       "cuandoNo": "Fecha de nacimiento cuando ya se pide CURP (se deriva).",
       "dependencias": [],
@@ -205,15 +205,16 @@
         "Permitir fecha de hechos futura.",
         "Rango sin validación cruzada.",
         "Pedir la edad escrita además de la fecha de nacimiento.",
-        "Pedir la fecha de nacimiento con el calendario: obliga a recorrer décadas; se escribe día/mes/año («fecha-dma»)."
+        "Pedir la fecha de nacimiento con el calendario: obliga a recorrer décadas; se escribe día/mes/año («fecha-dma»).",
+        "Escribir a mano las horas de una lista: el servidor no sabría cuáles admitir; se declaran con data-hora-cada."
       ],
       "archivos": {
         "css": "codigo/modulos/fecha/fecha.css",
         "js": "codigo/modulos/fecha/fecha.js"
       },
       "tamano": {
-        "css": 1194,
-        "js": 7957
+        "css": 1908,
+        "js": 9871
       }
     },
     {
@@ -1036,7 +1037,34 @@
         "css": 2045,
         "js": 9991
       }
+    },
+    {
+      "nombre": "sugerencia",
+      "titulo": "Dato sugerido por el sistema",
+      "nivel": "OPCIONAL",
+      "tipo": "retroalimentacion",
+      "proposito": "Marca lo que el sistema llenó por su cuenta (área según el tema, cargo de quien ya escribió, un plazo): control en azul con contorno punteado y «Sugerencia: revísala.» con el motivo. Con data-sugerencia en el HTML o FormKit.sugiere(campo, motivo, valor) desde la página. La marca se quita al cambiar el dato.",
+      "cuando": "Todo dato que el sistema infiere y deja puesto para que la persona lo confirme.",
+      "cuandoNo": "Datos que el sistema conoce con certeza (van de solo lectura) o cuando hay varias opciones posibles: se dicen, no se elige una.",
+      "dependencias": [],
+      "js": true,
+      "accesibilidad": "La palabra «Sugerencia» y el motivo van en texto, enlazados al control con aria-describedby; no se comunica sólo con el color.",
+      "movil": "La nota va debajo del control, a todo lo ancho.",
+      "escritorio": "En un renglón, la nota ocupa su propia fila de la subrejilla y no desalinea a los vecinos.",
+      "errores": [
+        "Marcar lo sugerido sólo con color.",
+        "Dejar la marca después de que la persona cambió el dato.",
+        "Llenar una de dos opciones posibles como si fuera segura."
+      ],
+      "archivos": {
+        "css": "codigo/modulos/sugerencia/sugerencia.css",
+        "js": "codigo/modulos/sugerencia/sugerencia.js"
+      },
+      "tamano": {
+        "css": 872,
+        "js": 4926
+      }
     }
   ],
-  "generado": "2026-12-23T17:27:58.051Z"
+  "generado": "2026-12-23T19:02:17.013Z"
 }

@@ -82,7 +82,10 @@ export const MUTACIONES = [
   { id: '1.9.2 pie', que: 'El pie del diálogo vuelve a quedar abajo, fuera de la vista, en un diálogo largo (P231)', archivo: 'codigo/modulos/modal/modal.css', de: '.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);position:sticky;', a: '.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);', prueba: [P07, 'P231'] },
   { id: '1.9.2 suaves', que: 'El botón de anular suave vuelve a verse como uno secundario (P232)', archivo: 'codigo/css/nucleo.css', de: '.btn-peligro-suave{background:var(--error-bg);border-color:var(--error-bg);color:var(--error-txt)}', a: '', prueba: [P07, 'P232'] },
   { id: '1.9.2 nombre', que: 'El límite del botón de archivos vuelve a quedar fuera de su nombre (P233)', archivo: 'codigo/modulos/archivos/archivos.js', de: "['.zona-carga-limite', 'zl']", a: "['.no-existe', 'zl']", prueba: [P07, 'P233'] },
-  { id: '1.9.2 ocr', que: 'El visor vuelve a no ofrecer «Copiar texto de una zona» (P234)', archivo: 'codigo/modulos/ocr/ocr.js', de: 'controles.insertBefore(activa, abrir || null);', a: '', prueba: [P07, 'P234'] }
+  { id: '1.9.2 ocr', que: 'El visor vuelve a no ofrecer «Copiar texto de una zona» (P234)', archivo: 'codigo/modulos/ocr/ocr.js', de: 'controles.insertBefore(activa, abrir || null);', a: '', prueba: [P07, 'P234'] },
+  { id: '1.9.3 renglon', que: 'Un renglón con fecha y hora vuelve a ponerse lado a lado por el ancho de la ventana y «Ahora» se sale del formulario (P235)', archivo: 'codigo/modulos/fecha/fecha.css', de: '.fila:has(.fecha-grupo),.fila-3:has(.fecha-grupo){grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ancho-fila-fecha-min)),1fr))}', a: '', prueba: [P07, 'P235'] },
+  { id: '1.9.3 sugerencia', que: 'Lo sugerido vuelve a verse igual que lo escrito, sin palabra ni motivo (P236)', archivo: 'codigo/modulos/sugerencia/sugerencia.js', de: "campo.setAttribute('data-sugerido', '');", a: '', prueba: [P07, 'P236'] },
+  { id: '1.9.3 horas', que: 'La hora de una lista vuelve a quedar vacía, sin horas para elegir (P237)', archivo: 'codigo/modulos/fecha/fecha.js', de: "sel.replaceChildren(new Option(M.horaElige, ''), ...horas.map((h) => new Option(h, h)));", a: '', prueba: [P07, 'P237'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */
