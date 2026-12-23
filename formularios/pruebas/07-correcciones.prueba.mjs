@@ -929,6 +929,21 @@ test('una opción larga ensancha su campo al renglón completo y lleva el texto 
   await p.context().close();
 });
 
+test('un renglón que estaba oculto se mide al verse: no se ensancha por haber medido 0 (P222, FRM-88)', async () => {
+  const p = await abre18();
+  const anchos = () => p.evaluate(() => ['cantidad_oculta', 'unidad_oculta'].map((n) => document.querySelector(`[data-campo="${n}"]`).hasAttribute('data-ancho-completo')));
+  assert.deepEqual(await anchos(), [false, false], 'cerrado no se decide nada');
+  await p.click('#plegado summary');
+  await p.waitForTimeout(100);
+  assert.deepEqual(await anchos(), [false, false], 'abierto, «3» y «Horas» caben en su columna');
+  const tops = await p.evaluate(() => ['cantidad_oculta', 'unidad_oculta'].map((n) => Math.round(document.getElementById(n).getBoundingClientRect().top)));
+  assert.equal(tops[0], tops[1], 'y quedan en el mismo renglón');
+  await p.selectOption('#unidad_oculta', 'larga');
+  assert.deepEqual(await anchos(), [false, true], 'una opción larga sí ensancha su campo');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
 test('el texto largo crece sin barra hasta el 60 % de la pantalla y solo después se desplaza (FRM-15)', async () => {
   const p = await abre18();
   const mide = () => p.locator('#observaciones').evaluate((t) => ({ alto: t.clientHeight, contenido: t.scrollHeight, desplaza: getComputedStyle(t).overflowY, tope: t.hasAttribute('data-tope'), pantalla: innerHeight }));

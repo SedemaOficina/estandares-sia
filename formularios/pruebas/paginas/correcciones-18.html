@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../../codigo/modulos/cambios/cambios.css">
 <link rel="stylesheet" href="../../codigo/modulos/trabajando/trabajando.css">
 <link rel="stylesheet" href="../../codigo/modulos/tabla/tabla.css">
+<link rel="stylesheet" href="../../codigo/modulos/acordeon/acordeon.css">
 </head>
 <body>
 <main class="pagina" id="contenido">
@@ -34,6 +35,25 @@
         <input class="control" id="clave" name="clave" type="text" autocomplete="off">
       </div>
     </div>
+    <!-- Renglón dentro de un plegable cerrado: oculto mide 0 de ancho y no debe ensancharse (P222). -->
+    <details class="plegable" id="plegado">
+      <summary class="plegable-titulo">Calculadora de prueba</summary>
+      <div class="plegable-cuerpo">
+        <div class="fila">
+          <div class="campo" data-campo="cantidad_oculta" data-uso="Prueba.">
+            <label class="etiqueta" for="cantidad_oculta">Cantidad</label>
+            <input class="control" id="cantidad_oculta" name="cantidad_oculta" type="text" value="3" autocomplete="off">
+          </div>
+          <div class="campo" data-campo="unidad_oculta" data-uso="Prueba.">
+            <label class="etiqueta" for="unidad_oculta">Unidad</label>
+            <select class="control select" id="unidad_oculta" name="unidad_oculta" autocomplete="off">
+              <option value="h" selected>Horas</option>
+              <option value="larga">Días hábiles contados desde la recepción del documento en la ventanilla de prueba</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </details>
     <!-- Texto largo que crece solo hasta el tope (FRM-15). -->
     <div class="campo" data-campo="observaciones" data-uso="Prueba.">
       <label class="etiqueta" for="observaciones">Observaciones</label>

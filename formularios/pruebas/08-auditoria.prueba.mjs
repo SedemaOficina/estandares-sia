@@ -1242,6 +1242,16 @@ test('auditar-campos exige data-sin-borrador en el consentimiento y en «No soy 
   assert.match(r.stderr, /D7/);
 });
 
+test('auditar-campos avisa de una clase con nombre de módulo que ninguna hoja define (P223)', () => {
+  const dir = mkdtempSync(resolve(tmpdir(), 'formkit-d8-'));
+  const html = resolve(dir, 'f.html');
+  writeFileSync(html, '<form><details class="acordeon"><summary class="acordeon-titulo">Calculadora</summary></details><details class="plegable"><summary class="plegable-titulo">Bien escrita</summary></details><div class="combo-sin-lista"></div></form>');
+  const r = spawnSync(process.execPath, [resolve(RAIZ, 'herramientas/auditar-campos.mjs'), html], { encoding: 'utf8' });
+  assert.equal(r.status, 1, 'con la clase mal escrita, falla');
+  assert.match(r.stderr, /D8.*«acordeon-titulo»/);
+  assert.doesNotMatch(r.stderr, /plegable|combo-sin-lista/, 'las del contrato y las que pone un script del estándar no se marcan');
+});
+
 /* ----- Bloque 6 (1.6.3): documentos, pruebas y entrega ----- */
 
 /* Reglas que no tenían ninguna comprobación automática (A1-12: 10, 35, 59 y 76). */

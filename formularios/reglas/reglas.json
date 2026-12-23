@@ -1415,14 +1415,15 @@
    "id": "FRM-88",
    "seccion": 2,
    "titulo": "Lo elegido o escrito nunca se corta: el campo que no cabe se ensancha",
-   "regla": "Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe.",
+   "regla": "Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe. Un campo oculto (plegable cerrado, pregunta condicional) no se mide: se mide al verse (1.9.2).",
    "porque": "Una opción larga cortada («Dirección General de Zonas Urb…») obliga a abrir la lista para saber qué se eligió, y en una revisión rápida se confunde con otra.",
    "nivel": "BASE",
    "origen": [
-    "decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna"
+    "decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna",
+    "SIGO, 22 dic 2026: la calculadora de término plegada salía en dos renglones"
    ],
    "tipo": "mejor práctica adicional",
-   "verificacion": "07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8)"
+   "verificacion": "07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8); un renglón dentro de un plegable cerrado no se ensancha al abrirse (1.9.2, P222)"
   },
   {
    "id": "FRM-89",

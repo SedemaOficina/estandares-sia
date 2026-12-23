@@ -70,7 +70,9 @@ export const MUTACIONES = [
   { id: '1.9 compacto', que: 'El botón compacto vuelve a 44 px en computadora (P192)', archivo: 'codigo/css/nucleo.css', de: '  .btn-compacto{min-height:var(--objetivo-compacto)}\n', a: '', prueba: [P07, 'P192'] },
   { id: '1.9 auditor', que: 'El auditor de CSS vuelve a saltarse reglas en silencio con rutas (P175)', archivo: 'herramientas/auditor-css.mjs', de: "const omitidas = modoPaquete ? [] : ['A09', 'A13', 'A14', 'A15', 'A16'];", a: 'const omitidas = [];', prueba: [P06, 'P175'] },
   { id: '1.9.1 total servidor', que: 'El servidor vuelve a aplicar el total de 25 MB a un campo de un archivo (P154)', archivo: 'codigo/servidor/validar.mjs', de: "const mbTotal = atr.totalMb ? Number(atr.totalMb) : (max === 1 ? Number(atr.mb || A.mb) : A.mbTotal);", a: "const mbTotal = Number(atr.totalMb || A.mbTotal);", prueba: [P06, 'P154'] },
-  { id: '1.9.1 descartar', que: 'Descartar el borrador tras recargar vuelve a quedarse en la entrada recargada (P221)', archivo: 'codigo/modulos/pasos/pasos.js', de: 'if (entrada > 0) history.go(-entrada); else fijaEntrada(); }', a: 'fijaEntrada(); }', prueba: [P08, 'descartarlo'] }
+  { id: '1.9.1 descartar', que: 'Descartar el borrador tras recargar vuelve a quedarse en la entrada recargada (P221)', archivo: 'codigo/modulos/pasos/pasos.js', de: 'if (entrada > 0) history.go(-entrada); else fijaEntrada(); }', a: 'fijaEntrada(); }', prueba: [P08, 'descartarlo'] },
+  { id: '1.9.2 oculto', que: 'Un campo oculto vuelve a medirse con 0 de ancho y se ensancha al renglón completo (P222)', archivo: 'codigo/js/formkit.core.js', de: 'if (!c.clientWidth) return;', a: '', prueba: [P07, 'P222'] },
+  { id: '1.9.2 clases', que: 'auditar-campos deja de avisar de una clase de módulo mal escrita (P223)', archivo: 'herramientas/auditar-campos.mjs', de: 'if (!c || vistas.has(c) || !esDeModulo(c)', a: 'if (true || !c || vistas.has(c) || !esDeModulo(c)', prueba: [P08, 'P223'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

@@ -454,7 +454,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.9.1',
+    version: '1.9.2',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -1073,6 +1073,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (!c.matches('select,input[type="text"],input[type="search"],input[type="email"],input[type="url"],input:not([type])')) return;
       const texto = c.tagName === 'SELECT' ? (c.value && c.selectedOptions[0] ? c.selectedOptions[0].textContent.trim() : '') : c.value;
       el.toggleAttribute('data-ancho-completo', false);
+      if (!c.clientWidth) return;
       let cabe = true;
       if (texto) {
         if (c.tagName === 'SELECT') {
@@ -1084,6 +1085,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (!cabe) { c.title = texto; c.dataset.tituloAuto = ''; } else if (c.dataset.tituloAuto !== undefined) { c.removeAttribute('title'); delete c.dataset.tituloAuto; }
     }
     const ajustaAnchos = () => { for (const c of $$('.fila > [data-campo] select, .fila > [data-campo] input, .fila-3 > [data-campo] select, .fila-3 > [data-campo] input, .fila-2-1 > [data-campo] select, .fila-2-1 > [data-campo] input', form)) ajustaAncho(c); };
+    form.addEventListener('toggle', (e) => { if (e.target.open) for (const c of $$('select, input', e.target)) ajustaAncho(c); }, true);
     function agrupaMilesEn(c) {
       if (!c || c.tagName !== 'INPUT') return;
       const t = cfg.recorta(c.value).replace(/[\s,]/g, '');
@@ -1650,7 +1652,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const err = $('.err', el);
         if (e.target.matches('input[type="radio"],input[type="checkbox"],select,input[type="date"],input[type="time"],input[type="file"]')) { if (estadoDe(n).tocado || (err && err.dataset.nivel)) validaYPinta(n); revalidaDependientes(n); revisaResumen(); }
         else if (err && err.dataset.nivel) { validaYPinta(n); revisaResumen(); }
-        ajustaAncho(e.target);
+        ajustaAnchos();
       }
       programaBorrador();
     });

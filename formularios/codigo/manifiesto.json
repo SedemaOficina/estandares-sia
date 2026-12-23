@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -95,7 +95,7 @@
       "nucleo.css": 22284,
       "validaciones.config.js": 55197,
       "iconos.js": 6047,
-      "formkit.core.js": 83667
+      "formkit.core.js": 84289
     }
   },
   "modulos": [
@@ -1008,5 +1008,5 @@
       }
     }
   ],
-  "generado": "2026-12-19T15:40:37.204Z"
+  "generado": "2026-12-23T01:35:41.046Z"
 }

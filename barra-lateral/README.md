@@ -1,4 +1,4 @@
-# Estándar de barra lateral de navegación (SEDEMA) · v1.4
+# Estándar de barra lateral de navegación (SEDEMA) · v1.5
 
 Una sola barra lateral izquierda, reutilizable, para los sistemas de la Secretaría con más de una pantalla: lleva el menú, el inicio de sesión, «Mi perfil» y «Cerrar sesión». **Si un proyecto pide un menú lateral, se usa este estándar; no se diseña otro.**
 

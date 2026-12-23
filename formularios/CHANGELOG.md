@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 1.9.2 · 2026-12-22
+
+Dos fallas que encontró SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
+
+**Un campo oculto ya no se mide con 0 de ancho (P222, FRM-88).** Dentro de un plegable cerrado o de una pregunta condicional, el campo mide 0 de ancho: el núcleo decidía que su texto «no cabe» y lo mandaba al renglón completo, y al abrirse la calculadora de término, «3» y «Horas» salían en dos renglones. Ahora el campo oculto no se decide; se mide al abrirse el `<details>` (evento `toggle`, escuchado en captura) y, tras cualquier cambio, se vuelven a medir todos los campos en renglón, porque el cambio pudo mostrar los que estaban ocultos.
+
+**`auditar-campos` avisa de una clase de módulo mal escrita (D8, P223).** La calculadora usaba `acordeon` y `acordeon-titulo`, que no existen (el módulo acordeón usa `plegable`): se veía como texto suelto y ni axe ni el navegador lo dicen. D8 marca cada clase con nombre de módulo del estándar (`acordeon`, `combo-…`) que no definen sus hojas, ni el contrato HTML de sus comentarios, ni sus scripts, ni las hojas y estilos de la propia página.
+
+**Pruebas.** Un caso nuevo en `07-correcciones` (renglón dentro de un plegable cerrado) y uno en `08-auditoria` (D8), con sus dos mutaciones.
+
 ## 1.9.1 · 2026-12-19
 
 **El servidor aplica el mismo total que el navegador a un campo de un archivo (P154).** La 1.9.0 hizo que, con `data-max="1"` y sin `data-total-mb`, el navegador tomara como total el máximo por archivo; `validar.mjs` seguía aplicando los 25 MB por omisión y rechazaba lo que el navegador ya había aceptado (un PDF de 26 MB en un campo de 30 MB). Ahora los dos aplican la misma regla.

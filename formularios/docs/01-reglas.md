@@ -184,13 +184,13 @@ El estándar tiene **91 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-88 · Lo elegido o escrito nunca se corta: el campo que no cabe se ensancha
 
-**Regla.** Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe.
+**Regla.** Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe. Un campo oculto (plegable cerrado, pregunta condicional) no se mide: se mide al verse (1.9.2).
 
 **Por qué.** Una opción larga cortada («Dirección General de Zonas Urb…») obliga a abrir la lista para saber qué se eligió, y en una revisión rápida se confunde con otra.
 
-**Nivel.** BASE · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *mejor práctica adicional*
+**Nivel.** BASE · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna; SIGO, 22 dic 2026: la calculadora de término plegada salía en dos renglones · *mejor práctica adicional*
 
-**Verificación.** 07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8)
+**Verificación.** 07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8); un renglón dentro de un plegable cerrado no se ensancha al abrirse (1.9.2, P222)
 
 ## 3. Tipos de pregunta
 
