@@ -697,6 +697,7 @@
       confirmaTitulo: '¿Confirmas?',
       confirmaSi: 'Confirmar',
       confirmaNo: 'Volver sin cambios',
+      dialogoCerrar: 'Cerrar',
       confirmaConsecuencias: 'Qué pasará:',
       confirmaIrreversible: 'No se puede deshacer.',
       resultadoHora: 'Quedó guardado a las {hora}',
@@ -1650,10 +1651,23 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (ctl) ctl.focus();
     }
 
-    /* Cuando ya no queda ningún campo con error, el resumen sobra. */
+    /* Cuando ya no queda ningún campo con error, el resumen sobra. Si se está
+       pulsando algo (el último dato se corrigió y el clic va al botón), se quita
+       después del clic: quitarlo en el «blur» movía el botón y el clic caía en
+       vacío; había que pulsar dos veces (P230, SIGO). */
+    let pulsando = false, resumenPendiente = false;
     function revisaResumen() {
+      if (pulsando) { resumenPendiente = true; return; }
       if (!$('[aria-invalid="true"]', form)) quitaResumen();
     }
+    function sueltaPulsacion() {
+      if (!pulsando) return;
+      /* Después del clic, que llega tras pointerup en la misma vuelta. */
+      setTimeout(() => { pulsando = false; if (resumenPendiente) { resumenPendiente = false; revisaResumen(); } }, 0);
+    }
+    document.addEventListener('pointerdown', () => { pulsando = true; }, true);
+    document.addEventListener('pointerup', sueltaPulsacion, true);
+    document.addEventListener('pointercancel', sueltaPulsacion, true);
 
     /* ----- Visibilidad condicional -----
        data-si="campo=valor|valor2" en cualquier elemento. El valor de un grupo
@@ -3656,11 +3670,27 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    CUÁNDO NO: para errores de campo (van en el campo), para avisos que no
    exigen decisión (van en línea) ni para confirmar acciones recuperables.
    En teléfono el diálogo baja como hoja inferior (modal.css).
+   Todo diálogo lleva una ✕ arriba a la derecha («Cerrar»), además de su
+   salida segura abajo, que queda fija en los diálogos largos (P231, SIGO):
+   el módulo la agrega si el HTML no la trae (.dialogo-x). En una
+   confirmación, la ✕ equivale a la salida segura.
    ========================================================= */
 (function () {
   'use strict';
   function abre(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   function cierra(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
+  /* La ✕ va primero: el navegador enfoca lo primero al abrir, y así el foco
+     queda arriba y no al pie de un diálogo largo. */
+  function equis(d, datos) {
+    if (d.querySelector(':scope > .dialogo-x')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn-icono dialogo-x';
+    b.setAttribute('aria-label', FormKit.config.mensajes.dialogoCerrar);
+    b.title = FormKit.config.mensajes.dialogoCerrar;
+    Object.assign(b.dataset, datos);
+    b.appendChild(FormKit.icono('cerrar'));
+    d.prepend(b);
+  }
 
   FormKit.registra('modal', {
     selector: '[data-abre-dialogo],dialog',
@@ -3668,6 +3698,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     iniciar() {
       /* Los escuchas del documento se registran una sola vez aunque la página
          tenga varios formularios (cada uno inicia sus módulos). */
+      for (const d of document.querySelectorAll('dialog.dialogo')) equis(d, { cierraDialogo: '' });
       if (document.documentElement.dataset.modalListo !== undefined) return;
       document.documentElement.dataset.modalListo = '';
       document.addEventListener('click', (e) => {
@@ -3718,6 +3749,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (!cfg.si || /^(aceptar|confirmar|s[ií]|ok|de acuerdo|continuar|listo)$/i.test(String(cfg.si).trim())) console.warn(`FormKit.confirma: «si» debe repetir el verbo de la acción («Rechazar solicitud»), no «${String(cfg.si || M.confirmaSi).trim()}».`);
       acc.append(no, si);
       d.append(h, desc, acc);
+      equis(d, { r: 'no' });
       document.body.appendChild(d);
       const termina = (ok) => { cierra(d); d.remove(); if (ancla && ancla.focus) ancla.focus(); resolve(ok); };
       d.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) termina(b.dataset.r === 'si'); });
@@ -5034,7 +5066,17 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const fmts = formatosTxt(c);
         if (lim) lim.textContent = plantilla(c.max === 1 ? M.archLimiteUno : M.archLimite, { admitidos: fmts.includes(',') ? M.archFormatos : M.archFormato, formatos: fmts, max: c.max, mb: c.mb });
         const etq = $('.etiqueta', el);
-        if (etq) { etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`); const zt = $('.zona-carga-texto', zona); if (zt) zt.id = zt.id || ctx.idUnico(`zt-${el.dataset.campo}`); zona.setAttribute('aria-labelledby', `${etq.id}${zt ? ` ${zt.id}` : ''}`); }
+        /* El nombre incluye todo el texto visible del botón, también el límite («Hasta 100 MB»):
+           quien usa control por voz dice lo que ve (axe, label-content-name-mismatch; P233, SIGO). */
+        if (etq) {
+          etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`);
+          const ids = [etq.id];
+          for (const [sel, pre] of [['.zona-carga-texto', 'zt'], ['.zona-carga-limite', 'zl']]) { const x = $(sel, zona); if (x) { x.id = x.id || ctx.idUnico(`${pre}-${el.dataset.campo}`); ids.push(x.id); } }
+          zona.setAttribute('aria-labelledby', ids.join(' '));
+          /* Entre el texto y el límite va un espacio: pegados («archivoFormato») no coinciden con el nombre. */
+          const zt = $('.zona-carga-texto', zona);
+          if (zt && zt.nextSibling && zt.nextSibling.nodeType === 1) zt.after(' ');
+        }
         /* La cámara se ofrece solo donde existe: teléfonos y tabletas con puntero grueso. */
         if (btnCamara && camara && matchMedia('(pointer: coarse)').matches && c.extensiones.some((e) => A.optimiza.tipos.includes(e))) { btnCamara.hidden = false; if (!btnCamara.querySelector('.icono')) btnCamara.prepend(icono('camara')); }
 

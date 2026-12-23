@@ -759,10 +759,23 @@
       if (ctl) ctl.focus();
     }
 
-    /* Cuando ya no queda ningún campo con error, el resumen sobra. */
+    /* Cuando ya no queda ningún campo con error, el resumen sobra. Si se está
+       pulsando algo (el último dato se corrigió y el clic va al botón), se quita
+       después del clic: quitarlo en el «blur» movía el botón y el clic caía en
+       vacío; había que pulsar dos veces (P230, SIGO). */
+    let pulsando = false, resumenPendiente = false;
     function revisaResumen() {
+      if (pulsando) { resumenPendiente = true; return; }
       if (!$('[aria-invalid="true"]', form)) quitaResumen();
     }
+    function sueltaPulsacion() {
+      if (!pulsando) return;
+      /* Después del clic, que llega tras pointerup en la misma vuelta. */
+      setTimeout(() => { pulsando = false; if (resumenPendiente) { resumenPendiente = false; revisaResumen(); } }, 0);
+    }
+    document.addEventListener('pointerdown', () => { pulsando = true; }, true);
+    document.addEventListener('pointerup', sueltaPulsacion, true);
+    document.addEventListener('pointercancel', sueltaPulsacion, true);
 
     /* ----- Visibilidad condicional -----
        data-si="campo=valor|valor2" en cualquier elemento. El valor de un grupo

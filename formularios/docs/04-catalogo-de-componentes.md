@@ -46,7 +46,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `revision` | Pantalla de revisión | RECOMENDADO | retroalimentacion | pasos | 1.8 KB | 3.2 KB |
 | `acuse` | Acuse y «qué sigue» | RECOMENDADO | retroalimentacion | copiar | 2.2 KB | 7.2 KB |
 | `resultado` | Resultado de una decisión | RECOMENDADO | retroalimentacion | — | 2.5 KB | 6.3 KB |
-| `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 2.1 KB | 6.0 KB |
+| `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 2.9 KB | 6.9 KB |
 | `cambios` | Cambios sin guardar | RECOMENDADO | retroalimentacion | modal | 913 B | 6.3 KB |
 | `trabajando` | Aviso de operación en curso y de éxito | RECOMENDADO | retroalimentacion | — | 2.8 KB | 5.7 KB |
 | `copiar` | Copiar y compartir | RECOMENDADO | retroalimentacion | — | 542 B | 4.4 KB |
@@ -60,7 +60,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `tooltip` | Ayuda desplegable | OPCIONAL | pregunta | — | 1.5 KB | 2.9 KB |
 | `tabla` | Tabla de consulta y de captura | OPCIONAL | consulta | — | 4.6 KB | 10.6 KB |
 | `estado` | Etiquetas de estado | OPCIONAL | retroalimentacion | — | 2.0 KB | 3.4 KB |
-| `archivos` | Carga de archivos y fotografías | RECOMENDADO | archivos | — | 3.1 KB | 29.0 KB |
+| `archivos` | Carga de archivos y fotografías | RECOMENDADO | archivos | — | 3.1 KB | 29.6 KB |
 | `visor` | Visor de documentos | OPCIONAL | archivos | — | 5.0 KB | 16.0 KB |
 | `mapa` | Mapa con selección de punto | OPCIONAL | archivos | — | 2.9 KB | 12.8 KB |
 | `enlace-mapa` | Coordenadas desde un enlace de Google Maps | OPCIONAL | archivos | — | — | 8.0 KB |

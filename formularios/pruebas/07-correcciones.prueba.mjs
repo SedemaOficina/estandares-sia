@@ -1386,3 +1386,81 @@ test('el visor gira una sola hoja y dice cómo quedó, para guardar el PDF derec
   assert.deepEqual(p.registro, [], 'consola limpia');
   await p.context().close();
 });
+
+test('después de un error, el primer clic en el botón cuenta aunque el resumen se quite al salir de la lista (P230)', async () => {
+  const p = await abrePagina(navegador, servidor.url, 'pruebas/paginas/pulsacion.html', { contexto: PERFILES.escritorio.contexto });
+  await p.click('[data-accion="enviar"]'); await p.waitForTimeout(200);
+  assert.equal(await p.locator('.resumen-errores').count(), 1, 'sin el dato, aparece el resumen');
+  /* Se elige de la lista con clic y, sin salir del campo, se pulsa el botón (SIGO, «Avisar que una parte le toca a otra área»). */
+  await p.click('#area'); await p.keyboard.type('Uno');
+  await p.locator('.combo-lista [role="option"]').first().click();
+  assert.equal(await p.inputValue('#area'), 'Dirección de Prueba Uno');
+  /* Como una persona: el puntero baja sobre el botón donde está ahora; el «blur» del campo corre al bajar. */
+  const caja = await p.locator('[data-accion="enviar"]').boundingBox();
+  await p.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  await p.mouse.down(); await p.waitForTimeout(50); await p.mouse.up();
+  await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => window.envios || 0), 1, 'un solo clic envía');
+  assert.equal(await p.locator('.resumen-errores').count(), 0, 'el resumen se quita después del clic');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('todo diálogo trae la ✕ arriba y su salida de abajo queda a la vista (P231)', async () => {
+  for (const perfil of [PERFILES.escritorio, PERFILES.movil || PERFILES.escritorio]) {
+    const p = await abreGuia(perfil);
+    await p.click('[data-abre-dialogo="demo-dialogo"]');
+    const d = p.locator('#demo-dialogo');
+    const x = d.locator(':scope > .dialogo-x');
+    assert.equal(await x.count(), 1, 'el módulo agrega la ✕');
+    assert.equal(await x.getAttribute('aria-label'), 'Cerrar');
+    assert.ok(await x.evaluate((b) => b === document.activeElement), 'el foco inicial queda arriba, en la ✕');
+    const [cd, cx] = [await d.boundingBox(), await x.boundingBox()];
+    assert.ok(cx.y - cd.y < 30 && cd.x + cd.width - (cx.x + cx.width) < 30, 'la ✕ está en la esquina superior derecha');
+    assert.ok(cx.width >= 44 && cx.height >= 44, 'la ✕ mide 44 px');
+    /* El pie se ve sin bajar, aunque el contenido sea largo. */
+    await d.evaluate((el) => { const t = el.querySelector('.dialogo-titulo'); for (let i = 0; i < 40; i++) t.insertAdjacentHTML('afterend', '<p>Renglón de prueba.</p>'); el.scrollTop = 0; });
+    const pie = await d.locator('.dialogo-cierre').boundingBox();
+    const vd = await d.boundingBox();
+    assert.ok(pie.y + pie.height <= vd.y + vd.height + 1, `el pie queda dentro de la caja: ${Math.round(pie.y + pie.height)} de ${Math.round(vd.y + vd.height)}`);
+    await x.click();
+    assert.equal(await d.evaluate((el) => el.open), false, 'la ✕ cierra');
+    /* En una confirmación, la ✕ es la salida segura. */
+    const r = p.evaluate(() => FormKit.confirma(null, { titulo: '¿Anular el registro de prueba?', si: 'Anular registro', peligro: true }));
+    await p.locator('dialog.dialogo-confirma > .dialogo-x').click();
+    assert.equal(await r, false, 'la ✕ de la confirmación no actúa');
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('botones suaves por lo que hacen: cada acción de un renglón con su color, sin competir con la principal (P232)', async () => {
+  const p = await abreGuia();
+  const datos = await p.evaluate(() => {
+    const raiz = getComputedStyle(document.documentElement);
+    const color = (v) => { const d = document.createElement('i'); d.style.color = raiz.getPropertyValue(v); document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+    const espera = { 'btn-confirma': ['--ok', '--blanco'], 'btn-confirma-suave': ['--ok-bg', '--ok-txt'], 'btn-peligro-suave': ['--error-bg', '--error-txt'], 'btn-regreso-suave': ['--azul-cl', '--azul'], 'btn-neutro-suave': ['--aviso-bg', '--texto'] };
+    return Object.entries(espera).map(([clase, [fondo, texto]]) => {
+      const b = document.querySelector(`.${clase}`); if (!b) return { clase, falta: true };
+      const cs = getComputedStyle(b);
+      return { clase, fondo: cs.backgroundColor === color(fondo), texto: cs.color === color(texto), alto: b.getBoundingClientRect().height };
+    });
+  });
+  for (const d of datos) {
+    assert.ok(!d.falta, `la guía muestra .${d.clase}`);
+    assert.ok(d.fondo && d.texto, `.${d.clase} usa sus colores`);
+    assert.ok(d.alto >= 44, `.${d.clase} mide 44 px de alto`);
+  }
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('el botón para elegir archivos lleva en su nombre todo su texto visible, límite incluido (P233)', async () => {
+  const p = await abrePagina(navegador, servidor.url, 'pruebas/paginas/correcciones-19.html', { contexto: PERFILES.escritorio.contexto });
+  await p.addScriptTag({ path: resolve(RAIZ, 'vendor/axe-core/axe.min.js') });
+  const r = await p.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'rule', values: ['label-content-name-mismatch'] } })).violations.map((v) => v.nodes.map((n) => n.target.join(' '))));
+  assert.deepEqual(r, [], 'axe: el nombre contiene lo que se ve (control por voz)');
+  const nombre = await p.locator('.zona-carga').first().evaluate((b) => b.getAttribute('aria-labelledby').split(' ').map((id) => document.getElementById(id).textContent.trim()).join(' '));
+  assert.match(nombre, /MB/, `el límite forma parte del nombre: «${nombre}»`);
+  await p.context().close();
+});

@@ -92,10 +92,10 @@
     "tamano": {
       "tokens.css": 9117,
       "base.css": 7153,
-      "nucleo.css": 22538,
-      "validaciones.config.js": 55291,
+      "nucleo.css": 23431,
+      "validaciones.config.js": 55322,
       "iconos.js": 6473,
-      "formkit.core.js": 84289
+      "formkit.core.js": 85119
     }
   },
   "modulos": [
@@ -474,8 +474,8 @@
         "js": "codigo/modulos/modal/modal.js"
       },
       "tamano": {
-        "css": 2194,
-        "js": 6127
+        "css": 2984,
+        "js": 7090
       }
     },
     {
@@ -863,7 +863,7 @@
       },
       "tamano": {
         "css": 3210,
-        "js": 29720
+        "js": 30319
       }
     },
     {
@@ -1008,5 +1008,5 @@
       }
     }
   ],
-  "generado": "2026-12-23T04:11:46.265Z"
+  "generado": "2026-12-23T16:33:20.937Z"
 }

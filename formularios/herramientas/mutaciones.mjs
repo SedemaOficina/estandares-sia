@@ -76,7 +76,12 @@ export const MUTACIONES = [
   { id: '1.9.2 fila', que: 'La lista con búsqueda vuelve a caer fuera de la fila del control en un renglón (P224)', archivo: 'codigo/modulos/combo/combo.css', de: '.combo{grid-row:3}', a: '.combo{}', prueba: [P07, 'P224'] },
   { id: '1.9.2 hoja', que: 'El visor vuelve a girar todas las hojas e ignora el giro de una sola (P226)', archivo: 'codigo/modulos/visor/visor.js', de: ' + (estado.giros[n] || 0)) % 360;', a: ') % 360;', prueba: [P07, 'P226'] },
   { id: '1.9.2 barra', que: 'El giro de cada hoja vuelve a un renglón aparte, debajo de la hoja (P227)', archivo: 'codigo/modulos/visor/visor.css', de: '.visor-girar-hoja{position:absolute;', a: '.visor-girar-hoja{', prueba: [P07, 'P227'] },
-  { id: '1.9.2 franja', que: 'La confirmación de descartar el borrador vuelve a encogerse en una columna (P228)', archivo: 'codigo/css/nucleo.css', de: '.franja [data-borrador-confirma]{flex:1 1 100%;margin:0}', a: '', prueba: [P07, 'P228'] }
+  { id: '1.9.2 franja', que: 'La confirmación de descartar el borrador vuelve a encogerse en una columna (P228)', archivo: 'codigo/css/nucleo.css', de: '.franja [data-borrador-confirma]{flex:1 1 100%;margin:0}', a: '', prueba: [P07, 'P228'] },
+  { id: '1.9.2 clic', que: 'El resumen de errores vuelve a quitarse mientras se pulsa el botón y el primer clic se pierde (P230)', archivo: 'codigo/js/formkit.core.js', de: '      if (pulsando) { resumenPendiente = true; return; }', a: '', prueba: [P07, 'P230'] },
+  { id: '1.9.2 equis', que: 'Los diálogos vuelven a no traer la ✕ de arriba (P231)', archivo: 'codigo/modulos/modal/modal.js', de: "for (const d of document.querySelectorAll('dialog.dialogo')) equis(d, { cierraDialogo: '' });", a: '', prueba: [P07, 'P231'] },
+  { id: '1.9.2 pie', que: 'El pie del diálogo vuelve a quedar abajo, fuera de la vista, en un diálogo largo (P231)', archivo: 'codigo/modulos/modal/modal.css', de: '.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);position:sticky;', a: '.dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);', prueba: [P07, 'P231'] },
+  { id: '1.9.2 suaves', que: 'El botón de anular suave vuelve a verse como uno secundario (P232)', archivo: 'codigo/css/nucleo.css', de: '.btn-peligro-suave{background:var(--error-bg);border-color:var(--error-bg);color:var(--error-txt)}', a: '', prueba: [P07, 'P232'] },
+  { id: '1.9.2 nombre', que: 'El límite del botón de archivos vuelve a quedar fuera de su nombre (P233)', archivo: 'codigo/modulos/archivos/archivos.js', de: "['.zona-carga-limite', 'zl']", a: "['.no-existe', 'zl']", prueba: [P07, 'P233'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

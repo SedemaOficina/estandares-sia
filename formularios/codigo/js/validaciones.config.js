@@ -695,6 +695,7 @@
       confirmaTitulo: '¿Confirmas?',
       confirmaSi: 'Confirmar',
       confirmaNo: 'Volver sin cambios',
+      dialogoCerrar: 'Cerrar',
       confirmaConsecuencias: 'Qué pasará:',
       confirmaIrreversible: 'No se puede deshacer.',
       resultadoHora: 'Quedó guardado a las {hora}',

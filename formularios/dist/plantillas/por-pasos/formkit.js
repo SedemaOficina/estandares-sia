@@ -549,6 +549,7 @@
       confirmaTitulo: '¿Confirmas?',
       confirmaSi: 'Confirmar',
       confirmaNo: 'Volver sin cambios',
+      dialogoCerrar: 'Cerrar',
       confirmaConsecuencias: 'Qué pasará:',
       confirmaIrreversible: 'No se puede deshacer.',
       resultadoHora: 'Quedó guardado a las {hora}',
@@ -1286,9 +1287,18 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const ctl = ctls.find((x) => x.type !== 'radio' || x.checked) || ctls[0];
       if (ctl) ctl.focus();
     }
+    let pulsando = false, resumenPendiente = false;
     function revisaResumen() {
+      if (pulsando) { resumenPendiente = true; return; }
       if (!$('[aria-invalid="true"]', form)) quitaResumen();
     }
+    function sueltaPulsacion() {
+      if (!pulsando) return;
+      setTimeout(() => { pulsando = false; if (resumenPendiente) { resumenPendiente = false; revisaResumen(); } }, 0);
+    }
+    document.addEventListener('pointerdown', () => { pulsando = true; }, true);
+    document.addEventListener('pointerup', sueltaPulsacion, true);
+    document.addEventListener('pointercancel', sueltaPulsacion, true);
     function valorParaCondicion(nombre) {
       if (envoltura(nombre)) { if (!activo(nombre)) return []; const v = valorDe(nombre); return Array.isArray(v) ? v : [v]; }
       const ctls = $$(`[name="${nombre}"]`, form);
@@ -2607,7 +2617,14 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const fmts = formatosTxt(c);
         if (lim) lim.textContent = plantilla(c.max === 1 ? M.archLimiteUno : M.archLimite, { admitidos: fmts.includes(',') ? M.archFormatos : M.archFormato, formatos: fmts, max: c.max, mb: c.mb });
         const etq = $('.etiqueta', el);
-        if (etq) { etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`); const zt = $('.zona-carga-texto', zona); if (zt) zt.id = zt.id || ctx.idUnico(`zt-${el.dataset.campo}`); zona.setAttribute('aria-labelledby', `${etq.id}${zt ? ` ${zt.id}` : ''}`); }
+        if (etq) {
+          etq.id = etq.id || ctx.idUnico(`et-${el.dataset.campo}`);
+          const ids = [etq.id];
+          for (const [sel, pre] of [['.zona-carga-texto', 'zt'], ['.zona-carga-limite', 'zl']]) { const x = $(sel, zona); if (x) { x.id = x.id || ctx.idUnico(`${pre}-${el.dataset.campo}`); ids.push(x.id); } }
+          zona.setAttribute('aria-labelledby', ids.join(' '));
+          const zt = $('.zona-carga-texto', zona);
+          if (zt && zt.nextSibling && zt.nextSibling.nodeType === 1) zt.after(' ');
+        }
         if (btnCamara && camara && matchMedia('(pointer: coarse)').matches && c.extensiones.some((e) => A.optimiza.tipos.includes(e))) { btnCamara.hidden = false; if (!btnCamara.querySelector('.icono')) btnCamara.prepend(icono('camara')); }
         zona.addEventListener('click', () => entrada.click());
         if (btnCamara && camara) btnCamara.addEventListener('click', () => camara.click());
@@ -2995,10 +3012,21 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   'use strict';
   function abre(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   function cierra(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
+  function equis(d, datos) {
+    if (d.querySelector(':scope > .dialogo-x')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn-icono dialogo-x';
+    b.setAttribute('aria-label', FormKit.config.mensajes.dialogoCerrar);
+    b.title = FormKit.config.mensajes.dialogoCerrar;
+    Object.assign(b.dataset, datos);
+    b.appendChild(FormKit.icono('cerrar'));
+    d.prepend(b);
+  }
   FormKit.registra('modal', {
     selector: '[data-abre-dialogo],dialog',
     fueraDelFormulario: true,
     iniciar() {
+      for (const d of document.querySelectorAll('dialog.dialogo')) equis(d, { cierraDialogo: '' });
       if (document.documentElement.dataset.modalListo !== undefined) return;
       document.documentElement.dataset.modalListo = '';
       document.addEventListener('click', (e) => {
@@ -3045,6 +3073,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (!cfg.si || /^(aceptar|confirmar|s[ií]|ok|de acuerdo|continuar|listo)$/i.test(String(cfg.si).trim())) console.warn(`FormKit.confirma: «si» debe repetir el verbo de la acción («Rechazar solicitud»), no «${String(cfg.si || M.confirmaSi).trim()}».`);
       acc.append(no, si);
       d.append(h, desc, acc);
+      equis(d, { r: 'no' });
       document.body.appendChild(d);
       const termina = (ok) => { cierra(d); d.remove(); if (ancla && ancla.focus) ancla.focus(); resolve(ok); };
       d.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) termina(b.dataset.r === 'si'); });

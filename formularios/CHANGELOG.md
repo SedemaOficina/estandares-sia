@@ -2,7 +2,7 @@
 
 ## 1.9.2 · 2026-12-22
 
-Cuatro fallas, una pieza y una indicación que pidió SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
+Seis fallas, dos piezas y una indicación que pidió SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.
 
 **Un campo oculto ya no se mide con 0 de ancho (P222, FRM-88).** Dentro de un plegable cerrado o de una pregunta condicional, el campo mide 0 de ancho: el núcleo decidía que su texto «no cabe» y lo mandaba al renglón completo, y al abrirse la calculadora de término, «3» y «Horas» salían en dos renglones. Ahora el campo oculto no se decide; se mide al abrirse el `<details>` (evento `toggle`, escuchado en captura) y, tras cualquier cambio, se vuelven a medir todos los campos en renglón, porque el cambio pudo mostrar los que estaban ocultos.
 
@@ -18,7 +18,15 @@ Cuatro fallas, una pieza y una indicación que pidió SIGO (Sistema Integral de 
 
 **Visor dentro de un marco (P229).** El contrato del visor dice cómo mostrar un formulario con visor dentro de otra página: el marco mide el alto de la pantalla y se desplaza por dentro, para que el visor quede fijo con `position:sticky`. SIGO seguía el desplazamiento con código y el visor destellaba.
 
-**Pruebas.** Cinco casos nuevos en `07-correcciones` (P222, P224, P226, P227, P228) y uno en `08-auditoria` (P223, D8), con sus seis mutaciones.
+**El primer clic después de corregir un error ya no se pierde (P230).** Con el resumen de errores a la vista, se elegía el último dato de una lista y, sin salir del campo, se pulsaba el botón: el campo validaba al perder el foco, el resumen se quitaba, el botón subía entre que se oprimía y se soltaba, y el clic caía en vacío. Había que pulsar dos veces («Avisar que una parte le toca a otra área», en SIGO). Ahora, mientras se está pulsando, el resumen espera y se quita después del clic.
+
+**Todo diálogo trae la ✕ arriba y su salida de abajo queda a la vista (P231).** Unos diálogos se cerraban con «Cerrar» al pie, que en uno largo obligaba a bajar, y el visor con una ✕ arriba. Ahora el módulo modal agrega a cada `dialog.dialogo` una ✕ arriba a la derecha (`.dialogo-x`, 44 px, nombre «Cerrar», mensaje `dialogoCerrar`), y en las confirmaciones la ✕ equivale a «Volver sin cambios». Como va primero, el foco inicial queda arriba y no al pie. El pie (`.dialogo-acciones`, `.dialogo-cierre`) queda fijo abajo en los diálogos largos. Si el HTML ya trae su `.dialogo-x`, se respeta.
+
+**Botones suaves por lo que hacen (P232).** En SIGO todo era guinda y editar, anular o devolver se distinguían solo por el texto. Para un renglón o una ficha con varias acciones hay variantes suaves: `.btn-confirma-suave` (recibir, recuperar), `.btn-peligro-suave` (anular, cancelar), `.btn-regreso-suave` (devolver, reabrir, deshacer) y `.btn-neutro-suave` (editar o corregir un dato); ver e imprimir siguen como enlace-botón. Si la acción principal confirma lo recibido, su botón relleno puede ser verde (`.btn-confirma`). FRM-34 lo dice; pares de contraste nuevos C54 a C59.
+
+**El botón para elegir archivos dice en su nombre todo lo que se ve (P233).** El límite («Un archivo de hasta 100 MB») se veía en el botón pero no estaba en su nombre accesible, y quien usa control por voz no podía nombrarlo (axe, `label-content-name-mismatch`; lo encontró la auditoría de SIGO). Ahora el nombre incluye la etiqueta, el texto y el límite.
+
+**Pruebas.** Nueve casos nuevos en `07-correcciones` (P222, P224, P226, P227, P228, P230, P231, P232 y P233) y uno en `08-auditoria` (P223, D8), con sus once mutaciones. Página nueva de prueba: `pruebas/paginas/pulsacion.html`.
 
 ## 1.9.1 · 2026-12-19
 

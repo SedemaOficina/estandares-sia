@@ -390,13 +390,13 @@ El estándar tiene **91 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-34 · Una sola acción principal por pantalla
 
-**Regla.** Cada pantalla, y cada diálogo, que cuenta como pantalla propia, tiene un solo botón relleno: guinda para avanzar o, dentro de una confirmación destructiva, rojo. Lo demás es secundario (gris con borde), peligro, enlace-botón o botón de icono con nombre accesible y 44 px. El peligro es sólo para lo destructivo y siempre con confirmación: el botón que la abre va con contorno rojo (.btn-peligro-contorno) y el que hace el daño, dentro de la confirmación, en rojo relleno con texto blanco (.btn-peligro), para que pese más que «Volver sin cambios». Lo elegido (página actual, pestaña abierta, opción marcada) va en azul: el guinda es sólo de la acción principal.
+**Regla.** Cada pantalla, y cada diálogo, que cuenta como pantalla propia, tiene un solo botón relleno: guinda para avanzar o, dentro de una confirmación destructiva, rojo. Lo demás es secundario (gris con borde), peligro, enlace-botón o botón de icono con nombre accesible y 44 px. El peligro es sólo para lo destructivo y siempre con confirmación: el botón que la abre va con contorno rojo (.btn-peligro-contorno) y el que hace el daño, dentro de la confirmación, en rojo relleno con texto blanco (.btn-peligro), para que pese más que «Volver sin cambios». Cuando un renglón o una ficha tiene varias acciones, cada una lleva el color de lo que hace en su versión suave (fondo claro, sin competir con la principal): .btn-confirma-suave para recibir, aceptar o recuperar; .btn-peligro-suave para anular o cancelar; .btn-regreso-suave para devolver, reabrir o deshacer; .btn-neutro-suave para editar o corregir un dato; ver o imprimir van como enlace-botón. Si la acción principal de la pantalla confirma lo recibido, su botón relleno puede ser verde (.btn-confirma) en lugar de guinda. Lo elegido (página actual, pestaña abierta, opción marcada) va en azul: el guinda es sólo de la acción principal.
 
 **Por qué.** Dos botones guinda compiten y la persona no sabe cuál la lleva adelante.
 
-**Nivel.** BASE · **Origen.** A FRM-40; B FRM-ACC-01; P114 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 18 oct 2026 · *decisión heredada*
+**Nivel.** BASE · **Origen.** A FRM-40; B FRM-ACC-01; P114 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 18 oct 2026; P232 (SIGO, 22 dic 2026) · *decisión heredada*
 
-**Verificación.** guía: botones; sí y no; 07: peligro relleno y de contorno (P114)
+**Verificación.** guía: botones; sí y no; 07: peligro relleno y de contorno (P114); 07: botones suaves por significado (P232)
 
 ### FRM-35 · «Atrás» es un enlace azul con flecha, nunca un botón gris
 
