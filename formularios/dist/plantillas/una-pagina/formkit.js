@@ -1315,7 +1315,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     }
     function sueltaPulsacion() {
       if (!pulsando) return;
-      setTimeout(() => { pulsando = false; if (resumenPendiente) { resumenPendiente = false; revisaResumen(); } }, 0);
+      pulsando = false;
+      if (resumenPendiente) { resumenPendiente = false; revisaResumen(); }
     }
     document.addEventListener('pointerdown', () => { pulsando = true; }, true);
     document.addEventListener('pointerup', sueltaPulsacion, true);
@@ -2464,7 +2465,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 /* ../modulos/modal/modal.js */
 (function () {
   'use strict';
-  function abre(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function abre(d) {
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    const t = d.querySelector('.dialogo-titulo');
+    if (t && document.activeElement && document.activeElement.matches('.dialogo-x')) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus(); }
+  }
   function cierra(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
   function equis(d, datos) {
     if (d.querySelector(':scope > .dialogo-x')) return;
