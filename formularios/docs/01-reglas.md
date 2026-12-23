@@ -2,14 +2,14 @@
 
 > Este documento se **genera** de `reglas/reglas.json` (`node herramientas/generar-reglas.mjs`). No se edita a mano: se corrige la regla en el JSON y se vuelve a generar.
 
-El estándar tiene **91 reglas** con numeración corrida FRM-NN (decisión C13). Por nivel de exigencia: **57 BASE** (obligatorias en todo formulario), **23 RECOMENDADAS** (se cumplen salvo justificación escrita) y **11 OPCIONALES** (aplican si el formulario usa la pieza). Por origen: 58 son decisiones heredadas de los paquetes A (Denuncias Ambientales) o B, 23 las fija el encargo del estándar genérico y 10 son mejores prácticas adicionales.
+El estándar tiene **92 reglas** con numeración corrida FRM-NN (decisión C13). Por nivel de exigencia: **57 BASE** (obligatorias en todo formulario), **23 RECOMENDADAS** (se cumplen salvo justificación escrita) y **12 OPCIONALES** (aplican si el formulario usa la pieza). Por origen: 58 son decisiones heredadas de los paquetes A (Denuncias Ambientales) o B, 23 las fija el encargo del estándar genérico y 11 son mejores prácticas adicionales.
 
 **Cómo leer cada regla.** *Regla*: qué se hace. *Por qué*: el daño que evita. *Nivel*: BASE, RECOMENDADO u OPCIONAL (quien programa elige los módulos, no el nivel). *Origen*: `A FRM-xx` regla del paquete A; `B FRM-XXX-xx` regla del paquete B; `Cn` conflicto decidido en la fase 0 (ver `docs/09-trazabilidad.md`); `encargo n` sección del encargo; `norma n` norma de construcción de sistemas. *Verificación*: la prueba, herramienta o revisión que la comprueba.
 
 ## Índice
 
 1. [Estructura y flujo](#1-estructura-y-flujo) · FRM-01 a FRM-08
-2. [Campos y etiquetas](#2-campos-y-etiquetas) · FRM-09 a FRM-15, FRM-88
+2. [Campos y etiquetas](#2-campos-y-etiquetas) · FRM-09 a FRM-15, FRM-88, FRM-92
 3. [Tipos de pregunta](#3-tipos-de-pregunta) · FRM-16 a FRM-25, FRM-91
 4. [Validación y errores](#4-validación-y-errores) · FRM-26 a FRM-33
 5. [Acciones y retroalimentación](#5-acciones-y-retroalimentación) · FRM-34 a FRM-41, FRM-82 a FRM-84, FRM-89 a FRM-90
@@ -26,7 +26,7 @@ El estándar tiene **91 reglas** con numeración corrida FRM-NN (decisión C13).
 
 - **BASE**: FRM-07, FRM-08, FRM-09, FRM-10, FRM-11, FRM-12, FRM-13, FRM-14, FRM-15, FRM-16, FRM-17, FRM-26, FRM-27, FRM-28, FRM-29, FRM-30, FRM-32, FRM-33, FRM-34, FRM-35, FRM-36, FRM-37, FRM-39, FRM-40, FRM-44, FRM-45, FRM-48, FRM-51, FRM-54, FRM-55, FRM-56, FRM-59, FRM-60, FRM-61, FRM-62, FRM-63, FRM-64, FRM-65, FRM-66, FRM-67, FRM-68, FRM-69, FRM-70, FRM-71, FRM-72, FRM-73, FRM-74, FRM-75, FRM-76, FRM-77, FRM-78, FRM-79, FRM-80, FRM-81, FRM-84, FRM-87, FRM-88
 - **RECOMENDADO**: FRM-01, FRM-02, FRM-03, FRM-04, FRM-05, FRM-06, FRM-18, FRM-19, FRM-20, FRM-31, FRM-38, FRM-41, FRM-42, FRM-43, FRM-46, FRM-52, FRM-53, FRM-58, FRM-82, FRM-85, FRM-86, FRM-89, FRM-90
-- **OPCIONAL**: FRM-21, FRM-22, FRM-23, FRM-24, FRM-25, FRM-47, FRM-49, FRM-50, FRM-57, FRM-83, FRM-91
+- **OPCIONAL**: FRM-21, FRM-22, FRM-23, FRM-24, FRM-25, FRM-47, FRM-49, FRM-50, FRM-57, FRM-83, FRM-91, FRM-92
 
 ## 1. Estructura y flujo
 
@@ -184,13 +184,23 @@ El estándar tiene **91 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-88 · Lo elegido o escrito nunca se corta: el campo que no cabe se ensancha
 
-**Regla.** Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe. Un campo oculto (plegable cerrado, pregunta condicional) no se mide: se mide al verse (1.9.2).
+**Regla.** Un campo de una línea que comparte renglón (.fila, .fila-3, .fila-2-1) y cuyo texto ya no cabe se ensancha al renglón completo (data-ancho-completo) y lleva el texto completo en title, para verlo al pasar el puntero. Se mide al cambiar el valor, no mientras se escribe, y vuelve a su columna si el texto ya cabe. Un campo oculto (plegable cerrado, pregunta condicional) no se mide: se mide al verse (1.9.2). Un renglón con fecha u hora pone sus campos lado a lado sólo si a cada uno le cabe su control con «Hoy» o «Ahora», y el botón baja de renglón cuando no cabe junto al control: se decide por el espacio del formulario, no por el ancho de la ventana, porque con un visor abierto o dentro de un recuadro el formulario mide menos que la pantalla (1.9.3).
 
 **Por qué.** Una opción larga cortada («Dirección General de Zonas Urb…») obliga a abrir la lista para saber qué se eligió, y en una revisión rápida se confunde con otra.
 
-**Nivel.** BASE · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna; SIGO, 22 dic 2026: la calculadora de término plegada salía en dos renglones · *mejor práctica adicional*
+**Nivel.** BASE · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna; SIGO, 22 dic 2026: la calculadora de término plegada salía en dos renglones; P235 (SIGO, 23 dic 2026): «Ahora» se salía de su recuadro con el PDF abierto · *mejor práctica adicional*
 
-**Verificación.** 07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8); un renglón dentro de un plegable cerrado no se ensancha al abrirse (1.9.2, P222)
+**Verificación.** 07: una opción larga ensancha su campo y lleva title; una corta lo devuelve (1.8); un renglón dentro de un plegable cerrado no se ensancha al abrirse (1.9.2, P222); 07: renglón de fecha y hora en un formulario angosto dentro de una ventana ancha (P235)
+
+### FRM-92 · Lo que llena el sistema se ve como sugerencia hasta que la persona lo revisa
+
+**Regla.** Un dato que el sistema infiere y deja puesto (el área según el tema, el cargo con que firmó la misma persona antes, un plazo) se marca con el módulo «sugerencia»: control en azul con contorno punteado y, debajo, «Sugerencia: revísala.» con el motivo, enlazado al control para el lector de pantalla. No se marca sólo con color. La marca se quita en cuanto la persona cambia el dato; acomodar espacios o mayúsculas no cuenta. Lo que el sistema no sabe con certeza no se llena: si hay dos opciones posibles, se dicen, no se elige una.
+
+**Por qué.** Un dato llenado por el sistema se veía igual que uno escrito por la persona y se enviaba sin revisar; el error del sistema quedaba como si alguien lo hubiera capturado.
+
+**Nivel.** OPCIONAL · **Origen.** P236 (SIGO, 23 dic 2026): área, cargo y plazo sugeridos que se enviaban sin revisar · *mejor práctica adicional*
+
+**Verificación.** 07: data-sugerencia y FormKit.sugiere marcan con palabra, motivo y contorno, sin desalinear el renglón, y la marca se quita al cambiar el dato (P236)
 
 ## 3. Tipos de pregunta
 
@@ -236,13 +246,13 @@ El estándar tiene **91 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-20 · Fechas con «Hoy», horas con «Ahora», rangos con atajos, sin fechas imposibles y edad calculada
 
-**Regla.** Los campos de fecha son type=date con botón «Hoy» (módulo «fecha»); los de hora, «Ahora». La fecha de nacimiento no usa calendario: se escribe día/mes/año (formato «fecha-dma», 23/07/1985), la escritura se acomoda sola y la cruza con la CURP curp-fecha (o curp-fecha-dma). Un rango declara data-rango y atajos; la fecha final anterior a la inicial es una validación cruzada. data-no-futura rechaza fechas posteriores a hoy, que el servidor resuelve con su propio reloj. La edad no se escribe: se calcula de la fecha de nacimiento (escrita o tomada de la CURP) en un campo de solo lectura (data-deriva="edad=…"), o se pide en rangos sin huecos ni encimados cuando basta el grupo de edad. En una fecha día/mes/año, «Hoy» escribe la fecha en día/mes/año, y una fecha AAAA-MM-DD completa (pegada o del autocompletado) se pasa a día/mes/año. La edad mínima o máxima (cruzada edad) y el periodo (rango-fechas) se revisan igual con fechas día/mes/año. «Hoy» y el límite «no futura» se calculan al momento, no al abrir la página: después de medianoche, «Hoy» es el día nuevo.
+**Regla.** Los campos de fecha son type=date con botón «Hoy» (módulo «fecha»); los de hora, «Ahora». La fecha de nacimiento no usa calendario: se escribe día/mes/año (formato «fecha-dma», 23/07/1985), la escritura se acomoda sola y la cruza con la CURP curp-fecha (o curp-fecha-dma). Un rango declara data-rango y atajos; la fecha final anterior a la inicial es una validación cruzada. data-no-futura rechaza fechas posteriores a hoy, que el servidor resuelve con su propio reloj. La edad no se escribe: se calcula de la fecha de nacimiento (escrita o tomada de la CURP) en un campo de solo lectura (data-deriva="edad=…"), o se pide en rangos sin huecos ni encimados cuando basta el grupo de edad. En una fecha día/mes/año, «Hoy» escribe la fecha en día/mes/año, y una fecha AAAA-MM-DD completa (pegada o del autocompletado) se pasa a día/mes/año. La edad mínima o máxima (cruzada edad) y el periodo (rango-fechas) se revisan igual con fechas día/mes/año. «Hoy» y el límite «no futura» se calculan al momento, no al abrir la página: después de medianoche, «Hoy» es el día nuevo. Cuando la hora se elige de una lista (citas, turnos de atención), es un <select data-hora-cada="15" data-hora-desde data-hora-hasta> que llena el módulo, no una lista escrita a mano: «Ahora» elige la hora más cercana y, fuera del horario de la lista, lo dice en vez de elegir un extremo; el servidor admite las mismas horas (1.9.3).
 
 **Por qué.** Escribir la fecha de hoy es el caso más frecuente; un rango invertido o una fecha futura de nacimiento son errores silenciosos; una edad escrita junto a la fecha puede contradecirla. El calendario obliga a recorrer décadas para llegar a una fecha de nacimiento, y en México nadie la escribe como AAAA-MM-DD.
 
-**Nivel.** RECOMENDADO · **Origen.** encargo 5.2; A FRM-29; edad calculada o en rangos (la Secretaría, 14 oct 2026); P70 (proyecto de acreditaciones, 16 oct 2026); auditoría del estándar, 19 oct 2026 · *decisión del encargo*
+**Nivel.** RECOMENDADO · **Origen.** encargo 5.2; A FRM-29; edad calculada o en rangos (la Secretaría, 14 oct 2026); P70 (proyecto de acreditaciones, 16 oct 2026); auditoría del estándar, 19 oct 2026; P237 (SIGO, 23 dic 2026) · *decisión del encargo*
 
-**Verificación.** 02-una-pagina: rango y atajos; 06-servidor: max «hoy»; 06 y 07: fecha día/mes/año; 08: edad y periodo con fecha día/mes/año (A1-01), «Hoy» y fecha pegada (E3-06); 08: «Hoy» después de medianoche (E3-08)
+**Verificación.** 02-una-pagina: rango y atajos; 06-servidor: max «hoy»; 06 y 07: fecha día/mes/año; 08: edad y periodo con fecha día/mes/año (A1-01), «Hoy» y fecha pegada (E3-06); 08: «Hoy» después de medianoche (E3-08); 07: hora de una lista cada 15 minutos y «Ahora» (P237)
 
 ### FRM-21 · CURP de 18 caracteres con derivados en solo lectura y cruzada con la fecha de nacimiento y con el nombre
 

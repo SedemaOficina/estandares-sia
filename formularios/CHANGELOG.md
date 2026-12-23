@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 1.9.3 · 2026-12-23
+
+Dos piezas y una corrección que pidió SIGO en su segunda vuelta, autorizadas por la Secretaría en el tablero de control del proyecto.
+
+**Un renglón con fecha u hora se parte según su espacio, no el de la ventana (P235, FRM-88).** Con el visor de PDF abierto, el formulario de SIGO medía la mitad de la pantalla y el botón «Ahora» se salía de su recuadro: el estándar ponía el control y su botón en fila, y dos fechas lado a lado, según el ancho de la ventana. Ahora el control y «Hoy» o «Ahora» comparten renglón mientras quepan (el botón baja a todo lo ancho si no) y un `.fila` o `.fila-3` con fechas pone sus campos lado a lado sólo si a cada uno le caben. Tokens nuevos `--ancho-fecha-min` y `--ancho-fila-fecha-min`. La prueba nueva angosta el formulario dentro de una ventana ancha, como lo hace un visor.
+
+**Lo que llena el sistema se ve como sugerencia: módulo nuevo «sugerencia» (P236, FRM-92).** En SIGO, el área a la que se turna, el cargo de quien firma o el plazo llegaban llenos y se veían igual que lo escrito por la persona; se enviaban sin revisar. El módulo, opcional, pone el control en azul con contorno punteado y debajo «Sugerencia: revísala.» con el motivo, enlazada al control para el lector de pantalla; en cuanto la persona cambia el dato, la marca se quita (acomodar espacios o mayúsculas no cuenta). Con `data-sugerencia="motivo"` en el HTML o `FormKit.sugiere(campo, motivo, valor)` desde la página; `FormKit.sugerido()`, `FormKit.quitaSugerencia()` y el evento `formkit:sugerencia-quitada`. La subrejilla de los renglones gana una fila (etiqueta, ayuda, control, sugerencia, error), que mide 0 si no hay sugerencia. Mensaje nuevo `sugerencia`.
+
+**La hora se puede elegir de una lista (P237, FRM-20).** Para citas u horarios de atención, `<select data-hora-cada="15" data-hora-desde="08:00" data-hora-hasta="20:00">` en un campo con `data-formato="hora"`: el módulo fecha pone «Elige la hora» y las horas, y «Ahora» elige la más cercana; fuera del horario de la lista lo dice en lugar de elegir un extremo. `horasCada()` de `validaciones.config.js` calcula las horas en el navegador y en `esquema-desde-html`, para que el servidor admita exactamente las mismas. Mensajes nuevos `horaElige` y `horaFueraDeLista`.
+
 ## 1.9.2 · 2026-12-22
 
 Seis fallas, tres piezas (una de ellas, el módulo «ocr») y una indicación que pidió SIGO (Sistema Integral de Gestión de Oficios) al armar su registro de oficios sobre el estándar.

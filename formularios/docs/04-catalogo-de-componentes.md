@@ -2,7 +2,7 @@
 
 > Este documento se **genera** de `codigo/manifiesto.json` (`node herramientas/construir.mjs`). No se edita a mano: se corrige el manifiesto y se vuelve a construir. La versión interactiva, con muestras vivas y HTML para copiar, es `guia-visual/index.html`.
 
-El paquete tiene un **núcleo** obligatorio y **33 módulos** que se copian sólo si el formulario los usa. Niveles: **BASE** obligatorio en todo formulario; **RECOMENDADO** salvo justificación escrita; **OPCIONAL** si el formulario necesita la pieza. Quien programa elige los módulos, no el nivel.
+El paquete tiene un **núcleo** obligatorio y **34 módulos** que se copian sólo si el formulario los usa. Niveles: **BASE** obligatorio en todo formulario; **RECOMENDADO** salvo justificación escrita; **OPCIONAL** si el formulario necesita la pieza. Quien programa elige los módulos, no el nivel.
 
 ## Núcleo (BASE)
 
@@ -37,7 +37,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `opciones` | Opciones elegibles | BASE | pregunta | — | 5.1 KB | — |
 | `otro` | Opción «Otro» con especificación | RECOMENDADO | pregunta | opciones | — | 4.2 KB |
 | `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.7 KB | 13.6 KB |
-| `fecha` | Fecha y hora con «Hoy» y atajos | RECOMENDADO | pregunta | — | 1.2 KB | 7.8 KB |
+| `fecha` | Fecha y hora con «Hoy» y atajos | RECOMENDADO | pregunta | — | 1.9 KB | 9.6 KB |
 | `identificadores` | CURP, RFC y folios | OPCIONAL | pregunta | — | — | 4.4 KB |
 | `repetibles` | Grupos repetibles («Agregar otro») | OPCIONAL | pregunta | modal | 1.1 KB | 9.5 KB |
 | `toggle` | Interruptor | OPCIONAL | pregunta | — | 1.4 KB | 2.9 KB |
@@ -67,6 +67,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `enlace-mapa` | Coordenadas desde un enlace de Google Maps | OPCIONAL | archivos | — | — | 8.0 KB |
 | `cascadas` | Campos dependientes en cascada | OPCIONAL | pregunta | — | 538 B | 8.9 KB |
 | `chips` | Chips de uso frecuente | OPCIONAL | pregunta | — | 2.0 KB | 9.8 KB |
+| `sugerencia` | Dato sugerido por el sistema | OPCIONAL | retroalimentacion | — | 872 B | 4.8 KB |
 
 ### Opciones elegibles (`opciones`) · BASE
 
@@ -137,7 +138,7 @@ Combobox ARIA 1.2 para catálogos largos: filtra sin acentos, teclado completo, 
 
 ### Fecha y hora con «Hoy» y atajos (`fecha`) · RECOMENDADO
 
-Control nativo de fecha u hora con botón «Hoy»/«Ahora» en la zona horaria de la Ciudad de México, límites por atributo, atajos de rango y edad calculada desde la fecha de nacimiento (data-deriva="edad=…"), que nunca se escribe a mano. Para la fecha de nacimiento, sin calendario: formato «fecha-dma», escrita día/mes/año (23/07/1985) con la escritura acomodada sola.
+Control nativo de fecha u hora con botón «Hoy»/«Ahora» en la zona horaria de la Ciudad de México, límites por atributo, atajos de rango y edad calculada desde la fecha de nacimiento (data-deriva="edad=…"), que nunca se escribe a mano. Para la fecha de nacimiento, sin calendario: formato «fecha-dma», escrita día/mes/año (23/07/1985) con la escritura acomodada sola. Para una hora de una lista (cada 15 minutos, por ejemplo), un <select data-hora-cada> que llena el módulo; «Ahora» elige la más cercana. El control y su botón, y el renglón de fecha y hora, se acomodan al espacio del formulario, no al de la ventana.
 
 **Cuándo.** Cualquier fecha u hora.
 
@@ -157,6 +158,7 @@ Control nativo de fecha u hora con botón «Hoy»/«Ahora» en la zona horaria d
 - Rango sin validación cruzada.
 - Pedir la edad escrita además de la fecha de nacimiento.
 - Pedir la fecha de nacimiento con el calendario: obliga a recorrer décadas; se escribe día/mes/año («fecha-dma»).
+- Escribir a mano las horas de una lista: el servidor no sabría cuáles admitir; se declaran con data-hora-cada.
 
 ### CURP, RFC y folios (`identificadores`) · OPCIONAL
 
@@ -790,3 +792,24 @@ Sugerencias de un toque desde el historial del dispositivo (nunca al servidor; q
 - Guardar historial de nombre o correo.
 - Chips sin forma de borrarlos.
 - Rehacer la fila de sugerencias al salir del campo: crece arriba del control, mueve lo de abajo y el toque siguiente cae en otro lugar; con teclado, el foco se pierde.
+
+### Dato sugerido por el sistema (`sugerencia`) · OPCIONAL
+
+Marca lo que el sistema llenó por su cuenta (área según el tema, cargo de quien ya escribió, un plazo): control en azul con contorno punteado y «Sugerencia: revísala.» con el motivo. Con data-sugerencia en el HTML o FormKit.sugiere(campo, motivo, valor) desde la página. La marca se quita al cambiar el dato.
+
+**Cuándo.** Todo dato que el sistema infiere y deja puesto para que la persona lo confirme.
+
+**Cuándo no.** Datos que el sistema conoce con certeza (van de solo lectura) o cuando hay varias opciones posibles: se dicen, no se elige una.
+
+**Depende de.** sólo del núcleo · **Archivos.** `codigo/modulos/sugerencia/sugerencia.css`, `codigo/modulos/sugerencia/sugerencia.js`
+
+**Accesibilidad.** La palabra «Sugerencia» y el motivo van en texto, enlazados al control con aria-describedby; no se comunica sólo con el color.
+
+**En teléfono.** La nota va debajo del control, a todo lo ancho.
+
+**En escritorio.** En un renglón, la nota ocupa su propia fila de la subrejilla y no desalinea a los vecinos.
+
+**Errores frecuentes que evita.**
+- Marcar lo sugerido sólo con color.
+- Dejar la marca después de que la persona cambió el dato.
+- Llenar una de dos opciones posibles como si fuera segura.

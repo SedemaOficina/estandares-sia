@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-muestras>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas de la versión 1.9.3</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../codigo/css/tokens.css">
+<link rel="stylesheet" href="../../codigo/css/base.css">
+<link rel="stylesheet" href="../../codigo/css/nucleo.css">
+<link rel="stylesheet" href="../../codigo/modulos/fecha/fecha.css">
+<link rel="stylesheet" href="../../codigo/modulos/sugerencia/sugerencia.css">
+</head>
+<body>
+<main class="pagina" id="contenido">
+  <h1 class="titulo-pagina">Pruebas de la versión 1.9.3</h1>
+  <!-- Página solo para pruebas automáticas: renglón de fecha y hora que se parte según su espacio (P235), dato sugerido (P236) y hora de una lista (P237). Datos ficticios. -->
+  <form id="formulario" class="tarjeta" data-formkit action="../../api/prueba-193" method="post">
+    <div class="fila">
+      <div class="campo" data-campo="fecha_recepcion" data-formato="fecha" data-no-futura data-uso="Prueba.">
+        <label class="etiqueta" for="fecha_recepcion">Fecha de recepción</label>
+        <div class="fecha-grupo">
+          <input class="control" id="fecha_recepcion" name="fecha_recepcion" type="date">
+          <button type="button" class="btn btn-secundario fecha-hoy" data-hoy>Hoy</button>
+        </div>
+      </div>
+      <div class="campo" data-campo="hora_recepcion" data-formato="hora" data-uso="Prueba.">
+        <label class="etiqueta" for="hora_recepcion">Hora de recepción</label>
+        <div class="fecha-grupo">
+          <input class="control" id="hora_recepcion" name="hora_recepcion" type="time">
+          <button type="button" class="btn btn-secundario fecha-hoy" data-ahora>Ahora</button>
+        </div>
+      </div>
+    </div>
+    <div class="campo" data-campo="hora_cita" data-formato="hora" data-uso="Prueba.">
+      <label class="etiqueta" for="hora_cita">Hora de la cita</label>
+      <p class="ayuda">Cada 15 minutos, de 08:00 a 20:00.</p>
+      <div class="fecha-grupo">
+        <select class="control select" id="hora_cita" name="hora_cita" data-hora-cada="15" data-hora-desde="08:00" data-hora-hasta="20:00"></select>
+        <button type="button" class="btn btn-secundario fecha-hoy" data-ahora>Ahora</button>
+      </div>
+    </div>
+    <div class="fila">
+      <div class="campo" data-campo="area" data-sugerencia="El asunto menciona «tala»." data-uso="Prueba.">
+        <label class="etiqueta" for="area">Área que lo atiende</label>
+        <select class="control select" id="area" name="area" required>
+          <option value="">Elige una</option>
+          <option value="Dirección de Prueba Uno" selected>Dirección de Prueba Uno</option>
+          <option value="Dirección de Prueba Dos">Dirección de Prueba Dos</option>
+        </select>
+      </div>
+      <div class="campo" data-campo="cargo" data-uso="Prueba.">
+        <label class="etiqueta" for="cargo">Cargo de quien firma</label>
+        <p class="ayuda">Como viene en el documento.</p>
+        <input class="control" id="cargo" name="cargo" type="text" maxlength="120">
+      </div>
+    </div>
+    <div class="acciones">
+      <button type="submit" class="btn btn-primario" data-accion="enviar">Registrar</button>
+    </div>
+  </form>
+</main>
+<script src="correcciones-193-config.js"></script>
+<script src="../../codigo/js/validaciones.config.js"></script>
+<script src="../../codigo/js/iconos.js"></script>
+<script src="../../codigo/js/formkit.core.js"></script>
+<script src="../../codigo/modulos/fecha/fecha.js"></script>
+<script src="../../codigo/modulos/sugerencia/sugerencia.js"></script>
+</body>
+</html>

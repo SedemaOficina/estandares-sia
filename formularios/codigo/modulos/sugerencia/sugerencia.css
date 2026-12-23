@@ -1,0 +1,18 @@
+/* =========================================================
+   sugerencia.css · Módulo «sugerencia» · nivel OPCIONAL
+   Dato que el sistema llenó: azul, contorno punteado y la palabra «Sugerencia».
+   Depende de: nucleo.css. Bloques: componentes → adaptaciones.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.campo[data-sugerido] .control{border:var(--b-2) dashed var(--azul);background:var(--azul-cl);color:var(--azul)}
+.campo[data-sugerido] .opciones-lista{padding:var(--e-2);border:var(--b-2) dashed var(--azul);border-radius:var(--r-ctrl)}
+.sugerencia-nota{margin:var(--e-2) 0 0;font-size:var(--t-sm);color:var(--azul)}
+
+/* @bloque adaptaciones */
+
+/* En un renglón, la nota ocupa la fila de sugerencia de la subrejilla del núcleo. */
+@supports (grid-template-rows: subgrid){
+  .sugerencia-nota{grid-row:4}
+}

@@ -1,7 +1,7 @@
 /* GENERADO: núcleo + todos los módulos. Para copiar sólo lo que se usa, toma los archivos de codigo/. */
 /* ===== codigo/css/tokens.css ===== */
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.2
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.3
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -144,6 +144,8 @@
   --ancho-tarjeta-min:230px;
   --ancho-boton-min:96px;
   --ancho-chip-max:240px;
+  --ancho-fecha-min:152px;   /* control de fecha u hora antes de que «Hoy» baje de renglón */
+  --ancho-fila-fecha-min:280px; /* campo con fecha y «Hoy» antes de que el renglón se apile */
   --alto-mapa:clamp(260px, 45vh, 420px);
   --alto-lista-max:320px;
   --alto-texto-min:130px;
@@ -836,18 +838,19 @@ a{color:var(--azul)}
 
 /* @bloque adaptaciones */
 
-/* Alineación de campos que comparten renglón: el renglón declara cuatro
-   filas (etiqueta, ayuda, control, error) y cada campo las adopta con
+/* Alineación de campos que comparten renglón: el renglón declara cinco
+   filas (etiqueta, ayuda, control, sugerencia, error; la cuarta, del módulo
+   «sugerencia», mide 0 si no la hay) y cada campo las adopta con
    subgrid, de modo que las columnas alinean aunque unos lleven ayuda y otros no.
    Con :not([hidden]): este selector pesa más que [hidden] y, sin él, un campo
    condicional oculto dentro del renglón se seguiría viendo (C9). */
 @supports (grid-template-rows: subgrid){
-  .fila,.fila-3,.fila-2-1{grid-template-rows:auto auto auto auto;row-gap:0}
-  .fila > .campo:not([hidden]),.fila-3 > .campo:not([hidden]),.fila-2-1 > .campo:not([hidden]){display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:0;align-content:start}
+  .fila,.fila-3,.fila-2-1{grid-template-rows:auto auto auto auto auto;row-gap:0}
+  .fila > .campo:not([hidden]),.fila-3 > .campo:not([hidden]),.fila-2-1 > .campo:not([hidden]){display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:0;align-content:start}
   .etiqueta{grid-row:1}
   .ayuda{grid-row:2}
   .control,.select,.control-grupo,.contrasena-caja{grid-row:3}
-  .err{grid-row:4}
+  .err{grid-row:5}
 }
 
 /* Con el dedo hace falta más superficie; con el ratón, no. */
@@ -1077,9 +1080,13 @@ a{color:var(--azul)}
 
 /* @bloque componentes */
 
-/* Control y botón en fila; en teléfono el botón queda debajo a todo lo ancho. */
-.fecha-grupo{display:flex;flex-direction:column;gap:var(--e-2)}
-.fecha-hoy{flex:none}
+/* Control y botón en fila mientras quepan en el espacio del campo, no en el de la ventana: con el visor abierto o
+   dentro de un recuadro, el formulario mide menos que la pantalla. Si no caben, el botón baja a todo lo ancho
+   (P235, 1.9.3). El control crece primero: el botón sólo se estira cuando queda solo en su renglón. */
+.fecha-grupo{display:flex;flex-wrap:wrap;gap:var(--e-2)}
+.fecha-grupo > .control{flex:999 1 var(--ancho-fecha-min);min-width:0}
+.fecha-hoy{flex:1 1 auto;width:auto}
+.campo:has(> .fecha-grupo){grid-template-columns:minmax(0,1fr)}
 .fecha-atajos{display:flex;flex-wrap:wrap;gap:var(--e-2);margin-bottom:var(--e-3)}
 .fecha-atajo{flex:1 1 auto;min-height:var(--objetivo-min);padding:var(--e-2) var(--e-3);font-size:var(--t-sm)}
 
@@ -1090,9 +1097,13 @@ a{color:var(--azul)}
 /* @bloque adaptaciones */
 
 @media (min-width:560px){
-  .fecha-grupo{flex-direction:row}
-  .fecha-hoy{width:auto}
   .fecha-atajo{flex:0 1 auto}
+}
+
+/* Un renglón con fecha u hora pone sus campos lado a lado sólo si a cada uno le cabe su fecha con «Hoy»; si no, se
+   apilan. Se decide por el ancho del renglón, no por el de la ventana (P235, 1.9.3). */
+@media (min-width:760px){
+  .fila:has(.fecha-grupo),.fila-3:has(.fecha-grupo){grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ancho-fila-fecha-min)),1fr))}
 }
 
 /* En un renglón (.fila) la fecha con «Hoy» ocupa la fila del control de la subrejilla del núcleo (P224, 1.9.2). */
@@ -2486,3 +2497,24 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 .chip:hover{border-color:var(--azul)}
 .chip-quitar:hover{border-color:var(--azul);color:var(--azul)}
 .chip[aria-pressed="true"]{background:var(--azul-cl);border-color:var(--azul);color:var(--azul);font-weight:var(--peso-semi)}
+
+
+/* ===== codigo/modulos/sugerencia/sugerencia.css ===== */
+/* =========================================================
+   sugerencia.css · Módulo «sugerencia» · nivel OPCIONAL
+   Dato que el sistema llenó: azul, contorno punteado y la palabra «Sugerencia».
+   Depende de: nucleo.css. Bloques: componentes → adaptaciones.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.campo[data-sugerido] .control{border:var(--b-2) dashed var(--azul);background:var(--azul-cl);color:var(--azul)}
+.campo[data-sugerido] .opciones-lista{padding:var(--e-2);border:var(--b-2) dashed var(--azul);border-radius:var(--r-ctrl)}
+.sugerencia-nota{margin:var(--e-2) 0 0;font-size:var(--t-sm);color:var(--azul)}
+
+/* @bloque adaptaciones */
+
+/* En un renglón, la nota ocupa la fila de sugerencia de la subrejilla del núcleo. */
+@supports (grid-template-rows: subgrid){
+  .sugerencia-nota{grid-row:4}
+}

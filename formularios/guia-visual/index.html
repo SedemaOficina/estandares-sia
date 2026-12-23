@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="../codigo/modulos/descarga/descarga.css">
 <link rel="stylesheet" href="../codigo/modulos/archivos/archivos.css">
 <link rel="stylesheet" href="../codigo/modulos/chips/chips.css">
+<link rel="stylesheet" href="../codigo/modulos/sugerencia/sugerencia.css">
 <link rel="stylesheet" href="../codigo/modulos/version/version.css">
 <link rel="stylesheet" href="../codigo/modulos/visor/visor.css">
 <link rel="stylesheet" href="../codigo/modulos/ocr/ocr.css">
@@ -108,7 +109,7 @@
           <label class="casilla"><input class="casilla-input" type="checkbox" name="mapa" value="mapa"><span class="casilla-texto">necesita un punto en el mapa (además de la dirección)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="repetibles" value="repetibles,modal"><span class="casilla-texto">tiene elementos repetibles («agregar otro»)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="escala" value="escala,opciones"><span class="casilla-texto">es una encuesta con escalas</span></label>
-          <label class="casilla"><input class="casilla-input" type="checkbox" name="interna" value="tabla,paginacion,pestanas,migas,chips,descarga,modal,estado,resultado,cambios,trabajando"><span class="casilla-texto">es una consulta o captura interna (tablas, paginación, pestañas, sugerencias)</span></label>
+          <label class="casilla"><input class="casilla-input" type="checkbox" name="interna" value="tabla,paginacion,pestanas,migas,chips,sugerencia,descarga,modal,estado,resultado,cambios,trabajando"><span class="casilla-texto">es una consulta o captura interna (tablas, paginación, pestañas, sugerencias)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="visor" value="visor"><span class="casilla-texto">sirve para revisar documentos cargados (visor de PDF e imágenes junto a la revisión)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="version" value="version"><span class="casilla-texto">muestra en pantalla qué versión del sitio es (distintivo de versión en el pie)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="terceros" value=""><span class="casilla-texto">captura datos de terceros (se desactiva el autocompletado en esos campos)</span></label>
@@ -591,6 +592,8 @@
   <div class="campo" data-campo="m_nac" data-formato="fecha" data-no-futura data-uso="Muestra."><label class="etiqueta" for="m_nac">Fecha no futura</label><input class="control" id="m_nac" name="m_nac" type="date" autocomplete="off"></div>
   <div class="campo" data-campo="m_hora" data-formato="hora" data-uso="Muestra."><label class="etiqueta" for="m_hora">Hora</label><div class="fecha-grupo"><input class="control" id="m_hora" name="m_hora" type="time" autocomplete="off"><button type="button" class="btn btn-secundario fecha-hoy" data-ahora></button></div></div>
 </div>
+<!-- Hora de una lista (1.9.3): el módulo pone las horas cada 15 minutos; «Ahora» elige la más cercana. -->
+<div class="campo" data-campo="m_hora_cita" data-formato="hora" data-uso="Muestra."><label class="etiqueta" for="m_hora_cita">Hora de la cita</label><p class="ayuda">Cada 15 minutos, de 09:00 a 18:00.</p><div class="fecha-grupo"><select class="control select" id="m_hora_cita" name="m_hora_cita" data-hora-cada="15" data-hora-desde="09:00" data-hora-hasta="18:00"></select><button type="button" class="btn btn-secundario fecha-hoy" data-ahora></button></div></div>
 </template>
 
 <template data-demo="identificadores">
@@ -1061,6 +1064,14 @@
 </ul>
 </template>
 
+<template data-demo="sugerencia">
+<!-- Lo que llena el sistema (1.9.3): azul punteado, «Sugerencia: revísala.» y el motivo, hasta que la persona lo cambia. -->
+<div class="fila">
+  <div class="campo" data-campo="m_area_sug" data-uso="Muestra." data-sugerencia="El asunto menciona «arbolado»."><label class="etiqueta" for="m_area_sug">Área que lo atiende</label><select class="control select" id="m_area_sug" name="m_area_sug"><option value="">Elige una</option><option value="Área de Arbolado (ficticia)" selected>Área de Arbolado (ficticia)</option><option value="Área de Calidad del Aire (ficticia)">Área de Calidad del Aire (ficticia)</option></select></div>
+  <div class="campo" data-campo="m_cargo_sug" data-uso="Muestra." data-sugerencia="Así firmó su último oficio."><label class="etiqueta" for="m_cargo_sug">Cargo de quien firma</label><p class="ayuda">Como viene en el documento.</p><input class="control" id="m_cargo_sug" name="m_cargo_sug" type="text" maxlength="120" autocomplete="off" value="Directora de Prueba"></div>
+</div>
+</template>
+
 <template data-demo="chips">
 <div class="campo" data-campo="m_cat" data-requerido data-uso="Muestra." data-chips><label class="etiqueta" for="m_cat">Categoría (con sugerencias de uso frecuente)</label><p class="ayuda">Escribe un valor y sal del campo: aparece como sugerencia. El historial vive sólo en este dispositivo.</p><input class="control" id="m_cat" name="m_cat" type="text" maxlength="60" autocomplete="off"></div>
 <!-- Respuestas frecuentes fijas (data-chips-fijos): la misma lista siempre, sin guardar nada en el dispositivo. En un texto largo, cada chip agrega su texto al final para completarlo. -->
@@ -1106,6 +1117,7 @@
 <script src="../codigo/modulos/mapa/mapa.js"></script>
 <script src="../codigo/modulos/enlace-mapa/enlace-mapa.js"></script>
 <script src="../codigo/modulos/chips/chips.js"></script>
+<script src="../codigo/modulos/sugerencia/sugerencia.js"></script>
 <script src="../codigo/modulos/visor/visor.js"></script>
 <script src="../codigo/modulos/ocr/ocr.js"></script>
 <script src="../../guia-visual/pendientes.js"></script>

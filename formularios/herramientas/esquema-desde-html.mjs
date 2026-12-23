@@ -63,7 +63,10 @@ posiciones.forEach((p, i) => {
   const controles = [...bloque.matchAll(/<(input|select|textarea)([^>]*)>/g)].map((c) => ({ tag: c[1], a: atributos(c[2]) })).filter((c) => !/data-trampa|type="hidden"/.test(JSON.stringify(c.a)) || c.a.type !== 'hidden');
   const radios = controles.filter((c) => c.a.type === 'radio');
   const casillas = controles.filter((c) => c.a.type === 'checkbox');
-  const opcionesSelect = [...bloque.matchAll(/<option value="([^"]*)"/g)].map((o) => o[1]).filter(Boolean);
+  /* Hora de una lista (data-hora-cada): las opciones las pone el navegador; aquí se calculan con la misma función. */
+  const horaLista = controles.find((c) => c.tag === 'select' && c.a['data-hora-cada'] !== undefined);
+  const opcionesSelect = horaLista ? globalThis.FORMKIT_VALIDACIONES.horasCada(horaLista.a['data-hora-cada'], horaLista.a['data-hora-desde'], horaLista.a['data-hora-hasta'])
+    : [...bloque.matchAll(/<option value="([^"]*)"/g)].map((o) => o[1]).filter(Boolean);
   let tipo = 'texto';
   /* Dato que calcula la página: no viaja; el servidor lo calcula con opciones.auxiliares. */
   if (d['data-auxiliar'] !== undefined) tipo = 'auxiliar';
@@ -82,7 +85,7 @@ posiciones.forEach((p, i) => {
   if (principal.a['data-legible'] !== undefined) atr.legible = true;
   /* data-no-futura: el máximo es «hoy» en el momento de validar; el servidor lo resuelve. */
   if (d['data-no-futura'] !== undefined) atr.max = 'hoy';
-  for (const [k, v] of Object.entries(d)) if (k.startsWith('data-') && !['data-campo', 'data-si', 'data-formato', 'data-requerido', 'data-cruzada', 'data-cruzada-campos', 'data-cruzada-nivel', 'data-uso', 'data-finalidad', 'data-sensible'].includes(k)) atr[k.replace(/^data-/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = v;
+  for (const [k, v] of Object.entries(d)) if (k.startsWith('data-') && !['data-campo', 'data-si', 'data-formato', 'data-requerido', 'data-cruzada', 'data-cruzada-campos', 'data-cruzada-nivel', 'data-uso', 'data-finalidad', 'data-sensible', 'data-sugerencia'].includes(k)) atr[k.replace(/^data-/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = v;
   const campo = {
     etiqueta: (etiqueta || p.nombre).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
     tipo,

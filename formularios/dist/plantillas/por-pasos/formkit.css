@@ -87,6 +87,8 @@
   --ancho-tarjeta-min:230px;
   --ancho-boton-min:96px;
   --ancho-chip-max:240px;
+  --ancho-fecha-min:152px;   
+  --ancho-fila-fecha-min:280px; 
   --alto-mapa:clamp(260px, 45vh, 420px);
   --alto-lista-max:320px;
   --alto-texto-min:130px;
@@ -550,12 +552,12 @@ a{color:var(--azul)}
 .texto-centrado{text-align:center}
 .mono{font-family:var(--fuente-mono)}
 @supports (grid-template-rows: subgrid){
-  .fila,.fila-3,.fila-2-1{grid-template-rows:auto auto auto auto;row-gap:0}
-  .fila > .campo:not([hidden]),.fila-3 > .campo:not([hidden]),.fila-2-1 > .campo:not([hidden]){display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:0;align-content:start}
+  .fila,.fila-3,.fila-2-1{grid-template-rows:auto auto auto auto auto;row-gap:0}
+  .fila > .campo:not([hidden]),.fila-3 > .campo:not([hidden]),.fila-2-1 > .campo:not([hidden]){display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:0;align-content:start}
   .etiqueta{grid-row:1}
   .ayuda{grid-row:2}
   .control,.select,.control-grupo,.contrasena-caja{grid-row:3}
-  .err{grid-row:4}
+  .err{grid-row:5}
 }
 @media (pointer: coarse){
   .btn-enlace{min-height:var(--alto-control)}
@@ -704,15 +706,18 @@ a{color:var(--azul)}
 /* ../modulos/cascadas/cascadas.css */
 .cascada-manual{padding:var(--e-4);background:var(--aviso-bg);border:var(--b-1) dashed var(--borde);border-radius:var(--r-caja)}
 /* ../modulos/fecha/fecha.css */
-.fecha-grupo{display:flex;flex-direction:column;gap:var(--e-2)}
-.fecha-hoy{flex:none}
+.fecha-grupo{display:flex;flex-wrap:wrap;gap:var(--e-2)}
+.fecha-grupo > .control{flex:999 1 var(--ancho-fecha-min);min-width:0}
+.fecha-hoy{flex:1 1 auto;width:auto}
+.campo:has(> .fecha-grupo){grid-template-columns:minmax(0,1fr)}
 .fecha-atajos{display:flex;flex-wrap:wrap;gap:var(--e-2);margin-bottom:var(--e-3)}
 .fecha-atajo{flex:1 1 auto;min-height:var(--objetivo-min);padding:var(--e-2) var(--e-3);font-size:var(--t-sm)}
 .fecha-atajo[aria-pressed="true"]{background:var(--azul-cl);border-color:var(--azul);color:var(--azul)}
 @media (min-width:560px){
-  .fecha-grupo{flex-direction:row}
-  .fecha-hoy{width:auto}
   .fecha-atajo{flex:0 1 auto}
+}
+@media (min-width:760px){
+  .fila:has(.fecha-grupo),.fila-3:has(.fecha-grupo){grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ancho-fila-fecha-min)),1fr))}
 }
 @supports (grid-template-rows: subgrid){
   .fecha-grupo{grid-row:3}
