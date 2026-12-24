@@ -89,7 +89,8 @@ posiciones.forEach((p, i) => {
   const campo = {
     etiqueta: (etiqueta || p.nombre).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
     tipo,
-    requerido: d['data-requerido'] !== undefined || controles.some((c) => c.a.required !== undefined),
+    /* La confirmación escrita (formato «palabra») siempre es obligatoria. */
+    requerido: d['data-requerido'] !== undefined || d['data-formato'] === 'palabra' || controles.some((c) => c.a.required !== undefined),
     formato: d['data-formato'] || (tipo === 'textarea' ? 'texto' : undefined),
     sensible: d['data-sensible'] !== undefined,
     uso: d['data-uso'] || '',

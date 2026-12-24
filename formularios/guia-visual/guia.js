@@ -378,7 +378,8 @@
     const ok = await FormKit.confirma(b, {
       titulo: '¿Cancelar el trámite EJ-2026-000123?',
       consecuencias: ['La persona recibe un aviso por correo con el motivo.', 'El trámite pasa a «Cancelado» y ya no se puede editar.'],
-      irreversible: true, si: 'Cancelar trámite', peligro: true
+      irreversible: true, si: 'Cancelar trámite', peligro: true,
+      palabra: b.dataset.demoConfirma || undefined /* con palabra: confirmación escrita (P240) */
     });
     if (salida) salida.textContent = ok ? 'Confirmaste cancelar el trámite (simulado): el foco volvió al botón.' : 'Volviste sin cambios: no pasó nada y el foco volvió al botón.';
   });

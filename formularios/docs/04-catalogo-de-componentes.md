@@ -36,17 +36,17 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 |---|---|---|---|---|---|---|
 | `opciones` | Opciones elegibles | BASE | pregunta | — | 5.1 KB | — |
 | `otro` | Opción «Otro» con especificación | RECOMENDADO | pregunta | opciones | — | 4.2 KB |
-| `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.7 KB | 13.6 KB |
+| `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.8 KB | 13.6 KB |
 | `fecha` | Fecha y hora con «Hoy» y atajos | RECOMENDADO | pregunta | — | 1.9 KB | 9.6 KB |
 | `identificadores` | CURP, RFC y folios | OPCIONAL | pregunta | — | — | 4.4 KB |
 | `repetibles` | Grupos repetibles («Agregar otro») | OPCIONAL | pregunta | modal | 1.1 KB | 9.5 KB |
 | `toggle` | Interruptor | OPCIONAL | pregunta | — | 1.4 KB | 2.9 KB |
 | `escala` | Escala o valoración | OPCIONAL | pregunta | opciones | 2.2 KB | — |
 | `pasos` | Formulario por pasos y barra de avance | RECOMENDADO | navegacion | — | 4.5 KB | 14.1 KB |
-| `revision` | Pantalla de revisión | RECOMENDADO | retroalimentacion | pasos | 1.8 KB | 3.2 KB |
+| `revision` | Pantalla de revisión | RECOMENDADO | retroalimentacion | pasos | 1.9 KB | 3.2 KB |
 | `acuse` | Acuse y «qué sigue» | RECOMENDADO | retroalimentacion | copiar | 2.2 KB | 7.2 KB |
 | `resultado` | Resultado de una decisión | RECOMENDADO | retroalimentacion | — | 2.5 KB | 6.3 KB |
-| `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 2.9 KB | 7.3 KB |
+| `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 3.6 KB | 14.4 KB |
 | `cambios` | Cambios sin guardar | RECOMENDADO | retroalimentacion | modal | 913 B | 6.3 KB |
 | `trabajando` | Aviso de operación en curso y de éxito | RECOMENDADO | retroalimentacion | — | 2.8 KB | 5.7 KB |
 | `copiar` | Copiar y compartir | RECOMENDADO | retroalimentacion | — | 542 B | 4.4 KB |
@@ -61,13 +61,13 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `tabla` | Tabla de consulta y de captura | OPCIONAL | consulta | — | 4.6 KB | 10.6 KB |
 | `estado` | Etiquetas de estado | OPCIONAL | retroalimentacion | — | 2.0 KB | 3.4 KB |
 | `archivos` | Carga de archivos y fotografías | RECOMENDADO | archivos | — | 3.1 KB | 29.6 KB |
-| `visor` | Visor de documentos | OPCIONAL | archivos | — | 5.0 KB | 16.1 KB |
+| `visor` | Visor de documentos | OPCIONAL | archivos | — | 5.1 KB | 16.1 KB |
 | `ocr` | Copiar texto de un PDF escaneado | OPCIONAL | archivos | visor | 1.6 KB | 12.5 KB |
 | `mapa` | Mapa con selección de punto | OPCIONAL | archivos | — | 2.9 KB | 12.8 KB |
 | `enlace-mapa` | Coordenadas desde un enlace de Google Maps | OPCIONAL | archivos | — | — | 8.0 KB |
 | `cascadas` | Campos dependientes en cascada | OPCIONAL | pregunta | — | 538 B | 8.9 KB |
 | `chips` | Chips de uso frecuente | OPCIONAL | pregunta | — | 2.0 KB | 9.8 KB |
-| `sugerencia` | Dato sugerido por el sistema | OPCIONAL | retroalimentacion | — | 872 B | 4.8 KB |
+| `sugerencia` | Dato sugerido por el sistema | OPCIONAL | retroalimentacion | — | 904 B | 4.8 KB |
 
 ### Opciones elegibles (`opciones`) · BASE
 
@@ -337,7 +337,7 @@ El desenlace de lo que decide el personal (validar, rechazar, devolver, turnar, 
 
 ### Diálogo y confirmación (`modal`) · RECOMENDADO
 
-<dialog> nativo para contenido que hay que leer y FormKit.confirma() para acciones con efecto: pregunta por la acción, lista sus consecuencias, dice si no se puede deshacer y su botón repite el verbo; hoja inferior en teléfono.
+<dialog> nativo para contenido que hay que leer y FormKit.confirma() para acciones con efecto: pregunta por la acción, lista sus consecuencias, dice si no se puede deshacer y su botón repite el verbo; con palabra, pide confirmación escrita. FormKit.abreDialogo() abre un diálogo de la página sin que el foco caiga en la ✕. Hoja inferior en teléfono.
 
 **Cuándo.** Aviso de privacidad; confirmar rechazar, cancelar, cerrar un trámite, descartar o quitar.
 
@@ -358,6 +358,8 @@ El desenlace de lo que decide el personal (validar, rechazar, devolver, turnar, 
 - Preguntar igual para guardar una nota que para cerrar un trámite.
 - Botón «Aceptar» o «Confirmar» en lugar del verbo de la acción.
 - Callar las consecuencias o que no se puede deshacer.
+- Abrir con showModal() un diálogo propio: el foco cae en la ✕ y un Enter de más lo cierra.
+- Pedir confirmación escrita para algo que se puede rehacer.
 
 ### Cambios sin guardar (`cambios`) · RECOMENDADO
 

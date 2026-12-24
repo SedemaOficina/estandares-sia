@@ -60,7 +60,7 @@ Para quien arma un formulario nuevo. Cada fila dice qué pieza del paquete resue
 | Revisar antes de enviar | `revision` con «Editar» que aterriza en el campo | RECOMENDADO |
 | Cerrar con folio y «qué sigue» | `acuse` (+ `copiar`, `descarga`) | RECOMENDADO |
 | Avisar que hay un borrador | Franja del núcleo (`data-borrador`) | RECOMENDADO |
-| Pedir confirmación | `modal` (`FormKit.confirma` con `consecuencias` e `irreversible`; el botón repite el verbo, el foco va a «Volver sin cambios»; el botón que la abre lleva `.btn-peligro-contorno` y el que actúa `.btn-peligro`) · diálogo de contenido (`data-abre-dialogo`). No para lo que se puede rehacer, como guardar una nota | RECOMENDADO |
+| Pedir confirmación | `modal` (`FormKit.confirma` con `consecuencias` e `irreversible`; el botón repite el verbo, el foco va a «Volver sin cambios»; el botón que la abre lleva `.btn-peligro-contorno` y el que actúa `.btn-peligro`) · diálogo de contenido (`data-abre-dialogo`) · con `palabra`, confirmación escrita, sólo para lo que no se deshace y pesa. No para lo que se puede rehacer, como guardar una nota | RECOMENDADO |
 | Decir al personal qué pasó después de decidir (validar, rechazar, devolver, turnar, cerrar) | `resultado` (`FormKit.resultado`: tono, hora, quién, motivo y pasos). No para lo que envía la ciudadanía: eso es el acuse | RECOMENDADO |
 | Mostrar en qué va un trámite o un registro | `estado` (cinco familias: hecho, te toca actuar, en marcha, cerrado sin éxito, terminado). No para avisos ni botones | OPCIONAL |
 | Decir varias acciones en orden | `ol.secuencia` del núcleo, en cualquier pantalla o dentro de un aviso | BASE |

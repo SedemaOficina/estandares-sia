@@ -13,7 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -462,4 +462,19 @@ test('reglas · cada regla FRM citada en el paquete existe en reglas/reglas.json
   const recorre = (dir) => { for (const n of readdirSync(dir, { withFileTypes: true })) { if (['node_modules', 'verificacion', '_humo', 'dist', '_to_delete'].includes(n.name)) continue; const ruta = resolve(dir, n.name); if (n.isDirectory()) recorre(ruta); else if (/\.(css|js|mjs|html|md|json)$/.test(n.name) && n.name !== 'reglas.json' && n.name !== 'artefacto.html') for (const m of readFileSync(ruta, 'utf8').matchAll(/(?<![AB] )FRM-(\d{2})/g)) if (!ids.has(`FRM-${m[1]}`)) huerfanas.push(`${ruta.replace(RAIZ + '/', '')}: FRM-${m[1]}`); } };
   recorre(RAIZ);
   assert.deepEqual([...new Set(huerfanas)], []);
+});
+
+test('la versión es la misma en todos los archivos que la dicen, y si no, version.mjs lo señala (P250)', () => {
+  const corre = (...a) => spawnSync(process.execPath, [resolve(RAIZ, 'herramientas/version.mjs'), ...a], { encoding: 'utf8' });
+  assert.equal(corre().status, 0, corre().stdout);
+  /* Una copia con la configuración atrasada, como salió la 1.9.3. */
+  const dir = mkdtempSync(join(tmpdir(), 'formkit-version-'));
+  mkdirSync(join(dir, 'codigo/js'), { recursive: true }); mkdirSync(join(dir, 'codigo/css'), { recursive: true });
+  for (const f of ['package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md', 'codigo/manifiesto.json', 'codigo/css/tokens.css', 'codigo/js/formkit.core.js', 'codigo/js/validaciones.config.js']) {
+    const t = readFileSync(resolve(RAIZ, f), 'utf8');
+    writeFileSync(join(dir, f), f.endsWith('validaciones.config.js') ? t.replace(/version: '[\d.]+'/, "version: '0.0.1'") : t);
+  }
+  const r = corre(dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /validaciones\.config\.js: dice 0\.0\.1/);
 });

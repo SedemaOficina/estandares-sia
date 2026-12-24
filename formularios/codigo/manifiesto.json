@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.9.3",
+  "version": "1.9.4",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -92,8 +92,8 @@
     "tamano": {
       "tokens.css": 9312,
       "base.css": 7153,
-      "nucleo.css": 23510,
-      "validaciones.config.js": 57753,
+      "nucleo.css": 24063,
+      "validaciones.config.js": 58591,
       "iconos.js": 6728,
       "formkit.core.js": 85200
     }
@@ -183,7 +183,7 @@
         "js": "codigo/modulos/combo/combo.js"
       },
       "tamano": {
-        "css": 1771,
+        "css": 1803,
         "js": 13922
       }
     },
@@ -213,7 +213,7 @@
         "js": "codigo/modulos/fecha/fecha.js"
       },
       "tamano": {
-        "css": 1908,
+        "css": 1940,
         "js": 9871
       }
     },
@@ -383,7 +383,7 @@
         "js": "codigo/modulos/revision/revision.js"
       },
       "tamano": {
-        "css": 1837,
+        "css": 1982,
         "js": 3242
       }
     },
@@ -454,7 +454,7 @@
       "titulo": "Diálogo y confirmación",
       "nivel": "RECOMENDADO",
       "tipo": "retroalimentacion",
-      "proposito": "<dialog> nativo para contenido que hay que leer y FormKit.confirma() para acciones con efecto: pregunta por la acción, lista sus consecuencias, dice si no se puede deshacer y su botón repite el verbo; hoja inferior en teléfono.",
+      "proposito": "<dialog> nativo para contenido que hay que leer y FormKit.confirma() para acciones con efecto: pregunta por la acción, lista sus consecuencias, dice si no se puede deshacer y su botón repite el verbo; con palabra, pide confirmación escrita. FormKit.abreDialogo() abre un diálogo de la página sin que el foco caiga en la ✕. Hoja inferior en teléfono.",
       "cuando": "Aviso de privacidad; confirmar rechazar, cancelar, cerrar un trámite, descartar o quitar.",
       "cuandoNo": "Errores de campo; avisos sin decisión; acciones recuperables, como guardar una nota.",
       "dependencias": [],
@@ -468,15 +468,17 @@
         "Diálogo para instrucciones que deberían estar en pantalla.",
         "Preguntar igual para guardar una nota que para cerrar un trámite.",
         "Botón «Aceptar» o «Confirmar» en lugar del verbo de la acción.",
-        "Callar las consecuencias o que no se puede deshacer."
+        "Callar las consecuencias o que no se puede deshacer.",
+        "Abrir con showModal() un diálogo propio: el foco cae en la ✕ y un Enter de más lo cierra.",
+        "Pedir confirmación escrita para algo que se puede rehacer."
       ],
       "archivos": {
         "css": "codigo/modulos/modal/modal.css",
         "js": "codigo/modulos/modal/modal.js"
       },
       "tamano": {
-        "css": 2984,
-        "js": 7424
+        "css": 3697,
+        "js": 14790
       }
     },
     {
@@ -892,8 +894,8 @@
         "js": "codigo/modulos/visor/visor.js"
       },
       "tamano": {
-        "css": 5092,
-        "js": 16512
+        "css": 5241,
+        "js": 16528
       }
     },
     {
@@ -1061,10 +1063,10 @@
         "js": "codigo/modulos/sugerencia/sugerencia.js"
       },
       "tamano": {
-        "css": 872,
+        "css": 904,
         "js": 4926
       }
     }
   ],
-  "generado": "2026-12-23T19:02:17.013Z"
+  "generado": "2026-12-24T00:49:19.427Z"
 }

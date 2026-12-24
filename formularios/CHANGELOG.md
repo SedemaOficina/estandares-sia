@@ -1,5 +1,31 @@
 # Historial de cambios
 
+## 1.9.4 · 2026-12-24
+
+Cinco fallas y tres mejoras que el Sistema de acreditaciones de poda y dictaminación resolvía por su cuenta con la 1.9.3. **Dos cambian la vista de los sistemas que ya usan el estándar: la franja de la revisión (P238) y los títulos sin recuadro (P239).** Las claves son las del proyecto, salvo P240: allá es P234, número que aquí ya tiene el módulo «ocr».
+
+### Fallas
+
+**Los botones fijos de un diálogo largo ya no tapan el campo (P248, WCAG 2.4.11).** Al llegar con Tab a un campo de abajo, el diálogo se detenía con el campo detrás de los botones; en teléfono quedaba tapado por completo. Ahora se desplaza hasta librarlos: `modal.js` mide el alto real del pie (`.dialogo-acciones` o `.dialogo-cierre`), sean uno, dos o tres botones apilados. Al tocar o hacer clic no se mueve, para no perder el toque.
+
+**`FormKit.abreDialogo(dialogo, { foco })` (P249).** El módulo cuidaba el foco sólo en los diálogos que abre él; si la página usaba `showModal()`, caía en la ✕ y un Enter de más lo cerraba. La función nueva lo lleva a donde se le pida o al título (sin `.dialogo-titulo`, al primer encabezado o al diálogo mismo), y le pone su ✕ a un diálogo creado después de cargar la página.
+
+**«Girar esta hoja» va arriba de la hoja (P246).** Desde la 1.9.2 iba encima de su esquina (P227), donde suelen ir el folio o la fecha. Sigue siendo sólo un icono; cada hoja baja 48 px para dejarle lugar.
+
+**El nombre del documento se lee completo en un visor angosto (P247).** En una columna de 450 px se cortaba («Comprobante de e…») en lugar de bajar los iconos.
+
+**La versión coincide y las filas valen sólo en su renglón (P250).** `validaciones.config.js`, y con él `FormKit.version`, decía 1.9.2 en la 1.9.3; `npm run verificar` compara ahora los nueve lugares que la dicen (`herramientas/version.mjs`). Además, `.etiqueta`, `.ayuda`, `.control`, `.err` y las piezas de `combo`, `fecha` y `sugerencia` se iban a una fila fija en la rejilla de cualquier sistema; ahora sólo dentro de `.fila`, `.fila-3` y `.fila-2-1`. Si un sistema usaba esas filas en una rejilla propia, debe declararlas.
+
+### Mejoras
+
+**La revisión distingue cada sección (P238).** El título era gris y pequeño y se perdía frente a los datos, que van en negritas: ahora va en guinda y negritas sobre una franja guinda claro. Par de contraste nuevo C60.
+
+**Un título que recibe el foco no lleva recuadro azul (P239).** Al enviar con el teclado, el título del acuse, del paso o del resultado se enmarcaba y parecía un error. El foco y el anuncio al lector de pantalla no cambian; los controles conservan su anillo.
+
+**Confirmación escrita (P240, FRM-38).** Para lo que no se deshace: «Para confirmar, escribe CANCELAR». `FormKit.confirma(…, { palabra: 'CANCELAR' })` o, en un formulario propio, un campo con el formato nuevo `palabra` y `data-palabra`. El botón espera la palabra, pulsarlo antes dice qué falta, y se comprueba otra vez al enviar y en el servidor. Mensajes nuevos: `palabraEtiqueta`, `palabraAyuda` y `fmtPalabra`; `docs/06` trae sus textos de usted.
+
+**Pruebas.** Doce casos nuevos en `07-correcciones` y uno en `06-servidor-y-herramientas`, con sus trece mutaciones; el caso de P227 cambia, porque P246 mueve el botón. Dos mutaciones de versiones anteriores que ya no servían («1.8 ancho» y «1.9.2 oculto») quedan al día. Página nueva: `pruebas/paginas/correcciones-194.html`.
+
 ## 1.9.3 · 2026-12-23
 
 Dos piezas y una corrección que pidió SIGO en su segunda vuelta, autorizadas por la Secretaría en el tablero de control del proyecto.

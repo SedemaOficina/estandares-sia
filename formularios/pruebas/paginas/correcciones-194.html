@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-muestras>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas de la versión 1.9.4</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../codigo/css/tokens.css">
+<link rel="stylesheet" href="../../codigo/css/base.css">
+<link rel="stylesheet" href="../../codigo/css/nucleo.css">
+<link rel="stylesheet" href="../../codigo/modulos/modal/modal.css">
+<link rel="stylesheet" href="../../codigo/modulos/visor/visor.css">
+</head>
+<body>
+<main class="pagina" id="contenido">
+  <h1 class="titulo-pagina" tabindex="-1">Pruebas de la versión 1.9.4</h1>
+  <!-- Página solo para pruebas automáticas: diálogo largo con botones fijos (P248), diálogo que abre la página (P249),
+       confirmación escrita (P240), visor angosto (P246 y P247) y foco en un título (P239). Datos ficticios. -->
+  <p><button type="button" class="btn btn-secundario" id="abre-largo" data-abre-dialogo="dlg-largo">Registrar resolución</button></p>
+  <p><button type="button" class="btn btn-peligro-contorno" id="abre-palabra" data-abre-dialogo="dlg-palabra">Cancelar la solicitud</button></p>
+  <div class="visor-area">
+    <p><button type="button" class="btn-enlace" data-visor-url="../../guia-visual/muestras/comprobante-muestra.pdf" data-visor-titulo="Comprobante de estudios de licenciatura" data-visor-archivo="comprobante-muestra.pdf">Ver documento</button></p>
+    <dialog class="visor" data-visor aria-labelledby="visor-titulo">
+      <div class="visor-barra">
+        <div class="visor-nombre"><h3 class="visor-titulo" id="visor-titulo" data-visor-titulo>Documento</h3>
+          <p class="visor-archivo mono solo-lector" data-visor-archivo></p></div>
+        <p class="visor-pagina" data-visor-pagina aria-live="off"></p>
+        <div class="visor-controles" role="toolbar" aria-label="Herramientas del visor">
+          <button type="button" class="visor-icono" data-visor-accion="alejar" aria-label="Alejar" title="Alejar"><svg class="icono" aria-hidden="true"><use href="#i-menos"></use></svg></button>
+          <button type="button" class="visor-icono visor-zoom" data-visor-accion="ajustar" aria-label="Ajustar al ancho" title="Ajustar al ancho"><output data-visor-zoom aria-live="off">100 %</output></button>
+          <button type="button" class="visor-icono" data-visor-accion="acercar" aria-label="Acercar" title="Acercar"><svg class="icono" aria-hidden="true"><use href="#i-mas"></use></svg></button>
+          <button type="button" class="visor-icono" data-visor-accion="girar" aria-label="Girar todas las hojas" title="Girar todas las hojas"><svg class="icono" aria-hidden="true"><use href="#i-girar"></use></svg></button>
+          <a class="visor-icono" data-visor-abrir target="_blank" rel="noopener" aria-label="Abrir en otra pestaña, para descargar o imprimir" title="Abrir en otra pestaña"><svg class="icono" aria-hidden="true"><use href="#i-externo"></use></svg></a>
+          <button type="button" class="visor-icono visor-cerrar" data-visor-accion="cerrar" aria-label="Cerrar el visor" title="Cerrar"><svg class="icono" aria-hidden="true"><use href="#i-cerrar"></use></svg></button>
+        </div>
+      </div>
+      <div class="aviso visor-aviso" data-visor-aviso hidden></div>
+      <div class="visor-hojas" data-visor-hojas role="region" tabindex="0" aria-label="Hojas del documento"></div>
+      <p class="visor-nota" data-visor-nota hidden></p>
+    </dialog>
+  </div>
+  <dialog class="dialogo" id="dlg-largo" aria-labelledby="t-largo">
+    <form id="largo" data-formkit action="../../api/prueba-194" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-largo">Registrar resolución</h2>
+        <div class="campo" data-campo="dato_1" data-uso="Prueba.">
+          <label class="etiqueta" for="dato_1">Oficio</label>
+          <!-- autocomplete off: dato ficticio de prueba. -->
+          <input class="control" id="dato_1" name="dato_1" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo" data-campo="dato_2" data-uso="Prueba.">
+          <label class="etiqueta" for="dato_2">Asunto</label>
+          <!-- autocomplete off: dato ficticio de prueba. -->
+          <input class="control" id="dato_2" name="dato_2" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo" data-campo="dato_3" data-uso="Prueba.">
+          <label class="etiqueta" for="dato_3">Área</label>
+          <!-- autocomplete off: dato ficticio de prueba. -->
+          <input class="control" id="dato_3" name="dato_3" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo" data-campo="dato_4" data-uso="Prueba.">
+          <label class="etiqueta" for="dato_4">Cargo</label>
+          <!-- autocomplete off: dato ficticio de prueba. -->
+          <input class="control" id="dato_4" name="dato_4" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo" data-campo="dato_5" data-uso="Prueba.">
+          <label class="etiqueta" for="dato_5">Expediente</label>
+          <!-- autocomplete off: dato ficticio de prueba. -->
+          <input class="control" id="dato_5" name="dato_5" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo" data-campo="dato_6" data-uso="Prueba.">
+          <label class="etiqueta" for="dato_6">Antecedente</label>
+          <!-- autocomplete off: dato ficticio de prueba. -->
+          <input class="control" id="dato_6" name="dato_6" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo" data-campo="dato_7" data-uso="Prueba.">
+          <label class="etiqueta" for="dato_7">Referencia</label>
+          <!-- autocomplete off: dato ficticio de prueba. -->
+          <input class="control" id="dato_7" name="dato_7" type="text" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo" data-campo="dato_8" data-uso="Prueba.">
+          <label class="etiqueta" for="dato_8">Fundamento</label>
+          <!-- autocomplete off: dato ficticio de prueba. -->
+          <input class="control" id="dato_8" name="dato_8" type="text" maxlength="120" autocomplete="off">
+        </div>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-primario" data-accion="enviar">Registrar resolución</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="dialogo" id="dlg-palabra" aria-labelledby="t-palabra">
+    <form id="palabra" data-formkit action="../../api/prueba-194" method="post">
+      <h2 class="titulo-bloque dialogo-titulo" id="t-palabra">¿Cancelar la solicitud EJ-2026-000123?</h2>
+      <div class="campo" data-campo="motivo" data-requerido data-uso="Prueba.">
+        <label class="etiqueta" for="motivo">Motivo</label>
+        <!-- autocomplete off: dato ficticio de prueba. -->
+        <input class="control" id="motivo" name="motivo" type="text" maxlength="120" autocomplete="off">
+      </div>
+      <div class="campo" data-campo="confirmacion" data-requerido data-formato="palabra" data-palabra="CANCELAR" data-uso="Confirmar por escrito que se cancela; no se guarda.">
+        <label class="etiqueta" for="confirmacion">Para confirmar, escribe CANCELAR</label>
+        <p class="ayuda">El botón se activa cuando la palabra coincide.</p>
+        <!-- autocomplete off: es una confirmación; el navegador no debe proponerla. -->
+        <input class="control" id="confirmacion" name="confirmacion" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="aviso aviso-bloqueo estado-envio" data-estado-envio role="alert" tabindex="-1" hidden><svg class="icono" aria-hidden="true"><use href="#i-error"></use></svg><span class="aviso-texto"></span></p>
+      <div class="acciones dialogo-acciones">
+        <button type="button" class="btn btn-secundario" data-cierra-dialogo>Volver sin cambios</button>
+        <button type="submit" class="btn btn-peligro" data-accion="enviar">Cancelar solicitud</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+<script src="correcciones-194-config.js"></script>
+<script src="../../codigo/js/validaciones.config.js"></script>
+<script src="../../codigo/js/iconos.js"></script>
+<script src="../../codigo/js/formkit.core.js"></script>
+<script src="../../codigo/modulos/modal/modal.js"></script>
+<script src="../../codigo/modulos/visor/visor.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
  "_nota": "Huella del título y el texto de cada regla FRM que geovisores cita, tal como estaba cuando se revisó la cita. La escribe herramientas/citas-formularios.mjs --actualizar después de revisar; no se edita a mano.",
- "revisado": "2026-12-23",
+ "revisado": "2026-12-24",
  "citas": {
   "FRM-30": {
    "huella": "2294fe02278e98af",
@@ -11,11 +11,11 @@
    "titulo": "Una sola acción principal por pantalla"
   },
   "FRM-38": {
-   "huella": "6f7be465f5efa8bb",
+   "huella": "74f23f196f5b0333",
    "titulo": "Toda acción que no se deshace o que afecta a otra persona pide confirmación dentro de la página, con sus consecuencias"
   },
   "FRM-40": {
-   "huella": "0eaec4444247d7f9",
+   "huella": "fffbcd40e9f34a39",
    "titulo": "Lo que cambia sin recargar se anuncia, y todo anuncio también se ve"
   },
   "FRM-45": {

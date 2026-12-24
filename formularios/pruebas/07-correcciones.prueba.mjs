@@ -933,6 +933,15 @@ test('un renglón que estaba oculto se mide al verse: no se ensancha por haber m
   const p = await abre18();
   const anchos = () => p.evaluate(() => ['cantidad_oculta', 'unidad_oculta'].map((n) => document.querySelector(`[data-campo="${n}"]`).hasAttribute('data-ancho-completo')));
   assert.deepEqual(await anchos(), [false, false], 'cerrado no se decide nada');
+  /* Sin caja (display:none) mide 0; un <details> cerrado sí conserva su ancho en Chromium. */
+  assert.deepEqual(await p.evaluate(() => {
+    const fila = document.querySelector('[data-campo="unidad_oculta"]').parentElement;
+    fila.hidden = true;
+    document.getElementById('area').dispatchEvent(new Event('change', { bubbles: true }));
+    const r = document.querySelector('[data-campo="unidad_oculta"]').hasAttribute('data-ancho-completo');
+    fila.hidden = false;
+    return r;
+  }), false, 'sin caja tampoco se decide nada');
   await p.click('#plegado summary');
   await p.waitForTimeout(100);
   assert.deepEqual(await anchos(), [false, false], 'abierto, «3» y «Horas» caben en su columna');
@@ -1322,7 +1331,7 @@ test('lista con búsqueda y fecha con «Hoy» alinean con su vecino en un rengl�
   await p.context().close();
 });
 
-test('el visor lleva una sola barra de iconos con nombre, y el giro de cada hoja va sobre la hoja (P227)', async () => {
+test('el visor lleva una sola barra de iconos con nombre, y cada hoja la suya para girarla (P227)', async () => {
   const p = await abreGuia();
   await p.click('#m-visor [data-visor-url$=".pdf"]');
   await p.waitForFunction(() => document.querySelectorAll('#m-visor canvas').length === 2, null, { timeout: 15000 });
@@ -1335,12 +1344,13 @@ test('el visor lleva una sola barra de iconos con nombre, y el giro de cada hoja
     assert.ok(i.nombre, 'cada icono dice qué hace');
     assert.ok(i.ancho >= 44 && i.alto >= 44, `«${i.nombre}» mide al menos 44 px`);
   }
-  const dentro = await p.evaluate(() => {
+  /* Desde la 1.9.4 va arriba de la hoja, sin taparla (P246). */
+  const arriba = await p.evaluate(() => {
     const b = document.querySelector('#m-visor [data-visor-girar-hoja="1"]').getBoundingClientRect();
     const h = document.querySelector('#m-visor canvas').getBoundingClientRect();
-    return b.top >= h.top && b.bottom <= h.bottom && b.right <= h.right + 1;
+    return b.bottom <= h.top && Math.abs(b.right - h.right) <= 1;
   });
-  assert.equal(dentro, true, '«Girar esta hoja» va sobre la esquina de la hoja, no en un renglón aparte');
+  assert.equal(arriba, true, '«Girar esta hoja» es un icono arriba de la hoja, a la derecha');
   await p.click('#m-visor [data-visor-accion="acercar"]');
   await p.waitForFunction(() => document.querySelector('#m-visor [data-visor-hojas]').dataset.zoom === '125');
   await p.click('#m-visor [data-visor-accion="ajustar"]');
@@ -1580,4 +1590,326 @@ test('la hora se elige de una lista cada 15 minutos y «Ahora» toma la más cer
   assert.equal(campo.opciones.length, 49);
   assert.deepEqual(p.registro || [], [], 'consola limpia');
   await p.context().close();
+});
+
+/* ----- 1.9.4, sobre pruebas/paginas/correcciones-194.html: lo que el Sistema de acreditaciones resolvía por su cuenta con la 1.9.3 ----- */
+const R194 = 'pruebas/paginas/correcciones-194.html';
+const abreVisor194 = async (p) => {
+  await p.click('[data-visor-url]');
+  await p.waitForFunction(() => document.querySelectorAll('[data-visor-hojas] canvas').length === 2, null, { timeout: 15000 });
+};
+
+test('en un diálogo largo, los botones fijos no tapan el campo al que se llega con Tab (P248)', async () => {
+  for (const contexto of [PERFILES.movil.contexto, { ...PERFILES.movil.contexto, viewport: { width: 320, height: 568 } }, PERFILES.escritorio.contexto, { viewport: { width: 1280, height: 600 } }]) {
+    const p = await abrePagina(navegador, servidor.url, R194, { contexto });
+    for (const pie of ['.dialogo-acciones', '.dialogo-cierre']) {
+      /* El mismo diálogo, con sus dos botones y con un solo «Cerrar» al pie. */
+      if (pie === '.dialogo-cierre') await p.evaluate(() => { const a = document.querySelector('#dlg-largo .dialogo-acciones'); a.className = 'dialogo-cierre'; a.lastElementChild.remove(); });
+      await p.click('#abre-largo');
+      const tapados = [];
+      for (let i = 0; i < 12; i++) {
+        await p.keyboard.press('Tab');
+        const t = await p.evaluate((sel) => {
+          const a = document.activeElement;
+          if (!a.matches('#dlg-largo .control')) return null;
+          return a.getBoundingClientRect().bottom > document.querySelector(`#dlg-largo ${sel}`).getBoundingClientRect().top + 0.5 ? a.id : '';
+        }, pie);
+        if (t) tapados.push(t);
+        if (await p.evaluate(() => document.activeElement.id === 'dato_8')) break;
+      }
+      assert.equal(await p.evaluate(() => document.activeElement.id), 'dato_8', 'el recorrido llega al último campo');
+      assert.deepEqual(tapados, [], `ningún campo enfocado queda bajo ${pie} a ${contexto.viewport.width}×${contexto.viewport.height}`);
+      await p.keyboard.press('Escape');
+    }
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('con tres botones apilados o un texto de varios renglones, el campo enfocado tampoco queda tapado (P248)', async () => {
+  for (const [width, height] of [[320, 568], [390, 844], [1280, 600]]) {
+    for (const botones of [2, 3]) {
+      const p = await abrePagina(navegador, servidor.url, R194, { contexto: { viewport: { width, height } } });
+      await p.evaluate((n) => {
+        if (n === 3) document.querySelector('#dlg-largo .dialogo-acciones').insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-secundario">Guardar como borrador</button>');
+        for (const id of ['dato_4', 'dato_8']) { const c = document.getElementById(id), t = document.createElement('textarea'); t.className = 'control'; t.id = id; t.rows = 4; c.replaceWith(t); }
+      }, botones);
+      await p.click('#abre-largo');
+      const mide = () => p.evaluate(() => {
+        const a = document.activeElement, r = a.getBoundingClientRect(), d = document.getElementById('dlg-largo').getBoundingClientRect();
+        return { id: a.id, tapa: Math.max(0, Math.round(r.bottom - document.querySelector('#dlg-largo .dialogo-acciones').getBoundingClientRect().top)), arriba: r.top < d.top - 0.5 };
+      });
+      const mal = [], vistos = [];
+      const recorre = async (tecla, hasta) => {
+        for (let i = 0; i < 14; i++) {
+          await p.keyboard.press(tecla);
+          const m = await mide();
+          if (/^dato_/.test(m.id)) { vistos.push(m.id); if (m.tapa || m.arriba) mal.push(m); }
+          if (m.id === hasta) return;
+        }
+      };
+      await recorre('Tab', 'dato_8');
+      await recorre('Shift+Tab', 'dato_1');
+      assert.equal(new Set(vistos).size, 8, 'pasa por todos los campos');
+      assert.deepEqual(mal, [], `${botones} botones a ${width}×${height}`);
+      /* Con el ratón, un control tapado en parte no se corre al pulsarlo: el clic no se pierde. */
+      const quieto = await p.evaluate(() => {
+        const d = document.getElementById('dlg-largo'), c = document.getElementById('dato_8'), pie = d.querySelector('.dialogo-acciones');
+        document.activeElement.blur();
+        d.scrollTop = 0; d.scrollTop = c.getBoundingClientRect().top - pie.getBoundingClientRect().top + 20;
+        const r = c.getBoundingClientRect();
+        return { x: r.left + 20, y: r.top + 10, desplazado: d.scrollTop };
+      });
+      await p.mouse.move(quieto.x, quieto.y); await p.mouse.down();
+      assert.deepEqual(await p.evaluate(() => [document.activeElement.id, document.getElementById('dlg-largo').scrollTop]), ['dato_8', quieto.desplazado], 'al apretar el ratón no se mueve');
+      await p.mouse.up();
+      assert.deepEqual(p.registro, [], 'consola limpia');
+      await p.context().close();
+    }
+  }
+});
+
+test('un toque, un lápiz o un clic sobre un control que apenas asoma sobre el pie del diálogo no se pierde (P248)', async () => {
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    const p = await abrePagina(navegador, servidor.url, R194, { contexto: { ...PERFILES.movil.contexto, viewport: { width, height } } });
+    const cdp = await p.context().newCDPSession(p);
+    await p.evaluate(() => {
+      document.querySelector('#dlg-largo .dialogo-acciones').insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-secundario">Guardar como borrador</button>');
+      document.querySelector('#dlg-largo [data-campo="dato_5"]').insertAdjacentHTML('beforebegin', '<p><label class="opcion" id="con-etiqueta"><input type="checkbox"> Con etiqueta</label></p><p><input type="checkbox" id="sola" aria-label="Sola"></p><p><button type="button" class="btn btn-secundario" id="boton">Botón</button></p><details id="plegable"><summary>Plegable</summary><p>Contenido</p></details>');
+      window.clics = [];
+      document.addEventListener('click', (e) => { const c = e.target.closest('#con-etiqueta,#sola,#boton,#plegable'); if (c && !window.clics.includes(c.id)) window.clics.push(c.id); });
+    });
+    await p.click('#abre-largo');
+    const pulsa = {
+      dedo: (x, y) => p.touchscreen.tap(x, y),
+      lápiz: async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1, pointerType: 'pen' }); },
+      ratón: (x, y) => p.mouse.click(x, y)
+    };
+    for (const [nombre, toca] of Object.entries(pulsa)) {
+      await p.evaluate(() => { window.clics = []; });
+      for (const id of ['con-etiqueta', 'sola', 'boton', 'plegable']) {
+        const [x, y] = await p.evaluate((i) => {
+          const d = document.getElementById('dlg-largo'), c = document.getElementById(i), pie = d.querySelector('.dialogo-acciones');
+          document.activeElement.blur();
+          d.scrollTop = 0; d.scrollTop = c.getBoundingClientRect().top - pie.getBoundingClientRect().top + 8;
+          const r = c.getBoundingClientRect();
+          return [r.left + Math.min(12, r.width / 2), r.top + 5];
+        }, id);
+        await toca(x, y);
+        await p.waitForTimeout(50);
+      }
+      assert.deepEqual(await p.evaluate(() => window.clics), ['con-etiqueta', 'sola', 'boton', 'plegable'], `${nombre} a ${width}×${height}`);
+    }
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('al escribir en un texto más alto que el espacio libre, el renglón del cursor no queda bajo tres botones (P248)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R194, { contexto: { ...PERFILES.movil.contexto, viewport: { width: 320, height: 568 } } });
+  await p.evaluate(() => {
+    document.querySelector('#dlg-largo .dialogo-acciones').insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-secundario">Guardar como borrador</button>');
+    const c = document.getElementById('dato_4'), t = document.createElement('textarea'); t.className = 'control'; t.id = 'dato_4'; t.rows = 22; t.style.maxHeight = 'none'; c.replaceWith(t);
+  });
+  await p.click('#abre-largo');
+  await p.focus('#dato_4');
+  for (let i = 0; i < 20; i++) await p.keyboard.press('Enter');
+  await p.keyboard.type('fin');
+  const tapa = await p.evaluate(() => {
+    const t = document.getElementById('dato_4'), cs = getComputedStyle(t);
+    /* 21 renglones escritos: el borde de abajo del último. */
+    const abajo = t.getBoundingClientRect().top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + 21 * parseFloat(cs.lineHeight) - t.scrollTop;
+    return Math.round(abajo - document.querySelector('#dlg-largo .dialogo-acciones').getBoundingClientRect().top);
+  });
+  assert.ok(tapa <= 0, `el renglón del cursor queda a la vista: ${tapa} px bajo el pie`);
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('FormKit.abreDialogo abre el diálogo de la página con el foco en el título o donde se le pida, nunca en la ✕ (P249)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R194, { contexto: PERFILES.escritorio.contexto });
+  const foco = () => p.evaluate(() => document.activeElement.id);
+  await p.focus('#abre-largo');
+  await p.evaluate(() => FormKit.abreDialogo(document.getElementById('dlg-largo')));
+  assert.equal(await foco(), 't-largo', 'sin indicar otro, el título');
+  await p.keyboard.press('Enter');
+  assert.ok(await p.evaluate(() => document.getElementById('dlg-largo').open), 'un Enter de más no lo cierra');
+  await p.keyboard.press('Escape');
+  assert.equal(await foco(), 'abre-largo', 'al cerrar, el foco vuelve a donde estaba');
+  await p.evaluate(() => FormKit.abreDialogo('dlg-largo', { foco: '#dato_1' }));
+  assert.equal(await foco(), 'dato_1', 'por id y con un selector');
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { const d = document.getElementById('dlg-largo'); FormKit.abreDialogo(d, { foco: d.querySelector('#dato_2') }); });
+  assert.equal(await foco(), 'dato_2', 'o con el elemento');
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { document.getElementById('dato_1').closest('.campo').hidden = true; FormKit.abreDialogo('dlg-largo', { foco: '#dato_1' }); });
+  assert.equal(await foco(), 't-largo', 'si lo pedido no se ve, el título');
+  await p.keyboard.press('Escape');
+  /* Un diálogo que la página crea después también recibe su ✕, y funciona. */
+  await p.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<dialog class="dialogo" id="dlg-nuevo" aria-labelledby="t-nuevo"><h2 class="titulo-bloque dialogo-titulo" id="t-nuevo">Nuevo</h2></dialog>'); FormKit.abreDialogo('dlg-nuevo'); });
+  assert.equal(await foco(), 't-nuevo');
+  await p.click('#dlg-nuevo > .dialogo-x');
+  assert.equal(await p.evaluate(() => document.getElementById('dlg-nuevo').open), false);
+  /* Sin .dialogo-titulo: al encabezado que haya, de cualquier nivel; sin encabezado, al diálogo. Nunca a la ✕, y sin recuadro (P239). */
+  for (const [id, contenido, espera] of [['dlg-h4', '<h4 class="dialogo-titulo" id="t-h4">Con h4</h4>', 't-h4'], ['dlg-h3', '<h3 id="t-h3">Sin la clase</h3>', 't-h3'], ['dlg-sin', '<p>Sin encabezado</p>', 'dlg-sin']]) {
+    await p.evaluate(([i, c]) => { document.body.insertAdjacentHTML('beforeend', `<dialog class="dialogo" id="${i}" aria-label="Prueba">${c}</dialog>`); }, [id, contenido]);
+    await p.focus('#abre-largo');
+    await p.keyboard.press('Shift'); /* modo teclado: es cuando se vería el recuadro */
+    await p.evaluate((i) => FormKit.abreDialogo(i), id);
+    assert.equal(await foco(), espera);
+    assert.equal(await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none', `${id}: sin recuadro`);
+    await p.keyboard.press('Enter');
+    assert.ok(await p.evaluate((i) => document.getElementById(i).open, id), `${id}: un Enter de más no lo cierra`);
+    await p.keyboard.press('Escape');
+  }
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('«Girar esta hoja» va arriba de la hoja y no tapa el documento (P246)', async () => {
+  for (const perfil of [PERFILES.movil, PERFILES.escritorio]) {
+    const p = await abrePagina(navegador, servidor.url, R194, { contexto: perfil.contexto });
+    await abreVisor194(p);
+    const hojas = await p.evaluate(() => [...document.querySelectorAll('.visor-hoja-pdf')].map((f) => {
+      const b = f.querySelector('.visor-girar-hoja').getBoundingClientRect(), h = f.querySelector('canvas').getBoundingClientRect(), r = f.getBoundingClientRect();
+      return { libre: b.bottom <= h.top, junto: h.top - b.bottom <= 8, dentro: b.top >= r.top && b.right <= r.right + 0.5, mide: b.width >= 44 && b.height >= 44 };
+    }));
+    assert.deepEqual(hojas, [1, 2].map(() => ({ libre: true, junto: true, dentro: true, mide: true })), perfil.nombre);
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('en un visor angosto bajan los iconos y el nombre del documento se lee completo (P247)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R194, { contexto: PERFILES.escritorio.contexto });
+  await p.addStyleTag({ content: '.visor[open]{width:450px}' });
+  await abreVisor194(p);
+  const mide = () => p.evaluate(() => {
+    const t = document.querySelector('.visor-titulo'), c = document.querySelector('.visor-controles').getBoundingClientRect(), v = document.querySelector('.visor').getBoundingClientRect();
+    return { completo: t.scrollWidth <= t.clientWidth, bajan: c.top >= t.getBoundingClientRect().bottom, fuera: c.right > v.right + 0.5 };
+  });
+  assert.deepEqual(await mide(), { completo: true, bajan: true, fuera: false });
+  await p.addStyleTag({ content: '.visor-area{display:block}.visor[open]{width:900px}' });
+  assert.deepEqual(await mide(), { completo: true, bajan: false, fuera: false }, 'con lugar, todo en un renglón');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('etiqueta, ayuda, control y error solo se acomodan en filas dentro de un renglón de campos (P250)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R194, { contexto: PERFILES.escritorio.contexto });
+  const filas = await p.evaluate(() => {
+    const piezas = '<p class="ayuda">Ayuda</p><span class="etiqueta">Etiqueta</span><input class="control" aria-label="Control"><div class="select"></div><div class="control-grupo"></div><div class="contrasena-caja"></div><p class="err"></p>';
+    const lee = (raiz) => [...raiz.children].map((e) => getComputedStyle(e).gridRowStart);
+    const propia = document.createElement('div'); propia.style.display = 'grid'; propia.innerHTML = piezas;
+    const fila = document.createElement('div'); fila.className = 'fila'; fila.innerHTML = `<div class="campo">${piezas}</div>`;
+    document.querySelector('main').append(propia, fila);
+    return { propia: lee(propia), fila: lee(fila.firstElementChild) };
+  });
+  assert.deepEqual(filas.propia, Array(7).fill('auto'), 'en la rejilla de un sistema, cada pieza queda en su orden');
+  assert.deepEqual(filas.fila, ['2', '1', '3', '3', '3', '3', '5'], 'en .fila, cada una en la suya');
+  await p.context().close();
+});
+
+test('en la revisión, el título de cada sección va en una franja que lo distingue de sus datos (P238)', async () => {
+  for (const perfil of [PERFILES.movil, PERFILES.escritorio]) {
+    const p = await abrePlantilla(navegador, servidor.url, { contexto: perfil.contexto });
+    const r = await p.evaluate(() => {
+      const color = (v) => { const d = document.createElement('i'); d.style.color = `var(${v})`; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+      const lugar = document.createElement('div');
+      lugar.innerHTML = '<section class="rev-bloque"><div class="rev-titulo"><h3 class="rev-rotulo">Trámite</h3><button type="button" class="btn-enlace">Editar</button></div><dl class="rev-datos"><dt class="rev-dato-etq">Curso</dt><dd class="rev-dato-valor">Poda</dd></dl></section>';
+      document.querySelector('form').append(lugar);
+      const t = getComputedStyle(lugar.querySelector('.rev-titulo')), h = getComputedStyle(lugar.querySelector('.rev-rotulo')), v = getComputedStyle(lugar.querySelector('.rev-dato-valor'));
+      return { fondo: t.backgroundColor === color('--guinda-cl'), rotulo: h.color === color('--guinda'), peso: Number(h.fontWeight) >= Number(v.fontWeight) && Number(h.fontWeight) >= 700 };
+    });
+    assert.deepEqual(r, { fondo: true, rotulo: true, peso: true }, perfil.nombre);
+    await p.context().close();
+  }
+});
+
+test('un título que recibe el foco por programa no lleva recuadro; los controles sí (P239)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R194, { contexto: PERFILES.escritorio.contexto });
+  await p.keyboard.press('Tab');
+  const anillo = () => p.evaluate(() => { const e = document.activeElement; return { es: e.tagName, visible: e.matches(':focus-visible'), estilo: getComputedStyle(e).outlineStyle }; });
+  assert.deepEqual(await anillo(), { es: 'BUTTON', visible: true, estilo: 'solid' });
+  await p.evaluate(() => document.querySelector('h1').focus());
+  assert.deepEqual(await anillo(), { es: 'H1', visible: true, estilo: 'none' }, 'el foco sí llega: el lector de pantalla lo anuncia');
+  await p.context().close();
+});
+
+test('confirmación escrita en un formulario: el botón espera la palabra y se comprueba otra vez al enviar y en el servidor (P240)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R194, { contexto: PERFILES.escritorio.contexto });
+  await p.click('#abre-palabra');
+  const boton = p.locator('#palabra [data-accion="enviar"]');
+  const inactivo = () => boton.getAttribute('aria-disabled');
+  const error = () => p.locator('[data-campo="confirmacion"] .err').textContent().then((t) => t.trim());
+  assert.equal(await inactivo(), 'true', 'al abrir, espera la palabra');
+  await p.fill('#motivo', 'Motivo de prueba');
+  await boton.click({ force: true });
+  assert.equal(await p.evaluate(() => window.envios || 0), 0, 'sin la palabra no envía');
+  assert.match(await error(), /Escribe CANCELAR para confirmar\./, 'y dice qué falta, junto al campo');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'confirmacion');
+  await p.keyboard.type('cancela'); await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => window.envios || 0), 0, 'Enter tampoco se la salta');
+  assert.equal(await inactivo(), 'true');
+  await p.keyboard.type('r ');
+  assert.notEqual(await inactivo(), 'true', 'minúsculas y espacios no cuentan');
+  /* Quien quite el atributo a mano no se salta la comprobación del envío. */
+  await p.fill('#confirmacion', 'otra');
+  await boton.evaluate((b) => { b.removeAttribute('aria-disabled'); });
+  await boton.click({ force: true });
+  assert.equal(await p.evaluate(() => window.envios || 0), 0, 'el envío la comprueba otra vez');
+  await p.fill('#confirmacion', 'cancelar');
+  await boton.click({ force: true });
+  await p.waitForFunction(() => window.envios === 1 && !document.querySelector('#palabra [aria-busy]'));
+  assert.equal(await p.evaluate(() => window.ultimo.confirmacion), 'CANCELAR');
+  assert.notEqual(await inactivo(), 'true', 'tras un rechazo, con la palabra escrita, se puede reintentar');
+  /* La palabra puesta por código, sin evento: el primer clic ya envía. */
+  await p.evaluate(() => { const c = document.getElementById('confirmacion'); c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); c.value = 'CANCELAR'; });
+  assert.equal(await inactivo(), 'true');
+  await boton.click({ force: true });
+  await p.waitForFunction(() => window.envios === 2 && !document.querySelector('#palabra [aria-busy]'));
+  await p.evaluate(() => document.getElementById('palabra').reset());
+  await p.waitForTimeout(50);
+  assert.equal(await inactivo(), 'true', 'al vaciar el formulario vuelve a esperar');
+  /* El servidor repite la revisión con el esquema de la página. */
+  const { stdout } = await new Promise((ok, mal) => execFile(process.execPath, ['herramientas/esquema-desde-html.mjs', R194], { cwd: RAIZ }, (e, so, se) => (e ? mal(e) : ok({ stdout: so }))));
+  const { validaPayload } = await import('../codigo/servidor/validar.mjs');
+  const esquema = JSON.parse(stdout);
+  const revisa = (confirmacion) => validaPayload({ datos: { motivo: 'Motivo de prueba', confirmacion }, meta: {} }, esquema).errores.map((e) => e.campo);
+  assert.deepEqual(revisa('cancelar'), []);
+  assert.deepEqual(revisa('otra'), ['confirmacion']);
+  assert.deepEqual(revisa(''), ['confirmacion']);
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('confirmación escrita en FormKit.confirma, de tú y de usted (P240)', async () => {
+  for (const perfil of [PERFILES.movil, PERFILES.escritorio]) {
+    const p = await abrePagina(navegador, servidor.url, R194, { contexto: perfil.contexto });
+    const pide = () => p.evaluate(() => { window.r = undefined; FormKit.confirma(document.getElementById('abre-palabra'), { titulo: '¿Bloquear la cuenta de prueba?', irreversible: true, si: 'Bloquear cuenta', peligro: true, palabra: 'bloquear' }).then((x) => { window.r = x; }); });
+    const d = p.locator('dialog.dialogo-confirma'), si = d.locator('[data-r="si"]'), campo = d.getByLabel('Para confirmar, escribe BLOQUEAR');
+    await pide();
+    assert.equal(await p.evaluate(() => document.activeElement.dataset.r), 'no', 'el foco sigue en la salida segura');
+    assert.equal(await si.getAttribute('aria-disabled'), 'true');
+    await si.click({ force: true }); /* Playwright espera a que un aria-disabled se active; la persona sí lo pulsa */
+    assert.equal(await p.evaluate(() => window.r), undefined, 'sin la palabra no actúa');
+    assert.equal(await campo.getAttribute('aria-invalid'), 'true');
+    assert.match(await d.locator('.err').textContent(), /Escribe BLOQUEAR para confirmar\./);
+    assert.ok(await campo.evaluate((c) => c === document.activeElement), 'y lleva al campo');
+    await campo.fill('bloquear');
+    assert.equal(await si.getAttribute('aria-disabled'), 'false');
+    assert.equal(await campo.getAttribute('aria-invalid'), null, 'el error se quita al corregir');
+    await si.click();
+    assert.equal(await p.evaluate(() => window.r), true);
+    await pide();
+    await d.getByRole('button', { name: 'Volver sin cambios' }).click();
+    assert.equal(await p.evaluate(() => window.r), false, 'volver no pide la palabra');
+    await p.evaluate(() => Object.assign(FormKit.config.mensajes, { palabraEtiqueta: 'Para confirmar, escriba {palabra}', fmtPalabra: 'Escriba {palabra} para confirmar.' }));
+    await pide();
+    await d.getByLabel('Para confirmar, escriba BLOQUEAR').waitFor();
+    await d.locator('.dialogo-x').click();
+    assert.equal(await p.evaluate(() => window.r), false);
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
 });

@@ -1,7 +1,7 @@
 /* GENERADO: núcleo + todos los módulos. Para copiar sólo lo que se usa, toma los archivos de codigo/. */
 /* ===== codigo/css/tokens.css ===== */
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.3
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.4
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -781,6 +781,9 @@ a{color:var(--azul)}
    única regla de foco; los componentes no declaran la suya. [data-demo-foco]
    existe para que la guía visual muestre el estado sin depender del teclado. */
 :focus-visible,[data-demo-foco]{outline:var(--foco-ancho) solid var(--foco);outline-offset:var(--foco-sep)}
+/* Un título recibe el foco por programa para que el lector de pantalla lo anuncie (acuse, paso,
+   resultado, diálogo). No es un control: sin anillo, que a la vista parecía un error (P239). */
+:is(h1,h2,h3,h4,h5,h6)[tabindex="-1"]:focus-visible{outline:none}
 .salto:focus{transform:translateY(0)}
 
 /* Campo enfocado: borde y halo del color de foco. */
@@ -843,14 +846,16 @@ a{color:var(--azul)}
    «sugerencia», mide 0 si no la hay) y cada campo las adopta con
    subgrid, de modo que las columnas alinean aunque unos lleven ayuda y otros no.
    Con :not([hidden]): este selector pesa más que [hidden] y, sin él, un campo
-   condicional oculto dentro del renglón se seguiría viendo (C9). */
+   condicional oculto dentro del renglón se seguiría viendo (C9).
+   Las filas de cada pieza valen sólo dentro del renglón: en la rejilla de un sistema
+   quedan en su orden (P250). Con :where() pesan lo mismo que antes. */
 @supports (grid-template-rows: subgrid){
   .fila,.fila-3,.fila-2-1{grid-template-rows:auto auto auto auto auto;row-gap:0}
   .fila > .campo:not([hidden]),.fila-3 > .campo:not([hidden]),.fila-2-1 > .campo:not([hidden]){display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:0;align-content:start}
-  .etiqueta{grid-row:1}
-  .ayuda{grid-row:2}
-  .control,.select,.control-grupo,.contrasena-caja{grid-row:3}
-  .err{grid-row:5}
+  :where(.fila,.fila-3,.fila-2-1) .etiqueta{grid-row:1}
+  :where(.fila,.fila-3,.fila-2-1) .ayuda{grid-row:2}
+  :where(.fila,.fila-3,.fila-2-1) :is(.control,.select,.control-grupo,.contrasena-caja){grid-row:3}
+  :where(.fila,.fila-3,.fila-2-1) .err{grid-row:5}
 }
 
 /* Con el dedo hace falta más superficie; con el ratón, no. */
@@ -1067,7 +1072,7 @@ a{color:var(--azul)}
 /* En un renglón (.fila) la lista ocupa la fila del control de la subrejilla del núcleo, como .control:
    sin esto caía en otra fila y quedaba más abajo que el campo vecino (P224, 1.9.2). */
 @supports (grid-template-rows: subgrid){
-  .combo{grid-row:3}
+  :where(.fila,.fila-3,.fila-2-1) .combo{grid-row:3}
 }
 
 
@@ -1108,7 +1113,7 @@ a{color:var(--azul)}
 
 /* En un renglón (.fila) la fecha con «Hoy» ocupa la fila del control de la subrejilla del núcleo (P224, 1.9.2). */
 @supports (grid-template-rows: subgrid){
-  .fecha-grupo{grid-row:3}
+  :where(.fila,.fila-3,.fila-2-1) .fecha-grupo{grid-row:3}
 }
 
 
@@ -1383,6 +1388,7 @@ a{color:var(--azul)}
 /* @bloque componentes */
 
 .rev-bloque{margin-bottom:var(--e-3);background:var(--blanco);border:var(--b-1) solid var(--linea);border-radius:var(--r-ctrl)}
+/* Franja guinda claro: el título de la sección se distingue de los datos, que van en negritas (P238). */
 .rev-titulo{
   display:flex;
   flex-wrap:wrap;
@@ -1392,9 +1398,10 @@ a{color:var(--azul)}
   min-height:var(--objetivo-min);
   margin-bottom:var(--e-3);
   padding:var(--e-2) var(--e-4);
-  border-bottom:var(--b-1) solid var(--linea);
+  background:var(--guinda-cl);
+  border-radius:var(--r-ctrl) var(--r-ctrl) 0 0;
 }
-.rev-rotulo{margin:0;font-size:var(--t-xs);font-weight:var(--peso-semi);letter-spacing:var(--tracking-rotulo);text-transform:uppercase;color:var(--gris)}
+.rev-rotulo{margin:0;font-size:var(--t-sm);font-weight:var(--peso-fuerte);letter-spacing:var(--tracking-rotulo);text-transform:uppercase;color:var(--guinda)}
 .rev-datos{
   display:grid;
   grid-template-columns:minmax(0,1fr);
@@ -1554,16 +1561,23 @@ a{color:var(--azul)}
   color:var(--texto);
 }
 .dialogo::backdrop{background:var(--velo)}
+.dialogo[tabindex="-1"]:focus-visible{outline:none}
 .dialogo-titulo{margin-top:0;padding-top:0;padding-right:var(--objetivo-min);border-top:0}
 /* La ✕ de arriba a la derecha, en todos los diálogos (P231). */
 .dialogo-x{position:absolute;top:var(--e-3);right:var(--e-3);color:var(--gris)}
 /* La salida de abajo queda a la vista aunque el contenido sea largo. */
 .dialogo-acciones{margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
+/* Espacio que el navegador deja libre al seguir lo que se escribe (P248, WCAG 2.4.11): dos botones
+   apilados en teléfono; desde tableta, un renglón. Al enfocar un campo, modal.js pone el alto real del pie. */
+.dialogo:has(.dialogo-acciones){scroll-padding-bottom:calc(var(--objetivo-min) * 3 + var(--e-6) + var(--safe-inf))}
+.dialogo:has(.dialogo-cierre){scroll-padding-bottom:calc(var(--objetivo-min) * 2 + var(--e-6) + var(--safe-inf))}
 /* Confirmación: qué pasará, en lista, y si no se puede deshacer, con icono y palabras. */
 .dialogo-consecuencias-titulo{margin-top:var(--e-4);font-weight:var(--peso-semi)}
 .dialogo-consecuencias{margin:var(--e-2) 0 0 var(--e-5);font-size:var(--t-md);list-style:disc}
 .dialogo-consecuencias li{padding:var(--e-1) 0}
 .dialogo-irreversible{display:flex;align-items:center;gap:var(--e-2);margin-top:var(--e-4);font-weight:var(--peso-semi);color:var(--error-txt)}
+/* Confirmación escrita (P240): el campo, separado de las consecuencias. */
+.dialogo-palabra{margin:var(--e-4) 0 0}
 .dialogo-cierre{display:flex;justify-content:flex-end;margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
 
 /* Aviso en línea antes del diálogo de privacidad. */
@@ -1584,6 +1598,7 @@ a{color:var(--azul)}
     border-radius:var(--r-caja);
     box-shadow:none;
   }
+  .dialogo:has(.dialogo-acciones){scroll-padding-bottom:calc(var(--objetivo-min) * 2 + var(--e-6))}
   .dialogo-acciones,
   .dialogo-cierre{bottom:calc(-1 * var(--e-6));padding-bottom:var(--e-6);margin-bottom:calc(-1 * var(--e-6))}
 }
@@ -2296,9 +2311,9 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 .visor-abrir{display:inline-flex;align-items:center;gap:var(--e-1);margin-left:auto;color:var(--blanco)}
 .visor-aviso{margin:var(--e-2)}
 .visor-hojas{flex:1 1 auto;min-height:0;overflow:auto;padding:var(--e-3);background:var(--linea)}
-.visor-hoja-pdf{position:relative;margin:0 0 var(--e-4)}
-/* Girar una hoja: icono sobre la esquina de la hoja, no un renglón aparte. */
-.visor-girar-hoja{position:absolute;top:var(--e-1);right:var(--e-1);background:var(--velo)}
+.visor-hoja-pdf{position:relative;margin:0 0 var(--e-4);padding-top:calc(var(--objetivo-min) + var(--e-1))}
+/* Girar una hoja: icono arriba de la hoja, a la derecha. Encima tapaba su esquina, donde suelen ir el folio o la fecha (P246). */
+.visor-girar-hoja{position:absolute;top:0;right:0;background:var(--velo)}
 .visor-lienzo{display:block;width:100%;height:auto;margin:0 auto;background:var(--blanco);box-shadow:var(--sombra-lista)}
 /* Visor del navegador, cuando pdf.js no se pudo cargar. */
 .visor-marco{display:block;width:100%;min-height:var(--alto-mapa);height:100%;background:var(--blanco);border:0}
@@ -2323,9 +2338,10 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 
 /* @bloque adaptaciones */
 
-/* Con lugar, todo en un renglón: nombre, hoja e iconos; si el visor es angosto, los iconos bajan solos. */
+/* Con lugar, todo en un renglón: nombre, hoja e iconos; si el visor es angosto, bajan los
+   iconos y el nombre se lee completo (P247): su base es lo que mide, no 0. */
 @media (min-width:560px){
-  .visor-nombre{flex-basis:0}
+  .visor-nombre{flex-basis:auto}
 }
 @media (min-width:1024px){
   .visor-area{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
@@ -2516,5 +2532,5 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 
 /* En un renglón, la nota ocupa la fila de sugerencia de la subrejilla del núcleo. */
 @supports (grid-template-rows: subgrid){
-  .sugerencia-nota{grid-row:4}
+  :where(.fila,.fila-3,.fila-2-1) .sugerencia-nota{grid-row:4}
 }

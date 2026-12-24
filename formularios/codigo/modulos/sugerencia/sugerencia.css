@@ -14,5 +14,5 @@
 
 /* En un renglón, la nota ocupa la fila de sugerencia de la subrejilla del núcleo. */
 @supports (grid-template-rows: subgrid){
-  .sugerencia-nota{grid-row:4}
+  :where(.fila,.fila-3,.fila-2-1) .sugerencia-nota{grid-row:4}
 }

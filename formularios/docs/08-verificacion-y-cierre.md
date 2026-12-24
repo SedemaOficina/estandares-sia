@@ -6,6 +6,7 @@ Cómo se comprueba que un formulario cumple el estándar, qué comprueba la máq
 
 | Paso | Herramienta | Qué comprueba | Reglas |
 |---|---|---|---|
+| 0 | `herramientas/version.mjs` | La versión de `package.json` es la misma en el candado, el README, el historial, el manifiesto, `tokens.css`, el núcleo y `validaciones.config.js` (la que responde `FormKit.version`) | — |
 | 1 | `herramientas/auditor-css.mjs` | A01 un selector una declaración · A02 una propiedad por regla · A03 sin `!important` salvo movimiento reducido · A04 sin colores fuera de `:root` · A05 sin longitudes literales · A06 duraciones e interlineados desde tokens · A07 sin id · A08 máximo dos niveles · A09 sin clases sin uso · A10 sin clases de estado · A11 sólo `min-width` en los tres puntos de corte y sólo lo que cambia · A13 orden de bloques · A14 sin manejadores ni estilos en línea repetidos · A15 variables sólo en tokens (o `--guia-*` en la guía) · A16 sin variables sin uso | FRM-66 a FRM-70 |
 | 2 | `herramientas/contraste.mjs` | Todos los pares de color sobre su fondo real cumplen 4.5:1 (texto) o 3:1 (bordes, foco, iconos) | `docs/02`, sección 2 |
 | 3 | `herramientas/auditar-campos.mjs` | Todo `data-campo` declara `data-uso`; los personales, `autocomplete` (u `off` con motivo) y `data-sensible` en identidad y contacto; los formatos, su `inputmode`; el «?» no repite la ayuda visible y dos campos seguidos no repiten la misma ayuda; el consentimiento no vuelve del borrador | FRM-09, FRM-12, FRM-24, FRM-55 |
