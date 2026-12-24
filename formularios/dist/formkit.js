@@ -3765,14 +3765,34 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    ========================================================= */
 (function () {
   'use strict';
+  const SEPARA_PIE = 8; /* px entre lo enfocado y el pie: cabe el anillo de foco */
   const seVe = (e) => !!e && e.getClientRects().length > 0;
   function abre(d, foco) {
     if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
     const pedido = typeof foco === 'string' ? d.querySelector(foco) : foco;
     if (seVe(pedido) && d.contains(pedido)) { pedido.focus(); if (document.activeElement === pedido) return; }
-    /* El foco va al título, no a la ✕: con el foco en la ✕, un Enter de más cerraba la ventana (GEO-60). */
-    const t = d.querySelector('.dialogo-titulo');
-    if (t && document.activeElement && document.activeElement.matches('.dialogo-x')) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus(); }
+    /* El foco va al título, no a la ✕: con el foco en la ✕, un Enter de más cerraba la ventana (GEO-60).
+       Sin .dialogo-titulo, al primer encabezado que se vea; sin ninguno, al diálogo mismo. */
+    if (!document.activeElement || !document.activeElement.matches('.dialogo-x')) return;
+    const t = [d.querySelector('.dialogo-titulo'), ...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].find(seVe) || d;
+    if (!t.hasAttribute('tabindex')) t.tabIndex = -1;
+    t.focus();
+  }
+  /* Los botones fijos del pie no tapan lo enfocado (P248, WCAG 2.4.11). El alto del pie depende de
+     cuántos botones lleva y de cuántos renglones ocupan: se mide, no se supone. Si el control es más
+     alto que el espacio libre, se ve desde su inicio. Con el ratón apretado no se mueve nada: el
+     control se correría bajo el puntero y el clic se perdería. */
+  let ratonAbajo = false;
+  function libraPie(e) {
+    if (ratonAbajo) return;
+    const d = e.target.closest('dialog.dialogo');
+    const pie = d && d.querySelector('.dialogo-acciones,.dialogo-cierre');
+    if (!pie || pie.contains(e.target) || e.target === d) return;
+    const c = (e.target.closest('label') || e.target).getBoundingClientRect();
+    const tapa = c.bottom + SEPARA_PIE - pie.getBoundingClientRect().top;
+    const arriba = c.top - d.getBoundingClientRect().top - SEPARA_PIE;
+    if (arriba < 0) d.scrollTop += arriba;
+    else if (tapa > 0) d.scrollTop += Math.min(tapa, arriba);
   }
   function cierra(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
   /* La ✕ va primero en el orden del teclado, arriba; al abrir, el foco va al
@@ -3799,6 +3819,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const ce = e.target.closest('[data-cierra-dialogo]');
       if (ce) { const d = ce.closest('dialog'); if (d) cierra(d); }
     });
+    document.addEventListener('focusin', libraPie);
+    document.addEventListener('pointerdown', (e) => { ratonAbajo = e.pointerType === 'mouse'; }, true);
+    for (const fin of ['pointerup', 'pointercancel']) document.addEventListener(fin, () => { ratonAbajo = false; }, true);
     /* Clic en el velo (fuera de la caja) cierra los diálogos que no son de confirmación. */
     document.addEventListener('click', (e) => {
       if (!(e.target instanceof HTMLDialogElement) || e.target.getAttribute('role') === 'alertdialog') return;
@@ -3838,7 +3861,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     form.addEventListener('click', (e) => {
       const b = e.target.closest('[data-accion="enviar"],button[type="submit"]');
       const n = b && !enviando && b.getAttribute('aria-disabled') === 'true' ? pendiente() : '';
-      if (!n) return;
+      /* Si la página escribió la palabra por código, sin evento, el botón se pone al día aquí. */
+      if (!n) { marca(); return; }
       e.preventDefault();
       ctx.validaYPinta(n);
       ctx.enfocaCampo(n);
@@ -3902,8 +3926,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       let falta = () => '', pide = () => {};
       if (cfg.palabra) {
         const F = FormKit.config.formatos.palabra;
+        const palabra = F.normaliza(cfg.palabra); /* en mayúsculas, igual en la etiqueta y en el error */
         const campo = document.createElement('div'); campo.className = 'campo dialogo-palabra';
-        const etq = document.createElement('label'); etq.className = 'etiqueta'; etq.textContent = FormKit.config.plantilla(M.palabraEtiqueta, { palabra: cfg.palabra });
+        const etq = document.createElement('label'); etq.className = 'etiqueta'; etq.textContent = FormKit.config.plantilla(M.palabraEtiqueta, { palabra });
         const ay = document.createElement('p'); ay.className = 'ayuda'; ay.id = idUnico('conf-ay'); ay.textContent = M.palabraAyuda;
         const c = document.createElement('input'); c.className = 'control'; c.type = 'text'; c.id = idUnico('conf-p');
         c.autocomplete = 'off'; c.spellcheck = false; c.setAttribute('autocapitalize', 'characters'); c.setAttribute('aria-required', 'true');
@@ -3913,7 +3938,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         c.setAttribute('aria-describedby', `${ay.id} ${err.id}`);
         campo.append(etq, ay, c, err);
         d.append(campo);
-        falta = () => F.valida(F.normaliza(c.value), { palabra: cfg.palabra }, FormKit.config);
+        falta = () => F.valida(F.normaliza(c.value), { palabra }, FormKit.config);
         const pinta = (msg) => {
           err.lastElementChild.textContent = msg ? `${M.prefijoError} ${msg}` : '';
           if (msg) { err.dataset.nivel = 'error'; c.setAttribute('aria-invalid', 'true'); } else { delete err.dataset.nivel; c.removeAttribute('aria-invalid'); }

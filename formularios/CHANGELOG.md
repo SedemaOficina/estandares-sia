@@ -6,9 +6,9 @@ Cinco fallas y tres mejoras que el Sistema de acreditaciones de poda y dictamina
 
 ### Fallas
 
-**Los botones fijos de un diálogo largo ya no tapan el campo (P248, WCAG 2.4.11).** Al llegar con Tab a un campo de abajo, el diálogo se detenía con el campo detrás de los botones; en teléfono quedaba tapado por completo. Ahora se desplaza hasta librarlos, con dos botones (`.dialogo-acciones`) o con uno (`.dialogo-cierre`).
+**Los botones fijos de un diálogo largo ya no tapan el campo (P248, WCAG 2.4.11).** Al llegar con Tab a un campo de abajo, el diálogo se detenía con el campo detrás de los botones; en teléfono quedaba tapado por completo. Ahora se desplaza hasta librarlos: `modal.js` mide el alto real del pie (`.dialogo-acciones` o `.dialogo-cierre`), sean uno, dos o tres botones apilados.
 
-**`FormKit.abreDialogo(dialogo, { foco })` (P249).** El módulo cuidaba el foco sólo en los diálogos que abre él; si la página usaba `showModal()`, caía en la ✕ y un Enter de más lo cerraba. La función nueva lo lleva al título o a donde se le pida, y le pone su ✕ a un diálogo creado después de cargar la página.
+**`FormKit.abreDialogo(dialogo, { foco })` (P249).** El módulo cuidaba el foco sólo en los diálogos que abre él; si la página usaba `showModal()`, caía en la ✕ y un Enter de más lo cerraba. La función nueva lo lleva a donde se le pida o al título (sin `.dialogo-titulo`, al primer encabezado o al diálogo mismo), y le pone su ✕ a un diálogo creado después de cargar la página.
 
 **«Girar esta hoja» va arriba de la hoja (P246).** Desde la 1.9.2 iba encima de su esquina (P227), donde suelen ir el folio o la fecha. Sigue siendo sólo un icono; cada hoja baja 48 px para dejarle lugar.
 
@@ -24,7 +24,7 @@ Cinco fallas y tres mejoras que el Sistema de acreditaciones de poda y dictamina
 
 **Confirmación escrita (P240, FRM-38).** Para lo que no se deshace: «Para confirmar, escribe CANCELAR». `FormKit.confirma(…, { palabra: 'CANCELAR' })` o, en un formulario propio, un campo con el formato nuevo `palabra` y `data-palabra`. El botón espera la palabra, pulsarlo antes dice qué falta, y se comprueba otra vez al enviar y en el servidor. Mensajes nuevos: `palabraEtiqueta`, `palabraAyuda` y `fmtPalabra`; `docs/06` trae sus textos de usted.
 
-**Pruebas.** Nueve casos nuevos en `07-correcciones` y uno en `06-servidor-y-herramientas`, con sus diez mutaciones; el caso de P227 cambia, porque P246 mueve el botón. Página nueva: `pruebas/paginas/correcciones-194.html`.
+**Pruebas.** Diez casos nuevos en `07-correcciones` y uno en `06-servidor-y-herramientas`, con sus once mutaciones; el caso de P227 cambia, porque P246 mueve el botón. Dos mutaciones de versiones anteriores que ya no servían («1.8 ancho» y «1.9.2 oculto») quedan al día. Página nueva: `pruebas/paginas/correcciones-194.html`.
 
 ## 1.9.3 · 2026-12-23
 

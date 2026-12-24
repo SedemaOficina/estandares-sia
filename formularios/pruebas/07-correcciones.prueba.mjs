@@ -236,7 +236,7 @@ test('visor: todas las hojas del PDF, contador, acercar e imagen; en teléfono, 
 
   const t = await abreGuia(PERFILES.movil);
   const boton = t.locator('#m-visor [data-visor-url$=".pdf"]');
-  await boton.click({ force: true });
+  await boton.click();
   assert.equal(await t.locator('#m-visor [data-visor]').evaluate((x) => x.matches(':modal')), true, 'en teléfono es un diálogo a pantalla completa');
   await t.keyboard.press('Escape');
   assert.equal(await t.locator('#m-visor [data-visor]').evaluate((x) => x.open), false, 'Escape lo cierra');
@@ -933,6 +933,15 @@ test('un renglón que estaba oculto se mide al verse: no se ensancha por haber m
   const p = await abre18();
   const anchos = () => p.evaluate(() => ['cantidad_oculta', 'unidad_oculta'].map((n) => document.querySelector(`[data-campo="${n}"]`).hasAttribute('data-ancho-completo')));
   assert.deepEqual(await anchos(), [false, false], 'cerrado no se decide nada');
+  /* Sin caja (display:none) mide 0; un <details> cerrado sí conserva su ancho en Chromium. */
+  assert.deepEqual(await p.evaluate(() => {
+    const fila = document.querySelector('[data-campo="unidad_oculta"]').parentElement;
+    fila.hidden = true;
+    document.getElementById('area').dispatchEvent(new Event('change', { bubbles: true }));
+    const r = document.querySelector('[data-campo="unidad_oculta"]').hasAttribute('data-ancho-completo');
+    fila.hidden = false;
+    return r;
+  }), false, 'sin caja tampoco se decide nada');
   await p.click('#plegado summary');
   await p.waitForTimeout(100);
   assert.deepEqual(await anchos(), [false, false], 'abierto, «3» y «Horas» caben en su columna');
@@ -1375,7 +1384,7 @@ test('el visor gira una sola hoja y dice cómo quedó, para guardar el PDF derec
   await p.evaluate(() => { window.giros = []; document.querySelector('#m-visor [data-visor]').addEventListener('formkit:visor-giro', (e) => window.giros.push(e.detail)); });
   const boton = p.locator('#m-visor [data-visor-girar-hoja="1"]');
   assert.equal(await boton.getAttribute('aria-label'), 'Girar la hoja 1', 'cada botón dice qué hoja gira');
-  await boton.click({ force: true });
+  await boton.click();
   await p.waitForFunction(() => { const c = document.querySelector('#m-visor canvas'); return c && c.width > c.height; });
   assert.deepEqual(await forma(), ['horizontal', 'vertical'], 'solo gira la primera hoja');
   assert.deepEqual(await p.evaluate(() => FormKit.visor.giro()), { todas: 0, hojas: { 1: 90 } });
@@ -1617,6 +1626,49 @@ test('en un diálogo largo, los botones fijos no tapan el campo al que se llega 
   }
 });
 
+test('con tres botones apilados o un texto de varios renglones, el campo enfocado tampoco queda tapado (P248)', async () => {
+  for (const [width, height] of [[320, 568], [390, 844], [1280, 600]]) {
+    for (const botones of [2, 3]) {
+      const p = await abrePagina(navegador, servidor.url, R194, { contexto: { viewport: { width, height } } });
+      await p.evaluate((n) => {
+        if (n === 3) document.querySelector('#dlg-largo .dialogo-acciones').insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-secundario">Guardar como borrador</button>');
+        for (const id of ['dato_4', 'dato_8']) { const c = document.getElementById(id), t = document.createElement('textarea'); t.className = 'control'; t.id = id; t.rows = 4; c.replaceWith(t); }
+      }, botones);
+      await p.click('#abre-largo');
+      const mide = () => p.evaluate(() => {
+        const a = document.activeElement, r = a.getBoundingClientRect(), d = document.getElementById('dlg-largo').getBoundingClientRect();
+        return { id: a.id, tapa: Math.max(0, Math.round(r.bottom - document.querySelector('#dlg-largo .dialogo-acciones').getBoundingClientRect().top)), arriba: r.top < d.top - 0.5 };
+      });
+      const mal = [], vistos = [];
+      const recorre = async (tecla, hasta) => {
+        for (let i = 0; i < 14; i++) {
+          await p.keyboard.press(tecla);
+          const m = await mide();
+          if (/^dato_/.test(m.id)) { vistos.push(m.id); if (m.tapa || m.arriba) mal.push(m); }
+          if (m.id === hasta) return;
+        }
+      };
+      await recorre('Tab', 'dato_8');
+      await recorre('Shift+Tab', 'dato_1');
+      assert.equal(new Set(vistos).size, 8, 'pasa por todos los campos');
+      assert.deepEqual(mal, [], `${botones} botones a ${width}×${height}`);
+      /* Con el ratón, un control tapado en parte no se corre al pulsarlo: el clic no se pierde. */
+      const quieto = await p.evaluate(() => {
+        const d = document.getElementById('dlg-largo'), c = document.getElementById('dato_8'), pie = d.querySelector('.dialogo-acciones');
+        document.activeElement.blur();
+        d.scrollTop = 0; d.scrollTop = c.getBoundingClientRect().top - pie.getBoundingClientRect().top + 20;
+        const r = c.getBoundingClientRect();
+        return { x: r.left + 20, y: r.top + 10, desplazado: d.scrollTop };
+      });
+      await p.mouse.move(quieto.x, quieto.y); await p.mouse.down();
+      assert.deepEqual(await p.evaluate(() => [document.activeElement.id, document.getElementById('dlg-largo').scrollTop]), ['dato_8', quieto.desplazado], 'al apretar el ratón no se mueve');
+      await p.mouse.up();
+      assert.deepEqual(p.registro, [], 'consola limpia');
+      await p.context().close();
+    }
+  }
+});
+
 test('FormKit.abreDialogo abre el diálogo de la página con el foco en el título o donde se le pida, nunca en la ✕ (P249)', async () => {
   const p = await abrePagina(navegador, servidor.url, R194, { contexto: PERFILES.escritorio.contexto });
   const foco = () => p.evaluate(() => document.activeElement.id);
@@ -1641,6 +1693,18 @@ test('FormKit.abreDialogo abre el diálogo de la página con el foco en el títu
   assert.equal(await foco(), 't-nuevo');
   await p.click('#dlg-nuevo > .dialogo-x');
   assert.equal(await p.evaluate(() => document.getElementById('dlg-nuevo').open), false);
+  /* Sin .dialogo-titulo: al encabezado que haya, de cualquier nivel; sin encabezado, al diálogo. Nunca a la ✕, y sin recuadro (P239). */
+  for (const [id, contenido, espera] of [['dlg-h4', '<h4 class="dialogo-titulo" id="t-h4">Con h4</h4>', 't-h4'], ['dlg-h3', '<h3 id="t-h3">Sin la clase</h3>', 't-h3'], ['dlg-sin', '<p>Sin encabezado</p>', 'dlg-sin']]) {
+    await p.evaluate(([i, c]) => { document.body.insertAdjacentHTML('beforeend', `<dialog class="dialogo" id="${i}" aria-label="Prueba">${c}</dialog>`); }, [id, contenido]);
+    await p.focus('#abre-largo');
+    await p.keyboard.press('Shift'); /* modo teclado: es cuando se vería el recuadro */
+    await p.evaluate((i) => FormKit.abreDialogo(i), id);
+    assert.equal(await foco(), espera);
+    assert.equal(await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none', `${id}: sin recuadro`);
+    await p.keyboard.press('Enter');
+    assert.ok(await p.evaluate((i) => document.getElementById(i).open, id), `${id}: un Enter de más no lo cierra`);
+    await p.keyboard.press('Escape');
+  }
   assert.deepEqual(p.registro, [], 'consola limpia');
   await p.context().close();
 });
@@ -1742,6 +1806,11 @@ test('confirmación escrita en un formulario: el botón espera la palabra y se c
   await p.waitForFunction(() => window.envios === 1 && !document.querySelector('#palabra [aria-busy]'));
   assert.equal(await p.evaluate(() => window.ultimo.confirmacion), 'CANCELAR');
   assert.notEqual(await inactivo(), 'true', 'tras un rechazo, con la palabra escrita, se puede reintentar');
+  /* La palabra puesta por código, sin evento: el primer clic ya envía. */
+  await p.evaluate(() => { const c = document.getElementById('confirmacion'); c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); c.value = 'CANCELAR'; });
+  assert.equal(await inactivo(), 'true');
+  await boton.click({ force: true });
+  await p.waitForFunction(() => window.envios === 2 && !document.querySelector('#palabra [aria-busy]'));
   await p.evaluate(() => document.getElementById('palabra').reset());
   await p.waitForTimeout(50);
   assert.equal(await inactivo(), 'true', 'al vaciar el formulario vuelve a esperar');
@@ -1760,7 +1829,7 @@ test('confirmación escrita en un formulario: el botón espera la palabra y se c
 test('confirmación escrita en FormKit.confirma, de tú y de usted (P240)', async () => {
   for (const perfil of [PERFILES.movil, PERFILES.escritorio]) {
     const p = await abrePagina(navegador, servidor.url, R194, { contexto: perfil.contexto });
-    const pide = () => p.evaluate(() => { window.r = undefined; FormKit.confirma(document.getElementById('abre-palabra'), { titulo: '¿Bloquear la cuenta de prueba?', irreversible: true, si: 'Bloquear cuenta', peligro: true, palabra: 'BLOQUEAR' }).then((x) => { window.r = x; }); });
+    const pide = () => p.evaluate(() => { window.r = undefined; FormKit.confirma(document.getElementById('abre-palabra'), { titulo: '¿Bloquear la cuenta de prueba?', irreversible: true, si: 'Bloquear cuenta', peligro: true, palabra: 'bloquear' }).then((x) => { window.r = x; }); });
     const d = p.locator('dialog.dialogo-confirma'), si = d.locator('[data-r="si"]'), campo = d.getByLabel('Para confirmar, escribe BLOQUEAR');
     await pide();
     assert.equal(await p.evaluate(() => document.activeElement.dataset.r), 'no', 'el foco sigue en la salida segura');

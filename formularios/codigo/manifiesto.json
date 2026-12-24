@@ -92,7 +92,7 @@
     "tamano": {
       "tokens.css": 9312,
       "base.css": 7153,
-      "nucleo.css": 24054,
+      "nucleo.css": 24063,
       "validaciones.config.js": 58591,
       "iconos.js": 6728,
       "formkit.core.js": 85200
@@ -477,8 +477,8 @@
         "js": "codigo/modulos/modal/modal.js"
       },
       "tamano": {
-        "css": 3608,
-        "js": 12831
+        "css": 3688,
+        "js": 14533
       }
     },
     {
@@ -1068,5 +1068,5 @@
       }
     }
   ],
-  "generado": "2026-12-24T00:14:12.304Z"
+  "generado": "2026-12-24T00:36:37.066Z"
 }

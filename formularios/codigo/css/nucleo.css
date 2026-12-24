@@ -394,7 +394,7 @@
 :focus-visible,[data-demo-foco]{outline:var(--foco-ancho) solid var(--foco);outline-offset:var(--foco-sep)}
 /* Un título recibe el foco por programa para que el lector de pantalla lo anuncie (acuse, paso,
    resultado, diálogo). No es un control: sin anillo, que a la vista parecía un error (P239). */
-:is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:none}
+:is(h1,h2,h3,h4,h5,h6)[tabindex="-1"]:focus-visible{outline:none}
 .salto:focus{transform:translateY(0)}
 
 /* Campo enfocado: borde y halo del color de foco. */
