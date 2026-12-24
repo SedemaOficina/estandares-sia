@@ -32,7 +32,7 @@
 /* La salida de abajo queda a la vista aunque el contenido sea largo. */
 .dialogo-acciones{margin-top:var(--e-5);position:sticky;bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));padding:var(--e-3) 0 calc(var(--e-6) + var(--safe-inf));margin-bottom:calc(-1 * (var(--e-6) + var(--safe-inf)));background:var(--blanco)}
 /* Espacio que el navegador deja libre al seguir lo que se escribe (P248, WCAG 2.4.11): dos botones
-   apilados en teléfono; desde tableta, un renglón. Al enfocar, modal.js mide el alto real del pie. */
+   apilados en teléfono; desde tableta, un renglón. Al enfocar un campo, modal.js pone el alto real del pie. */
 .dialogo:has(.dialogo-acciones){scroll-padding-bottom:calc(var(--objetivo-min) * 3 + var(--e-6) + var(--safe-inf))}
 .dialogo:has(.dialogo-cierre){scroll-padding-bottom:calc(var(--objetivo-min) * 2 + var(--e-6) + var(--safe-inf))}
 /* Confirmación: qué pasará, en lista, y si no se puede deshacer, con icono y palabras. */

@@ -1669,6 +1669,63 @@ test('con tres botones apilados o un texto de varios renglones, el campo enfocad
   }
 });
 
+test('un toque, un lápiz o un clic sobre un control que apenas asoma sobre el pie del diálogo no se pierde (P248)', async () => {
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    const p = await abrePagina(navegador, servidor.url, R194, { contexto: { ...PERFILES.movil.contexto, viewport: { width, height } } });
+    const cdp = await p.context().newCDPSession(p);
+    await p.evaluate(() => {
+      document.querySelector('#dlg-largo .dialogo-acciones').insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-secundario">Guardar como borrador</button>');
+      document.querySelector('#dlg-largo [data-campo="dato_5"]').insertAdjacentHTML('beforebegin', '<p><label class="opcion" id="con-etiqueta"><input type="checkbox"> Con etiqueta</label></p><p><input type="checkbox" id="sola" aria-label="Sola"></p><p><button type="button" class="btn btn-secundario" id="boton">Botón</button></p><details id="plegable"><summary>Plegable</summary><p>Contenido</p></details>');
+      window.clics = [];
+      document.addEventListener('click', (e) => { const c = e.target.closest('#con-etiqueta,#sola,#boton,#plegable'); if (c && !window.clics.includes(c.id)) window.clics.push(c.id); });
+    });
+    await p.click('#abre-largo');
+    const pulsa = {
+      dedo: (x, y) => p.touchscreen.tap(x, y),
+      lápiz: async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1, pointerType: 'pen' }); },
+      ratón: (x, y) => p.mouse.click(x, y)
+    };
+    for (const [nombre, toca] of Object.entries(pulsa)) {
+      await p.evaluate(() => { window.clics = []; });
+      for (const id of ['con-etiqueta', 'sola', 'boton', 'plegable']) {
+        const [x, y] = await p.evaluate((i) => {
+          const d = document.getElementById('dlg-largo'), c = document.getElementById(i), pie = d.querySelector('.dialogo-acciones');
+          document.activeElement.blur();
+          d.scrollTop = 0; d.scrollTop = c.getBoundingClientRect().top - pie.getBoundingClientRect().top + 8;
+          const r = c.getBoundingClientRect();
+          return [r.left + Math.min(12, r.width / 2), r.top + 5];
+        }, id);
+        await toca(x, y);
+        await p.waitForTimeout(50);
+      }
+      assert.deepEqual(await p.evaluate(() => window.clics), ['con-etiqueta', 'sola', 'boton', 'plegable'], `${nombre} a ${width}×${height}`);
+    }
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('al escribir en un texto más alto que el espacio libre, el renglón del cursor no queda bajo tres botones (P248)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R194, { contexto: { ...PERFILES.movil.contexto, viewport: { width: 320, height: 568 } } });
+  await p.evaluate(() => {
+    document.querySelector('#dlg-largo .dialogo-acciones').insertAdjacentHTML('afterbegin', '<button type="button" class="btn btn-secundario">Guardar como borrador</button>');
+    const c = document.getElementById('dato_4'), t = document.createElement('textarea'); t.className = 'control'; t.id = 'dato_4'; t.rows = 22; t.style.maxHeight = 'none'; c.replaceWith(t);
+  });
+  await p.click('#abre-largo');
+  await p.focus('#dato_4');
+  for (let i = 0; i < 20; i++) await p.keyboard.press('Enter');
+  await p.keyboard.type('fin');
+  const tapa = await p.evaluate(() => {
+    const t = document.getElementById('dato_4'), cs = getComputedStyle(t);
+    /* 21 renglones escritos: el borde de abajo del último. */
+    const abajo = t.getBoundingClientRect().top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop) + 21 * parseFloat(cs.lineHeight) - t.scrollTop;
+    return Math.round(abajo - document.querySelector('#dlg-largo .dialogo-acciones').getBoundingClientRect().top);
+  });
+  assert.ok(tapa <= 0, `el renglón del cursor queda a la vista: ${tapa} px bajo el pie`);
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
 test('FormKit.abreDialogo abre el diálogo de la página con el foco en el título o donde se le pida, nunca en la ✕ (P249)', async () => {
   const p = await abrePagina(navegador, servidor.url, R194, { contexto: PERFILES.escritorio.contexto });
   const foco = () => p.evaluate(() => document.activeElement.id);

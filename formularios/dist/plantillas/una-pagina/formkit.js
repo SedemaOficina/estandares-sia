@@ -2520,12 +2520,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     if (!t.hasAttribute('tabindex')) t.tabIndex = -1;
     t.focus();
   }
-  let ratonAbajo = false;
+  let conPuntero = false;
   function libraPie(e) {
-    if (ratonAbajo) return;
     const d = e.target.closest('dialog.dialogo');
     const pie = d && d.querySelector('.dialogo-acciones,.dialogo-cierre');
     if (!pie || pie.contains(e.target) || e.target === d) return;
+    d.style.scrollPaddingBottom = `${pie.offsetHeight + SEPARA_PIE}px`;
+    if (conPuntero) return;
     const c = (e.target.closest('label') || e.target).getBoundingClientRect();
     const tapa = c.bottom + SEPARA_PIE - pie.getBoundingClientRect().top;
     const arriba = c.top - d.getBoundingClientRect().top - SEPARA_PIE;
@@ -2553,8 +2554,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (ce) { const d = ce.closest('dialog'); if (d) cierra(d); }
     });
     document.addEventListener('focusin', libraPie);
-    document.addEventListener('pointerdown', (e) => { ratonAbajo = e.pointerType === 'mouse'; }, true);
-    for (const fin of ['pointerup', 'pointercancel']) document.addEventListener(fin, () => { ratonAbajo = false; }, true);
+    document.addEventListener('pointerdown', () => { conPuntero = true; }, true);
+    for (const fin of ['click', 'pointercancel', 'keydown']) document.addEventListener(fin, () => { conPuntero = false; }, true);
     document.addEventListener('click', (e) => {
       if (!(e.target instanceof HTMLDialogElement) || e.target.getAttribute('role') === 'alertdialog') return;
       const r = e.target.getBoundingClientRect();

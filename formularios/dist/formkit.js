@@ -3780,14 +3780,16 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   }
   /* Los botones fijos del pie no tapan lo enfocado (P248, WCAG 2.4.11). El alto del pie depende de
      cuántos botones lleva y de cuántos renglones ocupan: se mide, no se supone. Si el control es más
-     alto que el espacio libre, se ve desde su inicio. Con el ratón apretado no se mueve nada: el
-     control se correría bajo el puntero y el clic se perdería. */
-  let ratonAbajo = false;
+     alto que el espacio libre, se ve desde su inicio. Si el foco viene de un puntero (ratón, dedo o lápiz) no
+     se mueve nada: el control se correría antes del clic y el toque se perdería. */
+  let conPuntero = false;
   function libraPie(e) {
-    if (ratonAbajo) return;
     const d = e.target.closest('dialog.dialogo');
     const pie = d && d.querySelector('.dialogo-acciones,.dialogo-cierre');
     if (!pie || pie.contains(e.target) || e.target === d) return;
+    /* Lo que el navegador deja libre al seguir el renglón que se escribe. */
+    d.style.scrollPaddingBottom = `${pie.offsetHeight + SEPARA_PIE}px`;
+    if (conPuntero) return;
     const c = (e.target.closest('label') || e.target).getBoundingClientRect();
     const tapa = c.bottom + SEPARA_PIE - pie.getBoundingClientRect().top;
     const arriba = c.top - d.getBoundingClientRect().top - SEPARA_PIE;
@@ -3820,8 +3822,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (ce) { const d = ce.closest('dialog'); if (d) cierra(d); }
     });
     document.addEventListener('focusin', libraPie);
-    document.addEventListener('pointerdown', (e) => { ratonAbajo = e.pointerType === 'mouse'; }, true);
-    for (const fin of ['pointerup', 'pointercancel']) document.addEventListener(fin, () => { ratonAbajo = false; }, true);
+    /* Con el dedo, el foco llega después de pointerup: la marca dura hasta el clic. */
+    document.addEventListener('pointerdown', () => { conPuntero = true; }, true);
+    for (const fin of ['click', 'pointercancel', 'keydown']) document.addEventListener(fin, () => { conPuntero = false; }, true);
     /* Clic en el velo (fuera de la caja) cierra los diálogos que no son de confirmación. */
     document.addEventListener('click', (e) => {
       if (!(e.target instanceof HTMLDialogElement) || e.target.getAttribute('role') === 'alertdialog') return;
