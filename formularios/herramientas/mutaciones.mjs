@@ -98,7 +98,11 @@ export const MUTACIONES = [
   { id: '1.9.4 franja', que: 'El título de cada sección de la revisión vuelve a perderse entre los datos (P238)', archivo: 'codigo/modulos/revision/revision.css', de: '  background:var(--guinda-cl);\n', a: '', prueba: [P07, 'P238'] },
   { id: '1.9.4 título', que: 'El título del acuse vuelve a verse con recuadro azul (P239)', archivo: 'codigo/css/nucleo.css', de: ':is(h1,h2,h3,h4,h5,h6)[tabindex="-1"]:focus-visible{outline:none}', a: '', prueba: [P07, 'P239'] },
   { id: '1.9.4 palabra', que: 'La confirmación escrita acepta cualquier palabra (P240)', archivo: 'codigo/js/validaciones.config.js', de: "return palabra && v === palabra ? ''", a: "return palabra && v ? ''", prueba: [P07, 'P240'] },
-  { id: '1.9.4 espera', que: 'El botón deja de esperar la palabra en un formulario (P240)', archivo: 'codigo/modulos/modal/modal.js', de: '      esperaPalabra(form, ctx);', a: '', prueba: [P07, 'P240'] }
+  { id: '1.9.4 espera', que: 'El botón deja de esperar la palabra en un formulario (P240)', archivo: 'codigo/modulos/modal/modal.js', de: '      esperaPalabra(form, ctx);', a: '', prueba: [P07, 'P240'] },
+  { id: '1.9.5 combo', que: 'La lista con búsqueda deja de mostrar arriba las más usadas (P251)', archivo: 'codigo/modulos/combo/combo.js', de: 'visibles = [...usadas, ...visibles];', a: 'usadas.length = 0;', prueba: [P07, 'P251'] },
+  { id: '1.9.5 escribir', que: 'Las más usadas estorban al buscar: salen también con algo escrito (P251)', archivo: 'codigo/modulos/combo/combo.js', de: 'const usadas = q || !FormKit.masUsadas ?', a: 'const usadas = !FormKit.masUsadas ?', prueba: [P07, 'P251'] },
+  { id: '1.9.5 cascada', que: 'Al rehacerse una cascada, su lista pierde las más usadas (P251)', archivo: 'codigo/modulos/mas-usadas/mas-usadas.js', de: 'observa.observe(sel, { childList: true, subtree: true });', a: '', prueba: [P07, 'P251'] },
+  { id: '1.9.5 corta', que: 'Las más usadas salen en listas cortas, donde sobran (P251)', archivo: 'codigo/modulos/mas-usadas/mas-usadas.js', de: 'if (opciones.length < minOpciones) return [];', a: '', prueba: [P07, 'P251'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

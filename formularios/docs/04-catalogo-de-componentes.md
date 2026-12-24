@@ -2,7 +2,7 @@
 
 > Este documento se **genera** de `codigo/manifiesto.json` (`node herramientas/construir.mjs`). No se edita a mano: se corrige el manifiesto y se vuelve a construir. La versión interactiva, con muestras vivas y HTML para copiar, es `guia-visual/index.html`.
 
-El paquete tiene un **núcleo** obligatorio y **34 módulos** que se copian sólo si el formulario los usa. Niveles: **BASE** obligatorio en todo formulario; **RECOMENDADO** salvo justificación escrita; **OPCIONAL** si el formulario necesita la pieza. Quien programa elige los módulos, no el nivel.
+El paquete tiene un **núcleo** obligatorio y **35 módulos** que se copian sólo si el formulario los usa. Niveles: **BASE** obligatorio en todo formulario; **RECOMENDADO** salvo justificación escrita; **OPCIONAL** si el formulario necesita la pieza. Quien programa elige los módulos, no el nivel.
 
 ## Núcleo (BASE)
 
@@ -36,7 +36,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 |---|---|---|---|---|---|---|
 | `opciones` | Opciones elegibles | BASE | pregunta | — | 5.1 KB | — |
 | `otro` | Opción «Otro» con especificación | RECOMENDADO | pregunta | opciones | — | 4.2 KB |
-| `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.8 KB | 13.6 KB |
+| `combo` | Lista desplegable con búsqueda | RECOMENDADO | pregunta | — | 1.8 KB | 15.1 KB |
 | `fecha` | Fecha y hora con «Hoy» y atajos | RECOMENDADO | pregunta | — | 1.9 KB | 9.6 KB |
 | `identificadores` | CURP, RFC y folios | OPCIONAL | pregunta | — | — | 4.4 KB |
 | `repetibles` | Grupos repetibles («Agregar otro») | OPCIONAL | pregunta | modal | 1.1 KB | 9.5 KB |
@@ -68,6 +68,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `cascadas` | Campos dependientes en cascada | OPCIONAL | pregunta | — | 538 B | 8.9 KB |
 | `chips` | Chips de uso frecuente | OPCIONAL | pregunta | — | 2.0 KB | 9.8 KB |
 | `sugerencia` | Dato sugerido por el sistema | OPCIONAL | retroalimentacion | — | 904 B | 4.8 KB |
+| `mas-usadas` | Las más usadas, arriba de la lista | OPCIONAL | pregunta | — | 672 B | 4.5 KB |
 
 ### Opciones elegibles (`opciones`) · BASE
 
@@ -815,3 +816,24 @@ Marca lo que el sistema llenó por su cuenta (área según el tema, cargo de qui
 - Marcar lo sugerido sólo con color.
 - Dejar la marca después de que la persona cambió el dato.
 - Llenar una de dos opciones posibles como si fuera segura.
+
+### Las más usadas, arriba de la lista (`mas-usadas`) · OPCIONAL
+
+Al abrir una lista larga, un grupo corto con las opciones que más elige esa persona en ese campo y, debajo, la lista completa en su orden de siempre. Se activa por lista, con data-mas-usadas en el campo, en el combo o en un <select> (también los de una cascada). El uso lo da el sistema en FORMKIT_MAS_USADAS; el módulo no cuenta, no guarda nada en el dispositivo ni agrega nada al envío.
+
+**Cuándo.** Listas de 8 o más opciones que la misma persona llena muchas veces al día (área a la que se turna, alcaldía en una captura interna).
+
+**Cuándo no.** Formularios que la ciudadanía llena una vez; listas cortas; nombres, correos u otros datos de personas. Si el sistema puede inferir la opción de este caso, eso es «sugerencia».
+
+**Depende de.** sólo del núcleo · **Archivos.** `codigo/modulos/mas-usadas/mas-usadas.css`, `codigo/modulos/mas-usadas/mas-usadas.js`
+
+**Accesibilidad.** Grupos con nombre (role=group en el combo, optgroup en el select); al abrir el combo se anuncia que las más usadas van al inicio. Ninguna queda elegida.
+
+**En teléfono.** El grupo sale al inicio de la lista, con opciones de 44 px.
+
+**En escritorio.** Igual; en el select, dentro de la lista del sistema.
+
+**Errores frecuentes que evita.**
+- Reordenar la lista completa por uso: cada día cambia de lugar lo que la persona ya sabía encontrar.
+- Dejar elegida la más usada: se envía sin revisar.
+- Contar el uso de todas las personas juntas: a cada quien le salen las opciones de otra área.

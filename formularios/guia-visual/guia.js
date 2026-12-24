@@ -291,7 +291,7 @@
      cada grupo, primero lo más usado; un módulo nuevo que no esté en ORDEN
      cae al final de su grupo. */
   const GRUPOS = [['pregunta', 'Preguntas'], ['archivos', 'Ubicación y archivos'], ['navegacion', 'Recorrido de la página'], ['retroalimentacion', 'Respuesta a la persona'], ['consulta', 'Consulta de registros']];
-  const ORDEN = ['opciones', 'otro', 'combo', 'fecha', 'cascadas', 'identificadores', 'repetibles', 'chips', 'toggle', 'escala', 'tooltip',
+  const ORDEN = ['opciones', 'otro', 'combo', 'mas-usadas', 'fecha', 'cascadas', 'identificadores', 'repetibles', 'chips', 'toggle', 'escala', 'tooltip',
     'archivos', 'visor', 'mapa', 'enlace-mapa',
     'pasos', 'progreso', 'acordeon', 'pestanas', 'migas', 'version',
     'revision', 'modal', 'cambios', 'trabajando', 'acuse', 'copiar', 'descarga',

@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="../codigo/modulos/archivos/archivos.css">
 <link rel="stylesheet" href="../codigo/modulos/chips/chips.css">
 <link rel="stylesheet" href="../codigo/modulos/sugerencia/sugerencia.css">
+<link rel="stylesheet" href="../codigo/modulos/mas-usadas/mas-usadas.css">
 <link rel="stylesheet" href="../codigo/modulos/version/version.css">
 <link rel="stylesheet" href="../codigo/modulos/visor/visor.css">
 <link rel="stylesheet" href="../codigo/modulos/ocr/ocr.css">
@@ -109,7 +110,7 @@
           <label class="casilla"><input class="casilla-input" type="checkbox" name="mapa" value="mapa"><span class="casilla-texto">necesita un punto en el mapa (además de la dirección)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="repetibles" value="repetibles,modal"><span class="casilla-texto">tiene elementos repetibles («agregar otro»)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="escala" value="escala,opciones"><span class="casilla-texto">es una encuesta con escalas</span></label>
-          <label class="casilla"><input class="casilla-input" type="checkbox" name="interna" value="tabla,paginacion,pestanas,migas,chips,sugerencia,descarga,modal,estado,resultado,cambios,trabajando"><span class="casilla-texto">es una consulta o captura interna (tablas, paginación, pestañas, sugerencias)</span></label>
+          <label class="casilla"><input class="casilla-input" type="checkbox" name="interna" value="tabla,paginacion,pestanas,migas,chips,sugerencia,mas-usadas,descarga,modal,estado,resultado,cambios,trabajando"><span class="casilla-texto">es una consulta o captura interna (tablas, paginación, pestañas, sugerencias)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="visor" value="visor"><span class="casilla-texto">sirve para revisar documentos cargados (visor de PDF e imágenes junto a la revisión)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="version" value="version"><span class="casilla-texto">muestra en pantalla qué versión del sitio es (distintivo de versión en el pie)</span></label>
           <label class="casilla"><input class="casilla-input" type="checkbox" name="terceros" value=""><span class="casilla-texto">captura datos de terceros (se desactiva el autocompletado en esos campos)</span></label>
@@ -566,6 +567,14 @@
   <div class="combo-sin-lista"><div class="aviso aviso-advertencia"><svg class="icono" aria-hidden="true"><use href="#i-alerta"></use></svg><div class="aviso-texto"><p>La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.</p></div></div></div>
 </div>
 <p class="texto-gris">Si el catálogo de una lista cerrada no llega, la persona no queda atorada: escribe a mano, el aviso lo dice y el envío lo señala para que la Secretaría lo revise.</p>
+</template>
+
+<template data-demo="mas-usadas">
+<!-- Las más usadas (1.9.5): el uso de esta persona llega en FORMKIT_MAS_USADAS (aquí, de ejemplo, en guia-config.js). Ninguna queda elegida. -->
+<div class="fila">
+  <div class="campo" data-campo="m_area_uso" data-mas-usadas data-uso="Muestra."><label class="etiqueta" for="m_area_uso">Área a la que se turna</label><p class="ayuda">Abre la lista sin escribir.</p><div class="combo" data-combo data-catalogo="areas_ejemplo"><input class="control" id="m_area_uso" name="m_area_uso" type="text" autocomplete="off"><ul class="combo-lista" hidden></ul></div></div>
+  <div class="campo" data-campo="m_mes_uso" data-mas-usadas="Los más usados" data-uso="Muestra."><label class="etiqueta" for="m_mes_uso">Mes que se consulta</label><select class="control select" id="m_mes_uso" name="m_mes_uso"><option value="">Elige uno</option><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option><option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option></select></div>
+</div>
 </template>
 
 <template data-demo="cascadas">
@@ -1119,6 +1128,7 @@
 <script src="../codigo/modulos/enlace-mapa/enlace-mapa.js"></script>
 <script src="../codigo/modulos/chips/chips.js"></script>
 <script src="../codigo/modulos/sugerencia/sugerencia.js"></script>
+<script src="../codigo/modulos/mas-usadas/mas-usadas.js"></script>
 <script src="../codigo/modulos/visor/visor.js"></script>
 <script src="../codigo/modulos/ocr/ocr.js"></script>
 <script src="../../guia-visual/pendientes.js"></script>
