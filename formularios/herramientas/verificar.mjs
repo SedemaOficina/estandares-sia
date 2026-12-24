@@ -5,6 +5,7 @@
    Corre, de la más barata a la más cara, todo lo que el paquete sabe
    comprobar por sí mismo, y resume al final (no se detiene en la primera
    falla: se quiere ver todo lo que está mal de una vez):
+     0. la misma versión en todos los archivos que la dicen
      1. auditor de CSS (A01–A16)            2. contraste de todos los pares
      3. auditoría de campos                 4. bibliotecas contra su manifiesto y sus rodeos registrados
      5. documentos generados al día         6. derivados al día (manifiesto, dist, esquemas, artefacto):
@@ -37,6 +38,7 @@ function externa(nombre, args, { ultimas = 25 } = {}) {
   if (r.status !== 0) console.log(salida.filter((l) => !/agent-proxy|^- |^For details/.test(l)).slice(-ultimas).map((l) => '    ' + l).join('\n'));
 }
 
+externa('La misma versión en todos los archivos', ['herramientas/version.mjs']);
 externa('Auditor de CSS (A01–A16)', ['herramientas/auditor-css.mjs']);
 externa('Contraste de todos los pares', ['herramientas/contraste.mjs']);
 externa('Auditoría de campos (uso, finalidad, autocomplete, sensible, teclado)', ['herramientas/auditar-campos.mjs']);

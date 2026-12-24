@@ -601,5 +601,12 @@ window.GUIA_PARES = [
   "fondo": "--aviso-bg",
   "minimo": 4.5,
   "donde": "Botón neutro suave (.btn-neutro-suave)"
+ },
+ {
+  "id": "C60",
+  "texto": "--azul",
+  "fondo": "--guinda-cl",
+  "minimo": 4.5,
+  "donde": "«Editar» en la franja del título de una sección de la revisión (P238)"
  }
 ];

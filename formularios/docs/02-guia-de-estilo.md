@@ -122,6 +122,7 @@ Cada par de la tabla es un uso real del estándar: el texto sobre el fondo donde
 | C57 | `--error-txt` #8C1D18 | `--error-bg` #FDF3F2 | 8.37:1 | 4.5:1 | cumple | Botón de peligro suave (.btn-peligro-suave) |
 | C58 | `--azul` #1A56A8 | `--azul-cl` #EEF3FA | 6.41:1 | 4.5:1 | cumple | Botón de regresar suave (.btn-regreso-suave) |
 | C59 | `--texto` #2B2D2E | `--aviso-bg` #F7F8F9 | 13.01:1 | 4.5:1 | cumple | Botón neutro suave (.btn-neutro-suave) |
+| C60 | `--azul` #1A56A8 | `--guinda-cl` #F7F1F3 | 6.40:1 | 4.5:1 | cumple | «Editar» en la franja del título de una sección de la revisión (P238) |
 <!-- contraste:fin -->
 
 ## 3. Tipografía
@@ -180,7 +181,7 @@ El CSS parte del teléfono y sólo crece. Hay tres puntos de corte, declarados e
 
 | Estado | Cómo se ve | Cómo se declara |
 |---|---|---|
-| Foco | Anillo azul de 3 px separado 2 px, sobre cualquier fondo | `:focus-visible` (nunca `outline: none` sin sustituto) |
+| Foco | Anillo azul de 3 px separado 2 px, sobre cualquier fondo | `:focus-visible` (nunca `outline: none` sin sustituto). Un título que recibe el foco por programa (`tabindex="-1"`) no lleva anillo: no es un control (P239) |
 | Error | Borde rojo de 2 px, mensaje con icono debajo, fondo rosado suave | `aria-invalid="true"` + `aria-describedby` |
 | Advertencia | Mensaje ámbar con icono; el control no cambia de borde | `.err[data-nivel="advertencia"]` |
 | Solo lectura | Fondo gris muy claro, borde discontinuo; se envía | `readonly` |

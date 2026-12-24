@@ -336,6 +336,15 @@
       limpiaPegado: (v) => CONFIG.formatos['folio-fiscal'].normaliza(v),
       valida: (v, a = {}, cfg = CONFIG) => (/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(v) ? '' : cfg.mensajes.fmtFolioFiscal)
     },
+    palabra: {
+      descripcion: 'Palabra que se escribe para confirmar algo que no se deshace (data-palabra)',
+      inputmode: 'text', autocomplete: 'off',
+      normaliza: (v) => recorta(v).toLocaleUpperCase('es-MX'),
+      valida: (v, a = {}, cfg = CONFIG) => {
+        const palabra = recorta(a.palabra || '').toLocaleUpperCase('es-MX');
+        return palabra && v === palabra ? '' : plantilla(cfg.mensajes.fmtPalabra, { palabra });
+      }
+    },
     contrasena: {
       descripcion: 'Contraseña: sin límite máximo restrictivo ni bloqueo del pegado',
       inputmode: 'text', autocomplete: 'new-password',
@@ -462,7 +471,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.9.2',
+    version: '1.9.4',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -536,6 +545,7 @@
       fmtCoordenadas: 'Escribe latitud y longitud separadas por coma. Ejemplo: 19.4326,-99.1332',
       fmtCoordenadasRango: 'Las coordenadas están fuera de rango: la latitud va de -90 a 90 y la longitud de -180 a 180.',
       fmtFolio: 'Escribe el folio tal como aparece en tu acuse, con letras, números y guiones.',
+      fmtPalabra: 'Escribe {palabra} para confirmar.',
       fmtFolioFiscal: 'El folio fiscal tiene 36 caracteres: números y letras de la A a la F, en grupos de 8, 4, 4, 4 y 12 separados por guiones. Cópialo como aparece en la factura.',
       fmtContrasenaMin: 'La contraseña necesita al menos {min} caracteres. Una frase larga es más segura que una palabra con símbolos.',
       fmtContrasenaMax: 'La contraseña admite hasta {max} caracteres.',
@@ -561,6 +571,8 @@
       dialogoCerrar: 'Cerrar',
       confirmaConsecuencias: 'Qué pasará:',
       confirmaIrreversible: 'No se puede deshacer.',
+      palabraEtiqueta: 'Para confirmar, escribe {palabra}',
+      palabraAyuda: 'El botón se activa cuando la palabra coincide.',
       resultadoHora: 'Quedó guardado a las {hora}',
       resultadoFechaHora: 'Quedó guardado el {fecha} a las {hora}',
       resultadoMotivo: 'Motivo',
@@ -3064,8 +3076,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 /* ../modulos/modal/modal.js */
 (function () {
   'use strict';
-  function abre(d) {
-    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  const seVe = (e) => !!e && e.getClientRects().length > 0;
+  function abre(d, foco) {
+    if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+    const pedido = typeof foco === 'string' ? d.querySelector(foco) : foco;
+    if (seVe(pedido) && d.contains(pedido)) { pedido.focus(); if (document.activeElement === pedido) return; }
     const t = d.querySelector('.dialogo-titulo');
     if (t && document.activeElement && document.activeElement.matches('.dialogo-x')) { if (!t.hasAttribute('tabindex')) t.tabIndex = -1; t.focus(); }
   }
@@ -3080,26 +3095,72 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     b.appendChild(FormKit.icono('cerrar'));
     d.prepend(b);
   }
+  function escucha() {
+    if (document.documentElement.dataset.modalListo !== undefined) return;
+    document.documentElement.dataset.modalListo = '';
+    document.addEventListener('click', (e) => {
+      const ab = e.target.closest('[data-abre-dialogo]');
+      if (ab) { const d = document.getElementById(ab.dataset.abreDialogo); if (d) abre(d); return; }
+      const ce = e.target.closest('[data-cierra-dialogo]');
+      if (ce) { const d = ce.closest('dialog'); if (d) cierra(d); }
+    });
+    document.addEventListener('click', (e) => {
+      if (!(e.target instanceof HTMLDialogElement) || e.target.getAttribute('role') === 'alertdialog') return;
+      const r = e.target.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cierra(e.target);
+    });
+  }
+  function esperaPalabra(form, ctx) {
+    const pendiente = () => ctx.nombres().find((n) => {
+      const el = ctx.envoltura(n);
+      return el.dataset.formato === 'palabra' && ctx.activo(n) && (!ctx.valorDe(n) || ctx.validaCampo(n));
+    });
+    const campos = ctx.nombres().filter((n) => ctx.envoltura(n).dataset.formato === 'palabra');
+    if (!campos.length) return;
+    for (const n of campos) {
+      const el = ctx.envoltura(n);
+      el.setAttribute('data-sin-borrador', '');
+      el.setAttribute('data-requerido', '');
+      if (!el.dataset.mensaje) el.dataset.mensaje = FormKit.config.plantilla(ctx.M.fmtPalabra, { palabra: el.dataset.palabra });
+    }
+    const botones = () => ctx.$$('[data-accion="enviar"],button[type="submit"]', form);
+    let enviando = false;
+    const marca = () => {
+      if (enviando) return;
+      const falta = !!pendiente();
+      for (const b of botones()) { if (falta) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
+    };
+    form.addEventListener('input', marca);
+    form.addEventListener('change', marca);
+    form.addEventListener('reset', () => setTimeout(marca, 0));
+    form.addEventListener('formkit:enviando', (e) => { enviando = e.detail.enviando; if (!enviando) queueMicrotask(marca); });
+    form.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-accion="enviar"],button[type="submit"]');
+      const n = b && !enviando && b.getAttribute('aria-disabled') === 'true' ? pendiente() : '';
+      if (!n) return;
+      e.preventDefault();
+      ctx.validaYPinta(n);
+      ctx.enfocaCampo(n);
+    }, true);
+    marca();
+  }
   FormKit.registra('modal', {
-    selector: '[data-abre-dialogo],dialog',
+    selector: '[data-abre-dialogo],dialog,[data-formato="palabra"]',
     fueraDelFormulario: true,
-    iniciar() {
+    iniciar(form, ctx) {
       for (const d of document.querySelectorAll('dialog.dialogo')) equis(d, { cierraDialogo: '' });
-      if (document.documentElement.dataset.modalListo !== undefined) return;
-      document.documentElement.dataset.modalListo = '';
-      document.addEventListener('click', (e) => {
-        const ab = e.target.closest('[data-abre-dialogo]');
-        if (ab) { const d = document.getElementById(ab.dataset.abreDialogo); if (d) abre(d); return; }
-        const ce = e.target.closest('[data-cierra-dialogo]');
-        if (ce) { const d = ce.closest('dialog'); if (d) cierra(d); }
-      });
-      document.addEventListener('click', (e) => {
-        if (!(e.target instanceof HTMLDialogElement) || e.target.getAttribute('role') === 'alertdialog') return;
-        const r = e.target.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cierra(e.target);
-      });
+      escucha();
+      esperaPalabra(form, ctx);
     }
   });
+  FormKit.abreDialogo = function (dialogo, { foco } = {}) {
+    const d = typeof dialogo === 'string' ? document.getElementById(dialogo) : dialogo;
+    if (!d) return null;
+    if (d.matches('.dialogo')) equis(d, { cierraDialogo: '' });
+    escucha();
+    abre(d, foco);
+    return d;
+  };
   FormKit.confirma = function (ancla, cfg = {}) {
     const M = FormKit.config.mensajes;
     const { idUnico } = FormKit.utilidades;
@@ -3130,11 +3191,35 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const si = document.createElement('button'); si.type = 'button'; si.className = cfg.peligro ? 'btn btn-peligro' : 'btn btn-primario'; si.textContent = cfg.si || M.confirmaSi; si.dataset.r = 'si';
       if (!cfg.si || /^(aceptar|confirmar|s[ií]|ok|de acuerdo|continuar|listo)$/i.test(String(cfg.si).trim())) console.warn(`FormKit.confirma: «si» debe repetir el verbo de la acción («Rechazar solicitud»), no «${String(cfg.si || M.confirmaSi).trim()}».`);
       acc.append(no, si);
-      d.append(h, desc, acc);
+      d.append(h, desc);
+      let falta = () => '', pide = () => {};
+      if (cfg.palabra) {
+        const F = FormKit.config.formatos.palabra;
+        const campo = document.createElement('div'); campo.className = 'campo dialogo-palabra';
+        const etq = document.createElement('label'); etq.className = 'etiqueta'; etq.textContent = FormKit.config.plantilla(M.palabraEtiqueta, { palabra: cfg.palabra });
+        const ay = document.createElement('p'); ay.className = 'ayuda'; ay.id = idUnico('conf-ay'); ay.textContent = M.palabraAyuda;
+        const c = document.createElement('input'); c.className = 'control'; c.type = 'text'; c.id = idUnico('conf-p');
+        c.autocomplete = 'off'; c.spellcheck = false; c.setAttribute('autocapitalize', 'characters'); c.setAttribute('aria-required', 'true');
+        const err = document.createElement('p'); err.className = 'err'; err.id = idUnico('conf-err');
+        err.append(FormKit.icono('error', 'icono icono-sm err-icono'), document.createElement('span'));
+        etq.htmlFor = c.id;
+        c.setAttribute('aria-describedby', `${ay.id} ${err.id}`);
+        campo.append(etq, ay, c, err);
+        d.append(campo);
+        falta = () => F.valida(F.normaliza(c.value), { palabra: cfg.palabra }, FormKit.config);
+        const pinta = (msg) => {
+          err.lastElementChild.textContent = msg ? `${M.prefijoError} ${msg}` : '';
+          if (msg) { err.dataset.nivel = 'error'; c.setAttribute('aria-invalid', 'true'); } else { delete err.dataset.nivel; c.removeAttribute('aria-invalid'); }
+        };
+        pide = () => { pinta(falta()); c.focus(); };
+        c.addEventListener('input', () => { si.setAttribute('aria-disabled', String(!!falta())); if (!falta()) pinta(''); });
+        si.setAttribute('aria-disabled', 'true');
+      }
+      d.append(acc);
       equis(d, { r: 'no' });
       document.body.appendChild(d);
       const termina = (ok) => { cierra(d); d.remove(); if (ancla && ancla.focus) ancla.focus(); resolve(ok); };
-      d.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (b) termina(b.dataset.r === 'si'); });
+      d.addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === 'si' && falta()) pide(); else termina(b.dataset.r === 'si'); });
       d.addEventListener('cancel', (e) => { e.preventDefault(); termina(false); });
       abre(d);
       no.focus();
