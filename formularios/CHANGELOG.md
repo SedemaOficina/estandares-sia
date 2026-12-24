@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 1.9.5 · 2026-12-24
+
+**«Las más usadas», arriba de una lista larga (P251, FRM-93).** Lo pidió la Secretaría desde SIGO: quien turna oficios elige casi siempre entre las mismas áreas y las buscaba cada vez. Con el módulo nuevo `mas-usadas` y `data-mas-usadas` en el campo, la lista abre con un grupo corto de lo que más elige esa persona ahí y, debajo, la lista completa en su orden de siempre. Funciona en `combo`, en un `<select>` del núcleo y en los de una cascada. Ninguna opción queda elegida; al escribir en el combo salen sólo los resultados.
+
+El uso lo da cada sistema en `window.FORMKIT_MAS_USADAS`, por persona y por campo; el módulo no cuenta, no guarda nada en el dispositivo ni agrega nada al envío. Ajustes en `FORMKIT_CONFIG.masUsadas`: tres opciones, desde dos usos y en listas de 8 o más. Mensajes nuevos: `masUsadas`, `masUsadasTodas` y `masUsadasAnuncio`.
+
+**Un sistema que no lo activa no cambia:** sin el módulo o sin el atributo, las listas se ven igual que en la 1.9.4.
+
+**Pruebas.** Tres casos nuevos en `07-correcciones`, con sus cuatro mutaciones. Página nueva: `pruebas/paginas/correcciones-195.html`.
+
 ## 1.9.4 · 2026-12-24
 
 Cinco fallas y tres mejoras que el Sistema de acreditaciones de poda y dictaminación resolvía por su cuenta con la 1.9.3. **Dos cambian la vista de los sistemas que ya usan el estándar: la franja de la revisión (P238) y los títulos sin recuadro (P239).** Las claves son las del proyecto, salvo P240: allá es P234, número que aquí ya tiene el módulo «ocr».

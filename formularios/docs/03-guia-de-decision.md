@@ -23,6 +23,7 @@ Para quien arma un formulario nuevo. Cada fila dice qué pieza del paquete resue
 | Contestar Sí/No u otras dos o tres opciones cortas sin descripción | **Lista en línea** (`.opciones-lista.opciones-en-linea`): una columna por opción desde tableta, una por renglón en teléfono. La variante de botones (`.opciones-cortas`) sigue admitida | BASE | Las opciones llevan descripción: una por renglón. |
 | Elegir varias | Casillas (`opciones`) con `data-min-opciones`/`data-max-opciones` | BASE | — |
 | Elegir de un catálogo largo (≥ 8) | `combo` (cerrado) · `data-libre` si se admite lo no listado | RECOMENDADO | Menos de 8: radios o select nativo. |
+| Elegir muchas veces al día de la misma lista larga (área a la que se turna) | `data-mas-usadas` en el campo (`mas-usadas`): arriba, lo que más elige esa persona; debajo, la lista completa en su orden | OPCIONAL | La llena la ciudadanía o una sola vez. Si el sistema infiere la opción del caso: `sugerencia`. |
 | Elegir de una lista corta sin descripciones | `select` nativo del núcleo con «Elige una opción» | BASE | Las opciones necesitan explicación: lista con descripción. |
 | Decir «ninguna de las anteriores» | Opción **Otro** (`otro`): con especificación (`data-otro-de`) o simple | RECOMENDADO | El detalle no se usa: «Otro» simple. |
 | Dar alcaldía, colonia y CP | `cascadas` con catálogo versionado; CP propone alcaldía y colonia | OPCIONAL | Sólo se pide la alcaldía: select o combo. |

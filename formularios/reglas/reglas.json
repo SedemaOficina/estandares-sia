@@ -1482,6 +1482,19 @@
    ],
    "tipo": "mejor práctica adicional",
    "verificacion": "07: data-sugerencia y FormKit.sugiere marcan con palabra, motivo y contorno, sin desalinear el renglón, y la marca se quita al cambiar el dato (P236)"
+  },
+  {
+   "id": "FRM-93",
+   "seccion": 3,
+   "titulo": "En una lista larga de uso diario, las más usadas por la persona van arriba",
+   "regla": "Una lista de 8 o más opciones que la misma persona llena muchas veces puede mostrar arriba un grupo corto, «Las más usadas», con lo que más elige ella en ese campo (módulo «mas-usadas», data-mas-usadas). Debajo va la lista completa en su orden de siempre: las del grupo se repiten, no se mueven. Ninguna queda elegida. El uso es de la persona, no de todas, y lo da el sistema; el navegador no lo guarda ni lo envía. Al escribir en el combo salen sólo los resultados. No se usa con nombres, correos ni otros datos de personas, ni en formularios de la ciudadanía. Si además hay una sugerencia para este caso, la sugerencia manda: es del asunto, no de la costumbre.",
+   "porque": "Quien turna veinte oficios al día elige casi siempre entre las mismas áreas y las buscaba cada vez en la lista completa. Reordenar la lista entera por uso tampoco sirve: cambia de lugar lo que la persona ya sabía encontrar.",
+   "nivel": "OPCIONAL",
+   "origen": [
+    "P251 (SIGO, 24 dic 2026), pedido de la Secretaría"
+   ],
+   "tipo": "mejor práctica adicional",
+   "verificacion": "07: el grupo sale en el combo, en un select y en una cascada, sin elegir nada ni cambiar el orden de la lista; no sale al escribir, en listas cortas ni sin uso (P251)"
   }
  ]
 }

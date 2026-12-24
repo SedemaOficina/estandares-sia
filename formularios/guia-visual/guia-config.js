@@ -17,6 +17,9 @@ window.FORMKIT_CONFIG = {
 
 window.FORMKIT_CATALOGOS = window.FORMKIT_CATALOGOS || {};
 /* Catálogo corto para el combo que acepta valor libre (data-libre). */
+window.FORMKIT_CATALOGOS.areas_ejemplo = ['Agua', 'Aire', 'Arbolado', 'Áreas protegidas', 'Atención ciudadana', 'Biodiversidad', 'Educación ambiental', 'Evaluación', 'Jurídico', 'Zoológicos'].map((n) => `Área de ${n} (ficticia)`);
+/* Muestra de «Las más usadas»: en un sistema, este conteo es el de la persona que entró. */
+window.FORMKIT_MAS_USADAS = { m_area_uso: { 'Área de Arbolado (ficticia)': 14, 'Área de Jurídico (ficticia)': 6, 'Área de Aire (ficticia)': 3 }, m_mes_uso: ['Diciembre', 'Noviembre'] };
 window.FORMKIT_CATALOGOS.ocupaciones = [
   { nombre: 'Estudiante' },
   { nombre: 'Docente' },

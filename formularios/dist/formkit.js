@@ -613,7 +613,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.9.4',
+    version: '1.9.5',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -637,6 +637,8 @@
     acuse: { horasVisible: 24 },
     anuncios: { retardoMs: 50 },
     combo: { maxResultados: 8 },
+    /* Módulo «mas-usadas»: cuántas opciones van arriba, desde cuántos usos cuenta una y qué tan larga debe ser la lista. */
+    masUsadas: { max: 3, minUsos: 2, minOpciones: 8 },
     chips: { max: 5, clave: 'sia-chips' },
     /* Visor de documentos: dónde está pdf.js (vacío: vendor/pdfjs-dist/ junto
        al paquete), desde qué ancho queda fijo junto a lo que se revisa en lugar
@@ -797,6 +799,9 @@
       comboNinguno: 'Sin resultados para «{texto}».',
       comboLibre: 'No está en la lista: se guarda como lo escribiste.',
       comboUsar: 'Usar «{texto}» (no está en la lista)',
+      masUsadas: 'Las más usadas',
+      masUsadasTodas: 'Toda la lista',
+      masUsadasAnuncio: 'Al inicio: {grupo}.',
       comboSinLista: 'La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.',
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
@@ -940,7 +945,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.4
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.5
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -2491,6 +2496,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    campo (del servidor, de lo ya capturado) aparece al escribir, y el aviso
    de «no cargó la lista» se quita solo. FormKit.combo.recarga() lo revisa
    sin esperar a que la persona escriba (por ejemplo, justo al recibirlo).
+
+   Con el módulo «mas-usadas» y data-mas-usadas en el campo, al abrir la lista
+   sin nada escrito sale arriba el grupo «Las más usadas» y debajo la lista
+   completa en su orden. Al escribir, sólo los resultados.
    ========================================================= */
 (function () {
   'use strict';
@@ -2600,6 +2609,14 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           cierra(); limpia(n); programaBorrador();
           entrada.dispatchEvent(new Event('change', { bubbles: true }));
         }
+        /* Un grupo con nombre dentro de la lista: el lector de pantalla lo dice al entrar en él. */
+        function grupo(nombre) {
+          const g = document.createElement('li'); g.className = 'combo-grupo'; g.setAttribute('role', 'presentation');
+          const t = document.createElement('span'); t.className = 'combo-grupo-titulo'; t.setAttribute('aria-hidden', 'true'); t.textContent = nombre;
+          const dentro = document.createElement('ul'); dentro.className = 'combo-grupo-lista'; dentro.setAttribute('role', 'group'); dentro.setAttribute('aria-label', nombre);
+          g.append(t, dentro); lista.appendChild(g);
+          return dentro;
+        }
         function pinta() {
           revisa();
           const libre = esLibre();
@@ -2610,7 +2627,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
              que se podía escribir algo que no está hasta que ya no coincidía. */
           const escrito = entrada.value.trim();
           if (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q)) visibles.push({ nombre: escrito, usar: true });
+          /* Las más usadas se repiten arriba, en su grupo; no cuentan para el tope ni para el anuncio de resultados. */
+          const usadas = q || !FormKit.masUsadas ? [] : FormKit.masUsadas.de(campo, opciones);
+          const total = visibles.length;
+          visibles = [...usadas, ...visibles];
           lista.textContent = '';
+          const arriba = usadas.length ? grupo(FormKit.masUsadas.titulo(campo)) : lista;
+          const abajo = usadas.length ? grupo(M.masUsadasTodas) : lista;
           visibles.forEach((o, i) => {
             const li = document.createElement('li');
             li.className = 'combo-opcion';
@@ -2620,7 +2643,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
             if (o.usar) li.classList.add('combo-usar');
             const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.usar ? plantilla(M.comboUsar, { texto: o.nombre }) : o.nombre; li.appendChild(nom);
             if (o.detalle) { const d = document.createElement('span'); d.className = 'combo-detalle'; d.textContent = o.detalle; li.appendChild(d); }
-            lista.appendChild(li);
+            (i < usadas.length ? arriba : abajo).appendChild(li);
           });
           if (!visibles.length) {
             const v = document.createElement('li');
@@ -2632,7 +2655,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           lista.hidden = false;
           entrada.setAttribute('aria-expanded', 'true');
           marcaActiva(-1);
-          anuncia(visibles.length === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : visibles.length === 1 ? M.comboUno : plantilla(M.comboVarios, { n: visibles.length }));
+          const cuantos = total === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : total === 1 ? M.comboUno : plantilla(M.comboVarios, { n: total });
+          anuncia(usadas.length ? `${cuantos} ${plantilla(M.masUsadasAnuncio, { grupo: FormKit.masUsadas.titulo(campo) })}` : cuantos);
         }
 
         /* Solo cuando la persona escribe en el campo: si la página lo llena
@@ -6608,6 +6632,96 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
       porForm.set(form, { sugiere, quita, sugerido: (n) => marcados.has(n) });
       for (const campo of $$('[data-campo][data-sugerencia]', form)) sugiere(campo.dataset.campo, campo.dataset.sugerencia);
+    }
+  });
+}());
+
+
+/* ===== codigo/modulos/mas-usadas/mas-usadas.js ===== */
+/* =========================================================
+   mas-usadas.js · Módulo «mas-usadas» · nivel OPCIONAL
+
+   «Las más usadas» arriba de una lista larga: un grupo corto con las opciones
+   que más elige esa persona en ese campo y, debajo, la lista completa en su
+   orden de siempre. No preselecciona nada ni quita opciones de su lugar: las
+   del grupo se repiten arriba.
+
+   Contrato HTML: data-mas-usadas en el [data-campo] de una lista con búsqueda
+   ([data-combo]) o de un <select> del núcleo (también los de una cascada).
+   Con texto, ese es el nombre del grupo: data-mas-usadas="Los más usados".
+
+   El uso lo da el sistema, por persona, en window.FORMKIT_MAS_USADAS:
+     { area: { 'DGA': 14, 'DGB': 6 }, alcaldia: ['Coyoacán', 'Tlalpan'] }
+   por el nombre del campo: cuántas veces eligió cada opción (por su clave o
+   por su nombre) o las opciones ya ordenadas. El módulo no cuenta, no guarda
+   nada en el dispositivo y no agrega nada al envío. Si el uso llega después
+   de cargar la página, FormKit.masUsadas.recarga() lo pone al momento.
+
+   Sale sólo si la lista tiene al menos masUsadas.minOpciones y, de las que se
+   pueden elegir hoy, alguna llega a masUsadas.minUsos (con conteo).
+   ========================================================= */
+(function () {
+  'use strict';
+  /* Lo que vuelve a pintar cada <select>, para FormKit.masUsadas.recarga. */
+  const repintores = new Set();
+  const limpio = (v) => FormKit.utilidades.normalizaBusqueda(v);
+
+  /* Las opciones más usadas de un campo, de la más a la menos usada. Con el mismo uso, en el orden de la lista. */
+  function de(campo, opciones) {
+    if (!campo || !campo.hasAttribute('data-mas-usadas')) return [];
+    const { max, minUsos, minOpciones } = FormKit.config.masUsadas;
+    if (opciones.length < minOpciones) return [];
+    const todos = window.FORMKIT_MAS_USADAS || {};
+    const n = campo.dataset.campo;
+    /* En una fila agregada el campo se llama «grupo.0.area»: cuenta el uso de «area». */
+    const uso = todos[n] || todos[n.split('.').pop()];
+    if (!uso || typeof uso !== 'object') return [];
+    const pares = Array.isArray(uso) ? uso.map((v, i) => [v, minUsos + uso.length - i]) : Object.entries(uso);
+    const conteo = new Map(pares.map(([v, k]) => [limpio(v), Number(k) || 0]));
+    const veces = (o) => Math.max(conteo.get(limpio(o.valor)) || 0, conteo.get(limpio(o.nombre)) || 0);
+    return opciones.filter((o) => veces(o) >= minUsos).sort((a, b) => veces(b) - veces(a)).slice(0, max);
+  }
+  const titulo = (campo) => campo.getAttribute('data-mas-usadas').trim() || FormKit.config.mensajes.masUsadas;
+
+  FormKit.masUsadas = { de, titulo, recarga() { for (const fn of repintores) fn(); } };
+
+  FormKit.registra('mas-usadas', {
+    selector: '[data-mas-usadas]',
+    iniciar(form, ctx) {
+      const { $, $$ } = ctx;
+      for (const campo of $$('[data-mas-usadas]', form)) arma(campo);
+      form.addEventListener('formkit:fila', (e) => { for (const campo of $$('[data-mas-usadas]', e.detail.fila)) arma(campo); });
+
+      /* La lista con búsqueda las pide cada vez que se abre (combo.js); aquí, sólo el <select>. */
+      function arma(campo) {
+        const sel = $('select', campo);
+        if (!sel || campo.dataset.masUsadasListo !== undefined) return;
+        campo.dataset.masUsadasListo = '';
+        /* Una cascada rehace sus opciones al cambiar el padre: el grupo se pone otra vez. */
+        const observa = new MutationObserver(pinta);
+        function pinta() {
+          observa.disconnect();
+          const valor = sel.value;
+          const antes = $('[data-grupo-mas-usadas]', sel);
+          if (antes) antes.remove();
+          const opciones = [...sel.options].filter((o) => o.value && !o.disabled).map((o) => ({ valor: o.value, nombre: o.textContent.trim() }));
+          const usadas = de(campo, opciones);
+          if (usadas.length) {
+            const grupo = document.createElement('optgroup');
+            grupo.label = titulo(campo);
+            grupo.setAttribute('data-grupo-mas-usadas', '');
+            for (const o of usadas) grupo.appendChild(new Option(o.nombre, o.valor));
+            /* Debajo de «Elige una opción», que sigue siendo la primera. */
+            const primera = sel.options[0];
+            sel.insertBefore(grupo, primera && !primera.value ? primera.nextSibling : sel.firstChild);
+          }
+          /* Mover opciones no cambia lo elegido. */
+          if (sel.value !== valor) sel.value = valor;
+          observa.observe(sel, { childList: true, subtree: true });
+        }
+        repintores.add(pinta);
+        pinta();
+      }
     }
   });
 }());

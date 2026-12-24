@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.9.4",
+  "version": "1.9.5",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -93,7 +93,7 @@
       "tokens.css": 9312,
       "base.css": 7153,
       "nucleo.css": 24063,
-      "validaciones.config.js": 58591,
+      "validaciones.config.js": 58899,
       "iconos.js": 6728,
       "formkit.core.js": 85200
     }
@@ -184,7 +184,7 @@
       },
       "tamano": {
         "css": 1803,
-        "js": 13922
+        "js": 15424
       }
     },
     {
@@ -1066,7 +1066,34 @@
         "css": 904,
         "js": 4926
       }
+    },
+    {
+      "nombre": "mas-usadas",
+      "titulo": "Las más usadas, arriba de la lista",
+      "nivel": "OPCIONAL",
+      "tipo": "pregunta",
+      "proposito": "Al abrir una lista larga, un grupo corto con las opciones que más elige esa persona en ese campo y, debajo, la lista completa en su orden de siempre. Se activa por lista, con data-mas-usadas en el campo, en el combo o en un <select> (también los de una cascada). El uso lo da el sistema en FORMKIT_MAS_USADAS; el módulo no cuenta, no guarda nada en el dispositivo ni agrega nada al envío.",
+      "cuando": "Listas de 8 o más opciones que la misma persona llena muchas veces al día (área a la que se turna, alcaldía en una captura interna).",
+      "cuandoNo": "Formularios que la ciudadanía llena una vez; listas cortas; nombres, correos u otros datos de personas. Si el sistema puede inferir la opción de este caso, eso es «sugerencia».",
+      "dependencias": [],
+      "js": true,
+      "accesibilidad": "Grupos con nombre (role=group en el combo, optgroup en el select); al abrir el combo se anuncia que las más usadas van al inicio. Ninguna queda elegida.",
+      "movil": "El grupo sale al inicio de la lista, con opciones de 44 px.",
+      "escritorio": "Igual; en el select, dentro de la lista del sistema.",
+      "errores": [
+        "Reordenar la lista completa por uso: cada día cambia de lugar lo que la persona ya sabía encontrar.",
+        "Dejar elegida la más usada: se envía sin revisar.",
+        "Contar el uso de todas las personas juntas: a cada quien le salen las opciones de otra área."
+      ],
+      "archivos": {
+        "css": "codigo/modulos/mas-usadas/mas-usadas.css",
+        "js": "codigo/modulos/mas-usadas/mas-usadas.js"
+      },
+      "tamano": {
+        "css": 672,
+        "js": 4659
+      }
     }
   ],
-  "generado": "2026-12-24T00:49:19.427Z"
+  "generado": "2026-12-24T16:11:42.373Z"
 }

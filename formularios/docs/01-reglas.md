@@ -2,7 +2,7 @@
 
 > Este documento se **genera** de `reglas/reglas.json` (`node herramientas/generar-reglas.mjs`). No se edita a mano: se corrige la regla en el JSON y se vuelve a generar.
 
-El estándar tiene **92 reglas** con numeración corrida FRM-NN (decisión C13). Por nivel de exigencia: **57 BASE** (obligatorias en todo formulario), **23 RECOMENDADAS** (se cumplen salvo justificación escrita) y **12 OPCIONALES** (aplican si el formulario usa la pieza). Por origen: 58 son decisiones heredadas de los paquetes A (Denuncias Ambientales) o B, 23 las fija el encargo del estándar genérico y 11 son mejores prácticas adicionales.
+El estándar tiene **93 reglas** con numeración corrida FRM-NN (decisión C13). Por nivel de exigencia: **57 BASE** (obligatorias en todo formulario), **23 RECOMENDADAS** (se cumplen salvo justificación escrita) y **13 OPCIONALES** (aplican si el formulario usa la pieza). Por origen: 58 son decisiones heredadas de los paquetes A (Denuncias Ambientales) o B, 23 las fija el encargo del estándar genérico y 12 son mejores prácticas adicionales.
 
 **Cómo leer cada regla.** *Regla*: qué se hace. *Por qué*: el daño que evita. *Nivel*: BASE, RECOMENDADO u OPCIONAL (quien programa elige los módulos, no el nivel). *Origen*: `A FRM-xx` regla del paquete A; `B FRM-XXX-xx` regla del paquete B; `Cn` conflicto decidido en la fase 0 (ver `docs/09-trazabilidad.md`); `encargo n` sección del encargo; `norma n` norma de construcción de sistemas. *Verificación*: la prueba, herramienta o revisión que la comprueba.
 
@@ -10,7 +10,7 @@ El estándar tiene **92 reglas** con numeración corrida FRM-NN (decisión C13).
 
 1. [Estructura y flujo](#1-estructura-y-flujo) · FRM-01 a FRM-08
 2. [Campos y etiquetas](#2-campos-y-etiquetas) · FRM-09 a FRM-15, FRM-88, FRM-92
-3. [Tipos de pregunta](#3-tipos-de-pregunta) · FRM-16 a FRM-25, FRM-91
+3. [Tipos de pregunta](#3-tipos-de-pregunta) · FRM-16 a FRM-25, FRM-91, FRM-93
 4. [Validación y errores](#4-validación-y-errores) · FRM-26 a FRM-33
 5. [Acciones y retroalimentación](#5-acciones-y-retroalimentación) · FRM-34 a FRM-41, FRM-82 a FRM-84, FRM-89 a FRM-90
 6. [Borrador y envío](#6-borrador-y-envío) · FRM-42 a FRM-45
@@ -26,7 +26,7 @@ El estándar tiene **92 reglas** con numeración corrida FRM-NN (decisión C13).
 
 - **BASE**: FRM-07, FRM-08, FRM-09, FRM-10, FRM-11, FRM-12, FRM-13, FRM-14, FRM-15, FRM-16, FRM-17, FRM-26, FRM-27, FRM-28, FRM-29, FRM-30, FRM-32, FRM-33, FRM-34, FRM-35, FRM-36, FRM-37, FRM-39, FRM-40, FRM-44, FRM-45, FRM-48, FRM-51, FRM-54, FRM-55, FRM-56, FRM-59, FRM-60, FRM-61, FRM-62, FRM-63, FRM-64, FRM-65, FRM-66, FRM-67, FRM-68, FRM-69, FRM-70, FRM-71, FRM-72, FRM-73, FRM-74, FRM-75, FRM-76, FRM-77, FRM-78, FRM-79, FRM-80, FRM-81, FRM-84, FRM-87, FRM-88
 - **RECOMENDADO**: FRM-01, FRM-02, FRM-03, FRM-04, FRM-05, FRM-06, FRM-18, FRM-19, FRM-20, FRM-31, FRM-38, FRM-41, FRM-42, FRM-43, FRM-46, FRM-52, FRM-53, FRM-58, FRM-82, FRM-85, FRM-86, FRM-89, FRM-90
-- **OPCIONAL**: FRM-21, FRM-22, FRM-23, FRM-24, FRM-25, FRM-47, FRM-49, FRM-50, FRM-57, FRM-83, FRM-91, FRM-92
+- **OPCIONAL**: FRM-21, FRM-22, FRM-23, FRM-24, FRM-25, FRM-47, FRM-49, FRM-50, FRM-57, FRM-83, FRM-91, FRM-92, FRM-93
 
 ## 1. Estructura y flujo
 
@@ -313,6 +313,16 @@ El estándar tiene **92 reglas** con numeración corrida FRM-NN (decisión C13).
 **Nivel.** OPCIONAL · **Origen.** decisión de la Secretaría, 2 dic 2026: reglas de interfaz aprendidas en los sistemas de captura interna · *mejor práctica adicional*
 
 **Verificación.** 07: el menú ordena por columna y por dato oculto, se conserva al repintar y se sincroniza con el encabezado (1.8)
+
+### FRM-93 · En una lista larga de uso diario, las más usadas por la persona van arriba
+
+**Regla.** Una lista de 8 o más opciones que la misma persona llena muchas veces puede mostrar arriba un grupo corto, «Las más usadas», con lo que más elige ella en ese campo (módulo «mas-usadas», data-mas-usadas). Debajo va la lista completa en su orden de siempre: las del grupo se repiten, no se mueven. Ninguna queda elegida. El uso es de la persona, no de todas, y lo da el sistema; el navegador no lo guarda ni lo envía. Al escribir en el combo salen sólo los resultados. No se usa con nombres, correos ni otros datos de personas, ni en formularios de la ciudadanía. Si además hay una sugerencia para este caso, la sugerencia manda: es del asunto, no de la costumbre.
+
+**Por qué.** Quien turna veinte oficios al día elige casi siempre entre las mismas áreas y las buscaba cada vez en la lista completa. Reordenar la lista entera por uso tampoco sirve: cambia de lugar lo que la persona ya sabía encontrar.
+
+**Nivel.** OPCIONAL · **Origen.** P251 (SIGO, 24 dic 2026), pedido de la Secretaría · *mejor práctica adicional*
+
+**Verificación.** 07: el grupo sale en el combo, en un select y en una cascada, sin elegir nada ni cambiar el orden de la lista; no sale al escribir, en listas cortas ni sin uso (P251)
 
 ## 4. Validación y errores
 
