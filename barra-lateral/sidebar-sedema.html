@@ -702,6 +702,7 @@ const SESION = { autenticada: true, nombre: 'Persona de Ejemplo', rol: 'captura'
 const CONFIG = {
   uso: 'diario',                   // 'diario' (personal) | 'ocasional' (personas solicitantes)
   abiertaDesde: 1280,              // uso diario: ancho en px desde el que arranca abierta (v1.6); se prueba con las tablas del sistema
+  pantallasAnchas: {},             // p. ej. { '#/registrar': 1400 }: pantallas que piden más espacio y su propio ancho para arrancar abierta (v1.6)
   tipoPantalla: 'bandeja',         // 'bandeja' | 'trabajo' (tablas anchas, visores): lo que se elige se recuerda aparte
   urlLogin: '#/entrar',            // SIA: ruta de inicio de sesión · Apps Script: la propia cuenta de Google
   urlPerfil: '#/perfil',
@@ -734,7 +735,7 @@ const CONFIG = {
   /* ---- Abierta y fija, contraída, o contraída y abierta por un momento («encima») (v1.6) ----
      En pantalla amplia arranca abierta; en la angosta, contraída. Lo que la persona elige con el botón se recuerda,
      aparte para cada ancho y tipo de pantalla. */
-  const amplia = () => window.innerWidth >= (CONFIG.uso === 'diario' ? CONFIG.abiertaDesde || 1280 : 1024);
+  const amplia = () => window.innerWidth >= ((CONFIG.pantallasAnchas || {})[rutaActual()] || (CONFIG.uso === 'diario' ? CONFIG.abiertaDesde || 1280 : 1024));
   const lugar = () => CONFIG.tipoPantalla + (amplia() ? '' : '-angosta');
   function leerPref() {
     try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; }   // Apps Script: puede estar bloqueado
@@ -884,6 +885,7 @@ const CONFIG = {
 
   window.addEventListener('hashchange', () => {
     if (encima() && !conRaton) fijarEstado('colapsada', false);   // al cambiar de pantalla; con el ratón encima, espera a que salga
+    alCambiarAncho();                                              // una pantalla ancha puede pedirla contraída (pantallasAnchas)
     pintar();
   });
 
@@ -910,7 +912,7 @@ const CONFIG = {
 
   let banda = '';
   const ancho = () => MQ_CHICO.matches ? 'chica' : amplia() ? 'amplia' : 'angosta';
-  function alCambiarAncho() {                    // solo al pasar de un ancho a otro: cambiar poco la ventana no mueve nada
+  function alCambiarAncho() {                    // solo al pasar de un ancho a otro: cambiar poco la ventana o ir a otra pantalla igual no mueve nada
     if (ancho() === banda) return;
     banda = ancho(); if (banda === 'chica') abrirMovil(false, false);
     fijarEstado(estadoPorDefecto(), false);

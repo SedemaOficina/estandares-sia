@@ -100,7 +100,8 @@ Son tres estados (`data-sb`): **`expandida`**, abierta y fija; **`colapsada`**, 
 
 - **Botón de contraer:** cambia entre abierta y contraída en cualquier ancho. Si la barra está abierta por un momento, el botón la deja fija.
 - **Preferencia:** lo que la persona elige con el botón **se recuerda siempre**, aparte para pantalla amplia y angosta y por tipo de pantalla (`{bandeja, trabajo, bandeja-angosta, trabajo-angosta}` en `localStorage`, con `try/catch`: en Apps Script puede estar bloqueado y entonces rige el arranque de la tabla). Una barra abierta por la persona no se cierra al cambiar de pantalla.
-- **`abiertaDesde`:** cada proyecto lo comprueba con sus tablas y visores más anchos: con la barra abierta, ninguno debe cortarse. En SIGO, sus 27 pantallas se midieron completas a 1280 px con la barra abierta.
+- **`abiertaDesde`:** cada proyecto lo comprueba con sus tablas y visores más anchos: con la barra abierta, ninguno debe cortarse. En SIGO, las tablas de 27 pantallas se midieron completas a 1280 px con la barra abierta.
+- **`pantallasAnchas`:** una pantalla que necesita más espacio (formulario y documento lado a lado, mapa) declara su propio ancho, p. ej. `{ '#/registrar': 1400 }`. Por debajo de ese ancho, al entrar ahí la barra se contrae y al salir vuelve como estaba. No se usa para tablas: esas se corrigen. En SIGO hizo falta en una sola pantalla.
 - **Abrir al pasar (`CONFIG.abrirAlPasar`, activo por omisión):** con ratón (`hover: hover` y `pointer: fine`) y desde 1024 px, la barra contraída se abre a los 200 ms de entrar el puntero (cruzarla de prisa no la abre) y se cierra 300 ms después de salir. Va **encima** (264 px, con sombra): el contenido no se mueve, para que la persona no pierda el renglón que estaba leyendo. No cambia la preferencia. Un proyecto la apaga con `abrirAlPasar: false`.
 - **Por qué abierta:** con el texto a la vista las opciones y sus pendientes se encuentran sin buscarlos; un menú que aparece y desaparece bajo el ratón mueve la página y no existe en pantallas táctiles.
 - Contraída, un ítem con submenú abre la barra **encima** y lo despliega; se cierra con Esc, clic fuera o al cambiar de pantalla. Las etiquetas emergentes aparecen con el puntero y con el foco de teclado (no con clic de ratón).
@@ -137,7 +138,7 @@ Un selector, una declaración · orden fijo de bloques (variables → base → e
 ## 11. Adopción en un proyecto
 
 1. Copiar `sidebar-sedema.html` y `assets/logo-sedema-620.png` y apuntar las fuentes a las del Estándar de formularios; borrar la zona DEMO (CSS, selectores y `#demo-ruta`).
-2. Editar **solo** `MENU`, `ROLES`, `SESION` (que entrega el servidor), `CONFIG` (`uso`, `abiertaDesde`, `tipoPantalla`, URLs, ganchos) y el nombre del sistema.
+2. Editar **solo** `MENU`, `ROLES`, `SESION` (que entrega el servidor), `CONFIG` (`uso`, `abiertaDesde`, `pantallasAnchas`, `tipoPantalla`, URLs, ganchos) y el nombre del sistema.
 3. Apps Script: rutas con `#/…` y vistas que se muestran/ocultan, validando el rol en cada `google.script.run`. SIA: rutas reales del frontend.
 4. Verificar: cada rol, sin sesión, solo teclado, 1280/1100/800 px, consola sin errores, red limitada.
 5. Anotar en `APRENDIZAJES.md` cualquier ajuste que el estándar no cubrió.
