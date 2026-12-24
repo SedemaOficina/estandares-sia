@@ -1,7 +1,9 @@
-# Estándar de barra lateral de navegación SEDEMA · v1.5 (2026-12-22)
+# Estándar de barra lateral de navegación SEDEMA · v1.6 (2026-12-24)
 
 Referencia de implementación: `sidebar-sedema.html` (CSS + sprite + motor JS + tabla `MENU`). Se prueba abriéndola en el navegador.
 Alcance: escritorio, lado izquierdo; comportamiento en pantallas angostas en §8.
+
+**Cambios v1.6** (autorizado por el responsable, 24/12/2026, en SIGO): en computadora la barra está **abierta y fija**; quien quiere más espacio la contrae con el botón y el sistema recuerda lo que eligió. Contraída, al pasar el ratón se abre **encima** del contenido, sin moverlo. En pantallas angostas empieza contraída. En teléfono no cambia nada (§6, D15).
 
 **Cambios v1.5** (pedido del responsable, 22/12/2026, en SIGO): la barra plegada se abre al pasar el ratón sobre ella y se pliega al salir (`CONFIG.abrirAlPasar`, §6); abierta así, empuja el contenido en vez de taparlo. El botón de plegar se conserva. Con el teclado y en pantallas táctiles no cambia nada.
 
@@ -91,13 +93,17 @@ Cada proyecto declara en `CONFIG` su **perfil de uso** (`uso`) y el **tipo de ca
 | Ancho | Uso diario (p. ej. personal) | Uso ocasional (p. ej. personas solicitantes) |
 |---|---|---|
 | **< 1024 px** | Renglón con botón «Menú»; la lista se despliega dentro de la página (§8) | Igual |
-| **1024–1599 px** | Arranca **plegada**. Al abrirla va **encima** del contenido (264 px, con sombra) sin moverlo; se cierra con Esc, clic fuera o al cambiar de pantalla; no se recuerda | Arranca **expandida** con texto y empuja el contenido |
-| **≥ 1600 px** | Expandida y empuja; las pantallas de tipo `trabajo` (tablas, visores) arrancan plegadas | Igual |
+| **1024 px hasta `abiertaDesde`** (1280 px por omisión) | Arranca **contraída** (riel de íconos) | Arranca **abierta** y fija |
+| **Desde `abiertaDesde`** | Arranca **abierta** y fija; empuja el contenido | Igual |
 
-- **Preferencia:** el botón de plegar la cambia en cualquier ancho, pero **solo desde 1600 px se recuerda**, y una por tipo de pantalla (`{bandeja, trabajo}` en `localStorage`, con `try/catch`: en Apps Script puede estar bloqueado y entonces rige el valor por defecto).
-- **Por qué:** una columna fija de 264 px desborda tablas y visores entre 1280 y 1440 px (problema real de acreditaciones). NN/g admite el riel de íconos como arranque solo en sistemas de **uso diario**; en uso ocasional la persona no aprende el significado de los íconos.
-- **Abrir al pasar (v1.5, `CONFIG.abrirAlPasar`, activo por omisión):** con ratón (`hover: hover` y `pointer: fine`) y desde 1024 px, la barra plegada se abre a los 200 ms de entrar el puntero (cruzarla de prisa no la abre) y se pliega 300 ms después de salir, solo si la abrió el ratón. Abierta así, **empuja** el contenido también en uso diario de 1024 a 1599 px, para que la pantalla se ajuste y nada quede debajo. No cambia el teclado, la preferencia guardada ni las pantallas táctiles. Un proyecto la apaga con `abrirAlPasar: false`.
-- Plegada, un ítem con submenú **expande** la barra y lo abre. Las etiquetas emergentes aparecen con el puntero y con el foco de teclado (no con clic de ratón).
+Son tres estados (`data-sb`): **`expandida`**, abierta y fija; **`colapsada`**, riel de íconos; **`encima`**, contraída y abierta por un momento.
+
+- **Botón de contraer:** cambia entre abierta y contraída en cualquier ancho. Si la barra está abierta por un momento, el botón la deja fija.
+- **Preferencia:** lo que la persona elige con el botón **se recuerda siempre**, aparte para pantalla amplia y angosta y por tipo de pantalla (`{bandeja, trabajo, bandeja-angosta, trabajo-angosta}` en `localStorage`, con `try/catch`: en Apps Script puede estar bloqueado y entonces rige el arranque de la tabla). Una barra abierta por la persona no se cierra al cambiar de pantalla.
+- **`abiertaDesde`:** cada proyecto lo comprueba con sus tablas y visores más anchos: con la barra abierta, ninguno debe cortarse. En SIGO, sus 27 pantallas se midieron completas a 1280 px con la barra abierta.
+- **Abrir al pasar (`CONFIG.abrirAlPasar`, activo por omisión):** con ratón (`hover: hover` y `pointer: fine`) y desde 1024 px, la barra contraída se abre a los 200 ms de entrar el puntero (cruzarla de prisa no la abre) y se cierra 300 ms después de salir. Va **encima** (264 px, con sombra): el contenido no se mueve, para que la persona no pierda el renglón que estaba leyendo. No cambia la preferencia. Un proyecto la apaga con `abrirAlPasar: false`.
+- **Por qué abierta:** con el texto a la vista las opciones y sus pendientes se encuentran sin buscarlos; un menú que aparece y desaparece bajo el ratón mueve la página y no existe en pantallas táctiles.
+- Contraída, un ítem con submenú abre la barra **encima** y lo despliega; se cierra con Esc, clic fuera o al cambiar de pantalla. Las etiquetas emergentes aparecen con el puntero y con el foco de teclado (no con clic de ratón).
 - **Estado activo, en tres señales a la vez:** barra guinda de 4 px, negritas y fondo tinte `#F7F1F3`.
 
 ## 7. Accesibilidad (se verifica, no se supone)
@@ -110,7 +116,7 @@ Cada proyecto declara en `CONFIG` su **perfil de uso** (`uso`) y el **tipo de ca
 - Los desplegables se cierran con Esc y al salir el foco, y no quedan abiertos al navegar. El estado se dice solo con `aria-expanded`, sin textos «mostrar/ocultar».
 - Al repintar el menú se conserva el foco del teclado en el mismo ítem.
 - `prefers-reduced-motion`: sin transiciones.
-- Pruebas obligatorias: solo teclado (Tab, Enter, Esc) y lector de pantalla, en 1280, 1700 y 800 px.
+- Pruebas obligatorias: solo teclado (Tab, Enter, Esc) y lector de pantalla, en 1280, 1100 y 800 px.
 
 ## 8. Pantallas angostas (< 1024 px)
 
@@ -131,12 +137,12 @@ Un selector, una declaración · orden fijo de bloques (variables → base → e
 ## 11. Adopción en un proyecto
 
 1. Copiar `sidebar-sedema.html` y `assets/logo-sedema-620.png` y apuntar las fuentes a las del Estándar de formularios; borrar la zona DEMO (CSS, selectores y `#demo-ruta`).
-2. Editar **solo** `MENU`, `ROLES`, `SESION` (que entrega el servidor), `CONFIG` (`uso`, `tipoPantalla`, URLs, ganchos) y el nombre del sistema.
+2. Editar **solo** `MENU`, `ROLES`, `SESION` (que entrega el servidor), `CONFIG` (`uso`, `abiertaDesde`, `tipoPantalla`, URLs, ganchos) y el nombre del sistema.
 3. Apps Script: rutas con `#/…` y vistas que se muestran/ocultan, validando el rol en cada `google.script.run`. SIA: rutas reales del frontend.
-4. Verificar: cada rol, sin sesión, solo teclado, 1280/1700/800 px, consola sin errores, red limitada.
+4. Verificar: cada rol, sin sesión, solo teclado, 1280/1100/800 px, consola sin errores, red limitada.
 5. Anotar en `APRENDIZAJES.md` cualquier ajuste que el estándar no cubrió.
 
-**De acreditaciones al estándar (ya incorporado):** modo «encima» entre 1024 y 1599 px, plegada por defecto en pantallas de trabajo, preferencia por tipo de pantalla, lista en la página bajo 1024 px, cuenta directa, foco global, parámetros de altura, insignias calculadas con las mismas cuentas que los indicadores.
+**De acreditaciones al estándar (ya incorporado):** modo «encima», preferencia por tipo de pantalla, lista en la página bajo 1024 px, cuenta directa, foco global, parámetros de altura, insignias calculadas con las mismas cuentas que los indicadores.
 
 ## 12. Gobierno del estándar
 
@@ -168,9 +174,9 @@ Un selector, una declaración · orden fijo de bloques (variables → base → e
 | D1 | Ancho 264 px, nombres de hasta 3 palabras, dos líneas como último recurso | Los 336 px de acreditaciones nacieron de nombres largos; 336 px para todos quita 72 px de contenido en cada proyecto. |
 | D2 | Cuenta directa con 2 acciones; panel solo con 3 o más | Un clic menos y sin gestión de foco de panel. |
 | D3 | Bajo 1024 px, lista dentro de la página (sin cajón) | Más simple; ya probada con axe en acreditaciones. |
-| D4 | Modo según perfil de uso del proyecto (diario: plegada + encima; ocasional: expandida) | NN/g: riel solo para uso diario; evita desborde de tablas entre 1280 y 1440 px. |
+| D4 | ~~Modo según perfil de uso del proyecto (diario: plegada + encima; ocasional: expandida)~~ → sustituida por D15 | NN/g: riel solo para uso diario; evita desborde de tablas entre 1280 y 1440 px. |
 | D5 | Confirmación al cerrar sesión solo con cambios sin guardar | Un clic menos; la sesión caduca sola. |
-| D6 | Preferencia de plegado por tipo de pantalla (bandeja / trabajo), solo desde 1600 px | Respeta el uso de cada pantalla; así funciona en acreditaciones. |
+| D6 | Preferencia de plegado por tipo de pantalla (bandeja / trabajo); desde v1.6, en cualquier ancho (D15) | Respeta el uso de cada pantalla; así funciona en acreditaciones. |
 | D7 | Avatar con iniciales y ícono de respaldo; sin foto | Identifica sin exponer imágenes ni datos personales. |
 | D8 | «Ayuda» fija al final del grupo Sistema en todos los proyectos | Mismo nombre y posición, como pide GitLab. |
 | D9 | Foco global azul `#1A73C7` (de acreditaciones), no guinda | El guinda se confundiría con el ítem activo. |
@@ -179,6 +185,7 @@ Un selector, una declaración · orden fijo de bloques (variables → base → e
 | D12 | Una persona tiene una sola cuenta y un solo perfil por sistema: no hay selector de cuenta ni de perfil | Lo confirmó el responsable (2026-12-16). Si alguna vez cambia, se abre un bloque nuevo con el perfil activo siempre visible. |
 | D13 | Íconos de navegación: se propone ampliar el sprite cerrado del Estándar (30 → 39 símbolos), no crear un segundo sprite | Respeta FRM-72 («un icono significa siempre lo mismo», un solo sprite). Elegido por el responsable 2026-12-16. |
 | D14 | Urgencia («atrasada») en ámbar fuerte `--pend` con texto blanco y la palabra bajo el nombre; el rojo se reserva a error y acción destructiva | Coherencia con `tokens.css` (rojo = error). Elegido por el responsable 2026-12-16. Pierde el contraste cromático de una alerta roja; la palabra lo compensa. |
+| D15 | Abierta y fija en computadora, con botón para contraerla y preferencia guardada; contraída, se abre encima sin mover el contenido; en pantalla angosta empieza contraída | Lo pidió el responsable al usar SIGO: la barra que se abría al pasar el ratón recorría toda la pantalla. Se sacrifican 192 px de ancho; por eso el botón, la preferencia y el arranque contraído en pantallas angostas. Autorizado el 24/12/2026. |
 
 D1 a D11 fueron elegidas por el responsable el 2026-12-16 (todas con la recomendación propuesta): D1–D8 antes de la conciliación y D9–D11 después, con las fuentes a la vista.
 
@@ -200,4 +207,4 @@ D1 a D11 fueron elegidas por el responsable el 2026-12-16 (todas con la recomend
 | Cierre con Esc y al salir el foco; sin texto «mostrar/ocultar» | Roselli | §7 |
 | Divulgación (botón + `aria-expanded`), no `role="menu"` | W3C APG | §7 |
 | Ancho expandido 240–300 px y plegado 48–64 px; tooltips en la barra plegada; probar con contenido real; resaltar el ítem activo con fondo, negritas y color; separar secciones; subítems con chevron y poca profundidad | UX Planet (texto pegado) | §3 (264 px; plegada 72 px, 8 px sobre su rango por el objetivo de 44 px y el anillo de foco), §4, §6; la página de prueba sirve para probar con contenido real |
-| Modo «encima», plegada en pantallas de trabajo, preferencia por tipo, tabla de categorías única, accesibilidad sin `role="menu"` | Acreditaciones 0.107 | §6, §4.10, §7 |
+| Modo «encima», preferencia por tipo, tabla de categorías única, accesibilidad sin `role="menu"` | Acreditaciones 0.107 | §6, §4.10, §7 |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Barra lateral SEDEMA · Estándar de navegación v1.5</title>
+<title>Barra lateral SEDEMA · Estándar de navegación v1.6</title>
 <style>
 /* Tipografías autoalojadas, como en tokens.css (FRM-77): sin CDN. */
 @font-face{font-family:'Cabin';font-style:normal;font-weight:600;font-display:swap;src:url('../formularios/codigo/fuentes/cabin-latin-600-normal.woff2') format('woff2')}
@@ -12,12 +12,12 @@
 @font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url('../formularios/codigo/fuentes/roboto-latin-500-normal.woff2') format('woff2')}
 @font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url('../formularios/codigo/fuentes/roboto-latin-700-normal.woff2') format('woff2')}
 /* =====================================================================
-   ESTÁNDAR DE BARRA LATERAL SEDEMA · v1.5 (2026-12-22)
+   ESTÁNDAR DE BARRA LATERAL SEDEMA · v1.6 (2026-12-24)
    Orden fijo de bloques: variables → base → estructura → componentes →
    estados → utilidades → @media. Un selector, una declaración.
    La zona «DEMO» (al final) NO forma parte del estándar.
    v1.5: los submenús llevan su propio globito de pendientes (badge en el hijo).
-   v1.5: la barra plegada se abre al pasar el ratón (CONFIG.abrirAlPasar) y empuja el contenido
+   v1.6: abierta y fija; contraída, se abre encima al pasar el ratón, sin mover el contenido
    v1.4: variables y trazo alineados con tokens.css y .icono del Estándar
    de formularios 1.8.0. Los íconos de navegación son PROPUESTA de ampliación
    del sprite (FRM-72); hasta aprobarse viven en este archivo.
@@ -507,13 +507,13 @@ body {
 
 /* 7. @MEDIA ---------------------------------------------------------- */
 
-/* Uso diario, 1024–1599 px: plegada por defecto; al abrirla va ENCIMA del contenido */
-@media (min-width: 1024px) and (max-width: 1599px) {
-  .app[data-uso="diario"][data-sb="expandida"] {
+/* Contraída y abierta por un momento (ratón o submenú): va ENCIMA y el contenido no se mueve (v1.6) */
+@media (min-width: 1024px) {
+  .app[data-sb="encima"] {
     grid-template-columns: var(--ancho-barra-plegada) minmax(0, 1fr);
   }
 
-  .app[data-uso="diario"][data-sb="expandida"] .sb {
+  .app[data-sb="encima"] .sb {
     position: fixed;
     top: var(--sb-arriba);
     left: 0;
@@ -521,15 +521,8 @@ body {
     box-shadow: 8px 0 24px rgba(0, 0, 0, 0.18);
   }
 
-  /* Abierta por el ratón (v1.5, CONFIG.abrirAlPasar): empuja el contenido en vez de taparlo */
-  .app[data-uso="diario"][data-sb="expandida"][data-pasar="si"] {
-    grid-template-columns: var(--ancho-barra) minmax(0, 1fr);
-  }
-
-  .app[data-uso="diario"][data-sb="expandida"][data-pasar="si"] .sb {
-    position: sticky;
-    width: auto;
-    box-shadow: none;
+  .app[data-sb="encima"] .sb-colapsar .icono {
+    transform: rotate(180deg);
   }
 }
 
@@ -632,7 +625,7 @@ body {
 
     <div class="sb-pie">
       <div class="sb-cuenta"></div>
-      <p class="sb-version">v1.5 · 2026-12-22</p>
+      <p class="sb-version">v1.6 · 2026-12-24</p>
       <p class="solo-lectores" id="sb-estado" role="status"></p>
     </div>
   </aside>
@@ -708,10 +701,11 @@ const ROLES = { consulta: 'Consulta', captura: 'Captura', responsable: 'Responsa
 const SESION = { autenticada: true, nombre: 'Persona de Ejemplo', rol: 'captura' };
 const CONFIG = {
   uso: 'diario',                   // 'diario' (personal) | 'ocasional' (personas solicitantes)
-  tipoPantalla: 'bandeja',         // 'bandeja' | 'trabajo' (tablas anchas, visores: arrancan plegadas)
+  abiertaDesde: 1280,              // uso diario: ancho en px desde el que arranca abierta (v1.6); se prueba con las tablas del sistema
+  tipoPantalla: 'bandeja',         // 'bandeja' | 'trabajo' (tablas anchas, visores): lo que se elige se recuerda aparte
   urlLogin: '#/entrar',            // SIA: ruta de inicio de sesión · Apps Script: la propia cuenta de Google
   urlPerfil: '#/perfil',
-  abrirAlPasar: true,              // con ratón y desde 1024 px, la barra plegada se abre al pasar sobre ella (v1.5)
+  abrirAlPasar: true,              // contraída, se abre encima al pasar el ratón, sin mover el contenido (v1.6)
   antesDeSalir: null,              // función opcional: devuelve false si hay cambios sin guardar
   alSalir: null                    // función opcional: cierra la sesión en el servidor
 };
@@ -729,8 +723,7 @@ const CONFIG = {
   const estado = document.getElementById('sb-estado');
   const tip    = document.querySelector('.sb-tip');
   const MQ_CHICO = window.matchMedia('(max-width: 1023px)');
-  const MQ_ANCHO = window.matchMedia('(min-width: 1600px)');
-  const CLAVE  = 'sb-estado';
+  const CLAVE  = 'sb-menu';
 
   const rolActivo = () => SESION.autenticada ? SESION.rol : 'publico';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -738,31 +731,35 @@ const CONFIG = {
   const rutaActual = () => location.hash || '#/inicio';
   const iniciales = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
-  /* ---- Preferencia de plegado: una por tipo de pantalla, solo se guarda desde 1600 px ---- */
+  /* ---- Abierta y fija, contraída, o contraída y abierta por un momento («encima») (v1.6) ----
+     En pantalla amplia arranca abierta; en la angosta, contraída. Lo que la persona elige con el botón se recuerda,
+     aparte para cada ancho y tipo de pantalla. */
+  const amplia = () => window.innerWidth >= (CONFIG.uso === 'diario' ? CONFIG.abiertaDesde || 1280 : 1024);
+  const lugar = () => CONFIG.tipoPantalla + (amplia() ? '' : '-angosta');
   function leerPref() {
     try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; }   // Apps Script: puede estar bloqueado
   }
-  function escribirPref(plegada) {
-    const p = leerPref(); p[CONFIG.tipoPantalla] = plegada;
+  function escribirPref(contraida) {
+    const p = leerPref(); p[lugar()] = contraida;
     try { localStorage.setItem(CLAVE, JSON.stringify(p)); } catch (e) { /* sin almacenamiento */ }
   }
   function estadoPorDefecto() {
     if (MQ_CHICO.matches) return 'expandida';
-    if (!MQ_ANCHO.matches) return CONFIG.uso === 'diario' ? 'colapsada' : 'expandida';
-    const p = leerPref()[CONFIG.tipoPantalla];
-    if (typeof p === 'boolean') return p ? 'colapsada' : 'expandida';
-    return CONFIG.tipoPantalla === 'trabajo' ? 'colapsada' : 'expandida';
+    const p = leerPref()[lugar()];
+    return (typeof p === 'boolean' ? p : !amplia()) ? 'colapsada' : 'expandida';
   }
-  const encima = () => !MQ_CHICO.matches && !MQ_ANCHO.matches && CONFIG.uso === 'diario';
+  const encima = () => app.dataset.sb === 'encima';
+  let conRaton = false;                        // la abrió el ratón: se cierra cuando el ratón sale
 
   function fijarEstado(nuevo, guardar) {
-    if (nuevo === 'colapsada') delete app.dataset.pasar;
+    if (nuevo !== 'encima') conRaton = false;
     app.dataset.sb = MQ_CHICO.matches ? 'expandida' : nuevo;
-    const colapsada = app.dataset.sb === 'colapsada';
-    btnCol.setAttribute('aria-expanded', String(!colapsada));
-    btnCol.setAttribute('aria-label', colapsada ? 'Expandir menú' : 'Contraer menú');
+    const fija = app.dataset.sb === 'expandida', t = fija ? 'Contraer menú' : encima() ? 'Dejar abierto el menú' : 'Expandir menú';
+    btnCol.setAttribute('aria-expanded', String(fija));
+    btnCol.setAttribute('aria-label', t);
+    btnCol.title = t;
     ocultarTip();
-    if (guardar && MQ_ANCHO.matches) escribirPref(colapsada);
+    if (guardar && !MQ_CHICO.matches) escribirPref(!fija);
   }
 
   /* ---- Menú ---- */
@@ -857,45 +854,43 @@ const CONFIG = {
     if (!abrir && devolverFoco) btnAbr.focus();
   }
 
-  /* ---- Abrir al pasar el ratón (v1.5): solo con ratón fino y desde 1024 px; el botón se conserva.
-     Abre a los 200 ms (cruzar la barra no la abre) y se pliega 300 ms después de salir, solo si la
-     abrió el ratón. Con el teclado y en pantallas táctiles nada cambia. ---- */
+  /* ---- Contraída, se abre al pasar el ratón: encima del contenido, sin moverlo (v1.6). Solo con ratón fino y desde
+     1024 px. Abre a los 200 ms (cruzar la barra no la abre) y se cierra 300 ms después de salir. ---- */
   const MQ_RATON = window.matchMedia('(hover: hover) and (pointer: fine)');
   let tPasar = 0;
   aside.addEventListener('mouseenter', () => {
     clearTimeout(tPasar);
     if (!CONFIG.abrirAlPasar || !MQ_RATON.matches || MQ_CHICO.matches || app.dataset.sb !== 'colapsada') return;
-    tPasar = setTimeout(() => { app.dataset.pasar = 'si'; fijarEstado('expandida', false); }, 200);
+    tPasar = setTimeout(() => { if (app.dataset.sb !== 'colapsada') return; conRaton = true; fijarEstado('encima', false); }, 200);
   });
   aside.addEventListener('mouseleave', () => {
     clearTimeout(tPasar);
-    if (app.dataset.pasar === 'si') tPasar = setTimeout(() => fijarEstado('colapsada', false), 300);
+    if (conRaton) tPasar = setTimeout(() => { if (encima()) fijarEstado('colapsada', false); }, 300);
   });
 
   /* ---- Eventos ---- */
-  btnCol.addEventListener('click', () => clearTimeout(tPasar));
-  btnCol.addEventListener('click', () => fijarEstado(app.dataset.sb === 'colapsada' ? 'expandida' : 'colapsada', true));
+  btnCol.addEventListener('click', () => { clearTimeout(tPasar); fijarEstado(app.dataset.sb === 'expandida' ? 'colapsada' : 'expandida', true); });
   btnAbr.addEventListener('click', () => abrirMovil(app.dataset.movil !== 'abierta', false));
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (app.dataset.movil === 'abierta') { abrirMovil(false, true); return; }
-    if (encima() && app.dataset.sb === 'expandida') { fijarEstado('colapsada', false); btnCol.focus(); }
+    if (encima()) { const dentro = aside.contains(document.activeElement); clearTimeout(tPasar); fijarEstado('colapsada', false); if (dentro) btnCol.focus(); }
   });
 
-  document.addEventListener('click', e => {      // modo «encima»: clic fuera la cierra
-    if (encima() && app.dataset.sb === 'expandida' && !aside.contains(e.target)) fijarEstado('colapsada', false);
+  document.addEventListener('click', e => {      // abierta por un momento: clic fuera la cierra
+    if (encima() && !aside.contains(e.target)) fijarEstado('colapsada', false);
   });
 
   window.addEventListener('hashchange', () => {
-    if (encima() && app.dataset.sb === 'expandida') fijarEstado('colapsada', false);   // al cambiar de pantalla
+    if (encima() && !conRaton) fijarEstado('colapsada', false);   // al cambiar de pantalla; con el ratón encima, espera a que salga
     pintar();
   });
 
   nav.addEventListener('click', e => {
     const b = e.target.closest('button.sb-item');
     if (b) {
-      if (app.dataset.sb === 'colapsada') fijarEstado('expandida', false);   // el submenú no cabe en el riel
+      if (app.dataset.sb === 'colapsada') fijarEstado('encima', false);   // el submenú no cabe en el riel
       const abrir = b.getAttribute('aria-expanded') !== 'true';
       b.setAttribute('aria-expanded', String(abrir));
       document.getElementById(b.getAttribute('aria-controls')).hidden = !abrir;
@@ -913,9 +908,14 @@ const CONFIG = {
     el.addEventListener('focusout', ocultarTip);
   });
 
-  const alCambiarAncho = () => { if (MQ_CHICO.matches) abrirMovil(false, false); fijarEstado(estadoPorDefecto(), false); };
-  MQ_CHICO.addEventListener('change', alCambiarAncho);
-  MQ_ANCHO.addEventListener('change', alCambiarAncho);
+  let banda = '';
+  const ancho = () => MQ_CHICO.matches ? 'chica' : amplia() ? 'amplia' : 'angosta';
+  function alCambiarAncho() {                    // solo al pasar de un ancho a otro: cambiar poco la ventana no mueve nada
+    if (ancho() === banda) return;
+    banda = ancho(); if (banda === 'chica') abrirMovil(false, false);
+    fijarEstado(estadoPorDefecto(), false);
+  }
+  window.addEventListener('resize', alCambiarAncho);
 
   /* ---- DEMO: simula lo que el servidor entrega ---- */
   document.getElementById('demo-rol').addEventListener('change', e => { SESION.rol = e.target.value; pintarCuenta(); pintar(); });
@@ -928,7 +928,7 @@ const CONFIG = {
   SESION.rol = document.getElementById('demo-rol').value;
   pintarCuenta();
   pintar();
-  fijarEstado(estadoPorDefecto(), false);
+  alCambiarAncho();
 })();
 </script>
 </body>
