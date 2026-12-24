@@ -1913,3 +1913,92 @@ test('confirmación escrita en FormKit.confirma, de tú y de usted (P240)', asyn
     await p.context().close();
   }
 });
+
+/* 1.9.5 · Las más usadas, arriba de la lista (P251). */
+const R195 = 'pruebas/paginas/correcciones-195.html';
+
+test('las más usadas van arriba de la lista con búsqueda y la lista completa sigue en su orden (P251)', async () => {
+  for (const perfil of [PERFILES.movil, PERFILES.escritorio]) {
+    const p = await abrePagina(navegador, servidor.url, R195, { contexto: perfil.contexto });
+    const campo = p.locator('[data-campo="area"]'), entrada = p.locator('#area');
+    await entrada.click();
+    const grupos = campo.getByRole('group');
+    assert.deepEqual(await grupos.evaluateAll((l) => l.map((g) => g.getAttribute('aria-label'))), ['Las más usadas', 'Toda la lista']);
+    /* De más a menos usos; con los mismos, en el orden de la lista; sin la que ya no está ni la de un solo uso. */
+    assert.deepEqual(await grupos.nth(0).getByRole('option').allTextContents(), ['Área de Prueba G', 'Área de Prueba C', 'Área de Prueba K']);
+    assert.deepEqual(await grupos.nth(1).getByRole('option').allTextContents(), 'ABCDEFGH'.split('').map((l) => `Área de Prueba ${l}`), 'la lista completa no cambia de orden ni pierde lugares');
+    assert.equal(await entrada.inputValue(), '', 'ninguna queda elegida');
+    assert.equal(await campo.locator('[aria-selected="true"]').count(), 0);
+    await p.waitForFunction(() => [...document.querySelectorAll('[aria-live]')].some((e) => e.textContent.includes('8 resultados disponibles. Al inicio: Las más usadas.')));
+    const ids = await campo.getByRole('option').evaluateAll((l) => l.map((o) => o.id));
+    assert.equal(new Set(ids).size, ids.length, 'los identificadores no se repiten');
+    await p.addScriptTag({ path: resolve(RAIZ, 'vendor/axe-core/axe.min.js') });
+    assert.deepEqual(await p.evaluate(async () => (await window.axe.run(document.querySelector('[data-campo="area"]'))).violations.map((v) => v.id)), [], 'axe-core con la lista abierta');
+    /* Al escribir, sólo los resultados. */
+    await entrada.fill('prueba c');
+    assert.equal(await grupos.count(), 0);
+    assert.deepEqual(await campo.getByRole('option').allTextContents(), ['Área de Prueba C']);
+    /* Con el teclado, la segunda del grupo; viaja una sola vez, con su clave. */
+    await entrada.fill('');
+    await entrada.press('ArrowDown'); await entrada.press('ArrowDown');
+    assert.equal(await campo.locator('[aria-selected="true"]').textContent(), 'Área de Prueba C');
+    await entrada.press('Enter');
+    assert.equal(await entrada.inputValue(), 'Área de Prueba C');
+    /* Con el ratón o el dedo, una de la lista completa. */
+    await entrada.fill('');
+    await grupos.nth(1).getByRole('option', { name: 'Área de Prueba B' }).click();
+    assert.equal(await entrada.inputValue(), 'Área de Prueba B');
+    await p.getByRole('button', { name: 'Registrar' }).click();
+    await p.waitForFunction(() => window.envios === 1);
+    const enviado = await p.evaluate(() => window.ultimo);
+    assert.equal(enviado.claves.area, 'AP2');
+    assert.ok(!JSON.stringify(enviado).includes('AP7'), 'el uso no viaja en el envío');
+    assert.equal(await p.evaluate(() => Object.keys(localStorage).filter((k) => /usad/i.test(k)).length), 0, 'ni se guarda en el dispositivo');
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('las más usadas no salen donde no se activan, en listas cortas ni sin uso (P251)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R195, { contexto: PERFILES.escritorio.contexto });
+  for (const id of ['area_sin', 'corta']) {
+    await p.locator(`#${id}`).click();
+    assert.ok(await p.locator(`[data-campo="${id}"]`).getByRole('option').count() > 0);
+    assert.equal(await p.locator(`[data-campo="${id}"]`).getByRole('group').count(), 0, id);
+    await p.keyboard.press('Escape');
+  }
+  /* Una persona que empieza: la lista de siempre. El uso que llega después se ve al abrirla. */
+  await p.evaluate(() => { window.FORMKIT_MAS_USADAS = undefined; FormKit.masUsadas.recarga(); });
+  await p.locator('#area').click();
+  assert.equal(await p.getByRole('group').count(), 0);
+  assert.equal(await p.locator('optgroup').count(), 0, 'también en los select');
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { window.FORMKIT_MAS_USADAS = { area: { AP4: 2 }, mes: ['Marzo'] }; FormKit.masUsadas.recarga(); });
+  await p.locator('#area').click();
+  assert.deepEqual(await p.getByRole('group').nth(0).getByRole('option').allTextContents(), ['Área de Prueba D']);
+  assert.deepEqual(await p.locator('#mes optgroup option').allTextContents(), ['Marzo']);
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('las más usadas en un select y en una cascada: no eligen nada y siguen ahí al cambiar la lista (P251)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R195, { contexto: PERFILES.escritorio.contexto });
+  const ve = (id) => p.locator(`#${id}`).evaluate((s) => ({ valor: s.value, primera: s.options[0].value, grupo: [...s.querySelectorAll('optgroup')].map((g) => [g.label, [...g.children].map((o) => o.textContent)]), resto: [...s.children].filter((x) => x.tagName === 'OPTION').map((o) => o.textContent) }));
+  assert.deepEqual(await ve('mes'), { valor: '', primera: '', grupo: [['Los más usados', ['Diciembre', 'Enero']]], resto: ['Elige uno', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Diciembre'] });
+  const antes = await ve('alcaldia');
+  assert.equal(antes.valor, '');
+  assert.deepEqual(antes.grupo, [['Las más usadas', ['Iztapalapa', 'Tlalpan']]]);
+  assert.equal(antes.resto.length, 7, 'las seis alcaldías de ejemplo siguen en su orden');
+  /* Al elegir, la cascada rehace la lista: el grupo sigue, una sola vez, y lo elegido no cambia. */
+  for (const a of ['Tlalpan', 'Coyoacán']) {
+    await p.selectOption('#alcaldia', a);
+    await p.waitForTimeout(50);
+    const ya = await ve('alcaldia');
+    assert.equal(ya.valor, a);
+    assert.deepEqual(ya.grupo, antes.grupo);
+    assert.deepEqual(ya.resto, antes.resto);
+    assert.equal(await p.locator('#colonia').isEnabled(), true);
+  }
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});

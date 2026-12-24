@@ -1,7 +1,7 @@
 /* GENERADO: núcleo + todos los módulos. Para copiar sólo lo que se usa, toma los archivos de codigo/. */
 /* ===== codigo/css/tokens.css ===== */
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.4
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.5
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -2534,3 +2534,18 @@ td[data-etiqueta-oculta] > .tabla-valor{grid-column:1 / -1}
 @supports (grid-template-rows: subgrid){
   :where(.fila,.fila-3,.fila-2-1) .sugerencia-nota{grid-row:4}
 }
+
+
+/* ===== codigo/modulos/mas-usadas/mas-usadas.css ===== */
+/* =========================================================
+   mas-usadas.css · Módulo «mas-usadas» · nivel OPCIONAL
+   Los dos grupos de la lista con búsqueda: «Las más usadas» y «Toda la lista».
+   En un <select> los pinta el sistema (optgroup).
+   Depende de: nucleo.css y combo.css. Bloques: componentes.
+   ========================================================= */
+
+/* @bloque componentes */
+
+.combo-grupo-titulo{display:block;padding:var(--e-2) var(--e-3);font-size:var(--t-sm);font-weight:var(--peso-semi);color:var(--gris)}
+.combo-grupo + .combo-grupo{border-top:var(--b-1) solid var(--borde)}
+.combo-grupo-lista{padding:0;margin:0;list-style:none}

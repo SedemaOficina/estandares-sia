@@ -193,6 +193,15 @@ En las dos, el botón queda en `aria-disabled` hasta que la palabra coincide (mi
 
 **Dato sugerido (1.9.3, P236).** Lo que el sistema llena por su cuenta se marca con el módulo `sugerencia`: `data-sugerencia="motivo"` en el `[data-campo]` cuando el valor llega puesto desde el servidor, o `FormKit.sugiere('campo', 'motivo', valor)` desde la página (el valor es opcional). El campo recibe `data-sugerido`, el control se ve en azul punteado y debajo aparece `<p class="sugerencia-nota"><strong>Sugerencia: revísala.</strong> motivo</p>`, enlazada al control con `aria-describedby`. Al cambiar el dato se quita sola y dispara `formkit:sugerencia-quitada`; `FormKit.sugerido('campo')` dice si sigue, y `FormKit.quitaSugerencia('campo')` la quita. En un renglón, la nota ocupa la cuarta fila de la subrejilla (etiqueta, ayuda, control, sugerencia, error).
 
+**Las más usadas (1.9.5, P251).** `data-mas-usadas` en el `[data-campo]` de un combo o de un `<select>`, y el uso de esa persona en la página:
+
+```html
+<div class="campo" data-campo="area" data-mas-usadas data-requerido>…</div>
+<script>window.FORMKIT_MAS_USADAS = { area: { 'DGA': 14, 'DGB': 6 } };</script>
+```
+
+La clave es el nombre del campo; el valor, cuántas veces eligió cada opción (por su clave o por su nombre) o un arreglo ya ordenado. Una opción que ya no está en la lista se omite. Con texto, el atributo cambia el nombre del grupo: `data-mas-usadas="Los más usados"`. El sistema cuenta el uso, por persona, de lo que ya tiene guardado: no hace falta un registro aparte. Si llega después de cargar la página, `FormKit.masUsadas.recarga()`. Límites en `masUsadas` (docs/05).
+
 **Hora de una lista (1.9.3, P237).** `<select class="control select" data-hora-cada="15" data-hora-desde="08:00" data-hora-hasta="20:00"></select>` dentro de un `.fecha-grupo`, en un campo con `data-formato="hora"`: el módulo `fecha` pone «Elige la hora» y las horas; «Ahora» elige la más cercana y, fuera del horario, lo dice (`horaFueraDeLista`). `esquema-desde-html` calcula las mismas horas (`horasCada` de `validaciones.config.js`) para que el servidor las admita.
 
 **Renglón de fecha y hora (1.9.3, P235).** El control y su «Hoy» o «Ahora» comparten renglón mientras quepan en el espacio del campo (`--ancho-fecha-min`), y un `.fila` o `.fila-3` con fechas pone sus campos lado a lado sólo si a cada uno le caben (`--ancho-fila-fecha-min`). Se decide por el ancho del formulario, no por el de la ventana: con el visor abierto o dentro de un recuadro, nada se sale.

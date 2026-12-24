@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-muestras>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas de la versión 1.9.5</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../codigo/css/tokens.css">
+<link rel="stylesheet" href="../../codigo/css/base.css">
+<link rel="stylesheet" href="../../codigo/css/nucleo.css">
+<link rel="stylesheet" href="../../codigo/modulos/combo/combo.css">
+<link rel="stylesheet" href="../../codigo/modulos/cascadas/cascadas.css">
+<link rel="stylesheet" href="../../codigo/modulos/mas-usadas/mas-usadas.css">
+</head>
+<body>
+<main class="pagina" id="contenido">
+  <h1 class="titulo-pagina">Pruebas de la versión 1.9.5</h1>
+  <!-- Página solo para pruebas automáticas: las más usadas arriba de la lista (P251). Datos ficticios. -->
+  <form id="formulario" class="tarjeta" data-formkit action="../../api/prueba-195" method="post">
+    <div class="campo" data-campo="area" data-mas-usadas data-requerido data-uso="Prueba.">
+      <label class="etiqueta" for="area">Área</label>
+      <div class="combo" data-combo data-catalogo="areas"><input class="control" id="area" name="area" type="text" autocomplete="off"><ul class="combo-lista" hidden></ul></div>
+    </div>
+    <div class="campo" data-campo="area_sin" data-uso="Prueba.">
+      <label class="etiqueta" for="area_sin">Área, sin activar las más usadas</label>
+      <div class="combo" data-combo data-catalogo="areas"><input class="control" id="area_sin" name="area_sin" type="text" autocomplete="off"><ul class="combo-lista" hidden></ul></div>
+    </div>
+    <div class="campo" data-campo="corta" data-mas-usadas data-uso="Prueba.">
+      <label class="etiqueta" for="corta">Lista corta</label>
+      <div class="combo" data-combo data-catalogo="cortas"><input class="control" id="corta" name="corta" type="text" autocomplete="off"><ul class="combo-lista" hidden></ul></div>
+    </div>
+    <div class="campo" data-campo="mes" data-mas-usadas="Los más usados" data-uso="Prueba.">
+      <label class="etiqueta" for="mes">Mes</label>
+      <select class="control select" id="mes" name="mes"><option value="">Elige uno</option><option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option><option>Mayo</option><option>Junio</option><option>Diciembre</option></select>
+    </div>
+    <div data-cascada data-catalogo="cdmx">
+      <div class="campo" data-campo="alcaldia" data-mas-usadas data-uso="Prueba.">
+        <label class="etiqueta" for="alcaldia">Alcaldía</label>
+        <div class="select"><select class="control control-select" id="alcaldia" name="alcaldia" data-nivel="alcaldia" autocomplete="off"><option value="">Elige una opción</option></select></div>
+      </div>
+      <div class="campo" data-campo="colonia" data-uso="Prueba.">
+        <label class="etiqueta" for="colonia">Colonia</label>
+        <div class="select"><select class="control control-select" id="colonia" name="colonia" data-nivel="colonia" autocomplete="off" disabled><option value="">Elige una opción</option></select></div>
+      </div>
+    </div>
+    <div class="acciones">
+      <button type="submit" class="btn btn-primario" data-accion="enviar">Registrar</button>
+    </div>
+  </form>
+</main>
+<script src="correcciones-195-config.js"></script>
+<script src="../../codigo/catalogos/cdmx-ejemplo.js"></script>
+<script src="../../codigo/js/validaciones.config.js"></script>
+<script src="../../codigo/js/iconos.js"></script>
+<script src="../../codigo/js/formkit.core.js"></script>
+<script src="../../codigo/modulos/combo/combo.js"></script>
+<script src="../../codigo/modulos/cascadas/cascadas.js"></script>
+<script src="../../codigo/modulos/mas-usadas/mas-usadas.js"></script>
+</body>
+</html>

@@ -85,7 +85,7 @@ posiciones.forEach((p, i) => {
   if (principal.a['data-legible'] !== undefined) atr.legible = true;
   /* data-no-futura: el máximo es «hoy» en el momento de validar; el servidor lo resuelve. */
   if (d['data-no-futura'] !== undefined) atr.max = 'hoy';
-  for (const [k, v] of Object.entries(d)) if (k.startsWith('data-') && !['data-campo', 'data-si', 'data-formato', 'data-requerido', 'data-cruzada', 'data-cruzada-campos', 'data-cruzada-nivel', 'data-uso', 'data-finalidad', 'data-sensible', 'data-sugerencia'].includes(k)) atr[k.replace(/^data-/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = v;
+  for (const [k, v] of Object.entries(d)) if (k.startsWith('data-') && !['data-campo', 'data-si', 'data-formato', 'data-requerido', 'data-cruzada', 'data-cruzada-campos', 'data-cruzada-nivel', 'data-uso', 'data-finalidad', 'data-sensible', 'data-sugerencia', 'data-mas-usadas'].includes(k)) atr[k.replace(/^data-/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = v;
   const campo = {
     etiqueta: (etiqueta || p.nombre).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
     tipo,

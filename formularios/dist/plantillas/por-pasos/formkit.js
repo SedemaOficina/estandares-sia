@@ -471,7 +471,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.9.4',
+    version: '1.9.5',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -489,6 +489,7 @@
     acuse: { horasVisible: 24 },
     anuncios: { retardoMs: 50 },
     combo: { maxResultados: 8 },
+    masUsadas: { max: 3, minUsos: 2, minOpciones: 8 },
     chips: { max: 5, clave: 'sia-chips' },
     visor: { pdfjs: '', fijoDesde: '(min-width: 1024px)', retardoMs: 250 },
     ocr: { tesseract: '', nucleo: '', idiomas: '', idioma: 'spa', ppp: 300 },
@@ -643,6 +644,9 @@
       comboNinguno: 'Sin resultados para «{texto}».',
       comboLibre: 'No está en la lista: se guarda como lo escribiste.',
       comboUsar: 'Usar «{texto}» (no está en la lista)',
+      masUsadas: 'Las más usadas',
+      masUsadasTodas: 'Toda la lista',
+      masUsadasAnuncio: 'Al inicio: {grupo}.',
       comboSinLista: 'La lista no cargó: escribe el nombre como lo conoces. Se revisará al recibir tu envío.',
       tablaOrdenada: 'Ordenado por {columna}, {sentido}.',
       tablaAscendente: 'ascendente',
@@ -1975,6 +1979,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           cierra(); limpia(n); programaBorrador();
           entrada.dispatchEvent(new Event('change', { bubbles: true }));
         }
+        function grupo(nombre) {
+          const g = document.createElement('li'); g.className = 'combo-grupo'; g.setAttribute('role', 'presentation');
+          const t = document.createElement('span'); t.className = 'combo-grupo-titulo'; t.setAttribute('aria-hidden', 'true'); t.textContent = nombre;
+          const dentro = document.createElement('ul'); dentro.className = 'combo-grupo-lista'; dentro.setAttribute('role', 'group'); dentro.setAttribute('aria-label', nombre);
+          g.append(t, dentro); lista.appendChild(g);
+          return dentro;
+        }
         function pinta() {
           revisa();
           const libre = esLibre();
@@ -1982,7 +1993,12 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           visibles = opciones.filter((o) => normalizaBusqueda(o.nombre).includes(q)).slice(0, cfg.combo.maxResultados);
           const escrito = entrada.value.trim();
           if (libre && q && !visibles.some((o) => normalizaBusqueda(o.nombre) === q)) visibles.push({ nombre: escrito, usar: true });
+          const usadas = q || !FormKit.masUsadas ? [] : FormKit.masUsadas.de(campo, opciones);
+          const total = visibles.length;
+          visibles = [...usadas, ...visibles];
           lista.textContent = '';
+          const arriba = usadas.length ? grupo(FormKit.masUsadas.titulo(campo)) : lista;
+          const abajo = usadas.length ? grupo(M.masUsadasTodas) : lista;
           visibles.forEach((o, i) => {
             const li = document.createElement('li');
             li.className = 'combo-opcion';
@@ -1992,7 +2008,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
             if (o.usar) li.classList.add('combo-usar');
             const nom = document.createElement('span'); nom.className = 'combo-nombre'; nom.textContent = o.usar ? plantilla(M.comboUsar, { texto: o.nombre }) : o.nombre; li.appendChild(nom);
             if (o.detalle) { const d = document.createElement('span'); d.className = 'combo-detalle'; d.textContent = o.detalle; li.appendChild(d); }
-            lista.appendChild(li);
+            (i < usadas.length ? arriba : abajo).appendChild(li);
           });
           if (!visibles.length) {
             const v = document.createElement('li');
@@ -2004,7 +2020,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           lista.hidden = false;
           entrada.setAttribute('aria-expanded', 'true');
           marcaActiva(-1);
-          anuncia(visibles.length === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : visibles.length === 1 ? M.comboUno : plantilla(M.comboVarios, { n: visibles.length }));
+          const cuantos = total === 0 ? plantilla(M.comboNinguno, { texto: entrada.value }) : total === 1 ? M.comboUno : plantilla(M.comboVarios, { n: total });
+          anuncia(usadas.length ? `${cuantos} ${plantilla(M.masUsadasAnuncio, { grupo: FormKit.masUsadas.titulo(campo) })}` : cuantos);
         }
         entrada.addEventListener('input', () => { if (document.activeElement === entrada) pinta(); });
         entrada.addEventListener('click', () => { if (lista.hidden) pinta(); });

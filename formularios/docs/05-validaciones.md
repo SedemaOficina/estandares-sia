@@ -101,6 +101,7 @@ Los 274 mensajes del núcleo viven en `mensajes` dentro de `validaciones.config.
 | `envio.timeoutMs` | 15 000 | Plazo del envío. |
 | `acuse.horasVisible` | 24 | Horas en que el acuse (folio y fecha, sin datos de la persona) se vuelve a mostrar si la persona recarga la página. |
 | `combo.maxResultados` | 8 | Opciones visibles en el combo. |
+| `masUsadas` | 3, 2, 8 | Cuántas opciones van arriba (`max`), desde cuántos usos cuenta una (`minUsos`) y cuántas opciones debe tener la lista (`minOpciones`). |
 | `cruzadas` | las de la sección 3 | Cruzadas propias del formulario. |
 | `limitesSegun` | vacío | Funciones `(datos) => número` para `data-min-segun`/`data-max-segun`. |
 | `chips` | 5, `sia-chips` | Máximo de chips del historial y clave del almacén local (la lista fija no guarda nada). |
