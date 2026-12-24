@@ -1,0 +1,337 @@
+{
+ "proyecto/ficha": {
+  "nombre": "Control del préstamo de salas",
+  "frase": "Ejemplo con datos ficticios. El formulario ya funciona; falta definir quién autoriza las salas grandes para empezar la prueba.",
+  "tamano": "grande",
+  "color": "",
+  "dueno": "DUENO",
+  "en": "2026-12-24T16:30:00Z",
+  "personas": [
+   {
+    "id": "dueno",
+    "nombre": "Dueño del proyecto",
+    "uid": "DUENO"
+   },
+   {
+    "id": "ana",
+    "nombre": "Ana",
+    "uid": "EJEMPLO_ANA"
+   },
+   {
+    "id": "administracion",
+    "nombre": "Administración",
+    "uid": ""
+   }
+  ],
+  "sigue": [
+   {
+    "t": "Decidir quién autoriza las salas grandes",
+    "quien": "Dueño del proyecto"
+   },
+   {
+    "t": "Corregir el aviso de cancelación",
+    "quien": "Claude, cuando se autorice"
+   },
+   {
+    "t": "Confirmar el horario de limpieza",
+    "quien": "Administración"
+   }
+  ],
+  "etapas": [
+   {
+    "nombre": "Reglas",
+    "estado": "hecha",
+    "salida": [
+     {
+      "t": "Pasos del trámite escritos",
+      "hecho": true
+     },
+     {
+      "t": "Horarios confirmados",
+      "hecho": true
+     }
+    ]
+   },
+   {
+    "nombre": "Formulario",
+    "estado": "curso",
+    "salida": [
+     {
+      "t": "Solicitud y calendario",
+      "hecho": true
+     },
+     {
+      "t": "Aviso por correo",
+      "hecho": true
+     },
+     {
+      "t": "Autorización de salas grandes",
+      "hecho": false
+     }
+    ]
+   },
+   {
+    "nombre": "Prueba",
+    "estado": "espera",
+    "salida": [
+     {
+      "t": "Diez préstamos reales",
+      "hecho": false
+     },
+     {
+      "t": "Correcciones aplicadas",
+      "hecho": false
+     }
+    ]
+   }
+  ],
+  "documentos": [
+   {
+    "t": "Proceso del préstamo de salas",
+    "url": "https://example.com/proceso",
+    "para": "los pasos completos y sus excepciones"
+   },
+   {
+    "t": "Reglas del sistema",
+    "url": "https://example.com/reglas",
+    "para": "las reglas ya validadas"
+   }
+  ]
+ },
+ "proyecto/mapa": {
+  "fuente": "Proceso del préstamo de salas",
+  "enlace": "https://example.com/proceso",
+  "fecha": "2026-12-22",
+  "valido": "",
+  "en": "2026-12-22T18:00:00Z",
+  "etapas": [
+   "Solicitud",
+   "Autorización",
+   "Uso",
+   "Cierre"
+  ],
+  "quienes": [
+   "Solicitante",
+   "Administración",
+   "Sistema"
+  ],
+  "pasos": [
+   {
+    "n": "1",
+    "t": "Pide la sala con fecha, hora y número de personas",
+    "quien": "Solicitante",
+    "etapa": "Solicitud"
+   },
+   {
+    "n": "2",
+    "t": "Revisa que la sala esté libre y la aparta",
+    "quien": "Sistema",
+    "etapa": "Solicitud",
+    "plazo": "al momento",
+    "auto": true
+   },
+   {
+    "n": "3",
+    "t": "Autoriza o rechaza con motivo",
+    "quien": "Administración",
+    "etapa": "Autorización",
+    "plazo": "1 día hábil"
+   },
+   {
+    "n": "4",
+    "t": "Avisa el resultado por correo",
+    "quien": "Sistema",
+    "etapa": "Autorización",
+    "plazo": "al momento",
+    "auto": true
+   },
+   {
+    "n": "5",
+    "t": "Usa la sala y reporta fallas",
+    "quien": "Solicitante",
+    "etapa": "Uso"
+   },
+   {
+    "n": "6",
+    "t": "Revisa la sala y cierra el préstamo",
+    "quien": "Administración",
+    "etapa": "Cierre",
+    "plazo": "el mismo día"
+   }
+  ]
+ },
+ "preguntas/P-01": {
+  "orden": 1,
+  "para": "dueno",
+  "tema": "Autorización",
+  "p": "¿Quién autoriza las salas de más de 30 personas?",
+  "porque": "Hoy lo hace quien esté disponible y a veces se autoriza dos veces.",
+  "recomendacion": "Una sola persona de Administración, con una suplente.",
+  "detiene": "la prueba",
+  "detalle": "En los últimos tres meses hubo cuatro salas asignadas a dos grupos. Con una sola persona responsable, el sistema avisa a quién le toca y a su suplente si pasan cuatro horas.",
+  "estado": "abierta",
+  "en": "2026-12-23T17:00:00Z"
+ },
+ "preguntas/P-02": {
+  "orden": 2,
+  "para": "ana",
+  "tema": "Avisos",
+  "p": "¿El aviso de cancelación dice todo lo que necesita quien pidió la sala?",
+  "porque": "Es el mensaje que más dudas genera.",
+  "recomendacion": "Agregar cómo pedir otra fecha.",
+  "detiene": "",
+  "detalle": "",
+  "estado": "abierta",
+  "en": "2026-12-23T17:00:00Z"
+ },
+ "preguntas/P-03": {
+  "orden": 3,
+  "para": "ana",
+  "tema": "Calendario",
+  "p": "¿Qué días no se prestan las salas?",
+  "porque": "El calendario debe bloquearlos.",
+  "recomendacion": "Bloquear los días inhábiles y el último viernes de cada mes.",
+  "detiene": "",
+  "detalle": "",
+  "estado": "abierta",
+  "en": "2026-12-23T17:00:00Z"
+ },
+ "preguntas/P-04": {
+  "orden": 4,
+  "para": "administracion",
+  "tema": "Uso",
+  "p": "¿A qué hora se limpia cada sala?",
+  "porque": "No debe haber préstamos en ese horario.",
+  "recomendacion": "Bloquear 30 minutos después de cada préstamo.",
+  "detiene": "el calendario",
+  "detalle": "",
+  "estado": "abierta",
+  "en": "2026-12-23T17:00:00Z"
+ },
+ "preguntas/P-05": {
+  "orden": 5,
+  "para": "dueno",
+  "tema": "Mejora",
+  "p": "¿Conviene mostrar fotografías de las salas?",
+  "porque": "Ayuda a elegir, pero hay que tomarlas y mantenerlas al día.",
+  "recomendacion": "Dejarlo para después de la prueba.",
+  "detiene": "",
+  "detalle": "",
+  "estado": "despues",
+  "en": "2026-12-23T17:00:00Z"
+ },
+ "preguntas/P-06": {
+  "orden": 6,
+  "para": "dueno",
+  "tema": "Avisos",
+  "p": "¿El aviso se manda también a quien coordina el área?",
+  "porque": "Se decidió el 21/12/2026.",
+  "recomendacion": "No, solo a quien pidió la sala.",
+  "detiene": "",
+  "detalle": "",
+  "estado": "cerrada",
+  "en": "2026-12-21T17:00:00Z"
+ },
+ "respuestas/EJEMPLO_ANA": {
+  "items": {
+   "P-02": {
+    "op": "otra",
+    "nota": "Falta decir por qué se canceló. También pondría el teléfono de Administración.",
+    "en": "2026-12-24T15:10:00Z"
+   },
+   "P-06": {
+    "op": "acuerdo",
+    "nota": "",
+    "en": "2026-12-21T16:00:00Z"
+   }
+  },
+  "notas": {
+   "N-1": {
+    "sobre": "Paso 6: Revisa la sala y cierra el préstamo",
+    "nota": "El cierre casi siempre se hace al día siguiente, no el mismo día.",
+    "en": "2026-12-24T15:20:00Z"
+   }
+  }
+ },
+ "revision/EJEMPLO_ANA~P-02": {
+  "estado": "revisar",
+  "sobre": "2026-12-24T15:10:00Z",
+  "propuesta": "Agregar al aviso el motivo de la cancelación y el teléfono de Administración.",
+  "motivo": "",
+  "en": "2026-12-24T16:00:00Z"
+ },
+ "revision/EJEMPLO_ANA~P-06": {
+  "estado": "aplicada",
+  "sobre": "2026-12-21T16:00:00Z",
+  "propuesta": "",
+  "motivo": "",
+  "enlace": "https://example.com/cambio-12",
+  "en": "2026-12-21T19:00:00Z"
+ },
+ "decisiones/P-06": {
+  "t": "El aviso se manda solo a quien pidió la sala",
+  "fecha": "2026-12-21",
+  "motivo": "Evita correos que nadie necesita",
+  "donde": "Aviso por correo",
+  "en": "2026-12-21T19:00:00Z",
+  "uid": "DUENO",
+  "aporto": "EJEMPLO_ANA",
+  "enlace": "https://example.com/cambio-12"
+ },
+ "decisiones/D-01": {
+  "t": "El préstamo mínimo es de 30 minutos",
+  "fecha": "2026-12-18",
+  "motivo": "Coincide con el horario actual",
+  "donde": "Formulario de solicitud",
+  "en": "2026-12-18T19:00:00Z",
+  "uid": "DUENO"
+ },
+ "decisiones/D-02": {
+  "t": "Los rechazos llevan motivo",
+  "fecha": "2026-12-19",
+  "motivo": "Quien pidió la sala puede corregir su solicitud",
+  "donde": "Pantalla de autorización",
+  "en": "2026-12-19T19:00:00Z",
+  "uid": "DUENO"
+ },
+ "decisiones/D-03": {
+  "t": "Una solicitud aparta la sala por 24 horas",
+  "fecha": "2026-12-20",
+  "motivo": "Da tiempo de autorizarla sin perderla",
+  "donde": "Calendario",
+  "en": "2026-12-20T19:00:00Z",
+  "uid": "DUENO"
+ },
+ "decisiones/D-04": {
+  "t": "Las fallas se reportan desde el mismo préstamo",
+  "fecha": "2026-12-22",
+  "motivo": "Así se sabe en qué sala y cuándo pasó",
+  "donde": "Pantalla de uso",
+  "en": "2026-12-22T19:00:00Z",
+  "uid": "DUENO"
+ },
+ "decisiones/D-05": {
+  "t": "El calendario muestra solo la semana en curso",
+  "fecha": "2026-12-23",
+  "motivo": "Con el mes completo no se leía en el teléfono",
+  "donde": "Calendario",
+  "en": "2026-12-23T19:00:00Z",
+  "uid": "DUENO"
+ },
+ "reglas/R-01": {
+  "orden": 1,
+  "tema": "Solicitud",
+  "regla": "Una persona puede tener hasta tres solicitudes abiertas.",
+  "fuente": "Reglas del sistema",
+  "enlace": "https://example.com/reglas",
+  "en": "2026-12-22T17:00:00Z"
+ },
+ "reglas/R-02": {
+  "orden": 2,
+  "tema": "Cancelación",
+  "regla": "Se puede cancelar hasta dos horas antes sin dar motivo.",
+  "fuente": "Reglas del sistema",
+  "enlace": "https://example.com/reglas",
+  "en": "2026-12-22T17:00:00Z"
+ }
+}
