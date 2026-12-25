@@ -54,6 +54,9 @@ console.log(`${faltan.length ? '✗' : '✓'} Portada: archivos${faltan.length ?
 corre('Portada: sintaxis del guion', '.', ['--check', 'guia-visual/portada.js']);
 corre('Pendientes: sintaxis de la lista', '.', ['--check', 'guia-visual/pendientes.js']);
 
+console.log('— Menú de pruebas (sin pruebas en navegador) —');
+for (const f of ['menu-de-pruebas.js', 'ejemplo/sistema.js', 'ejemplo/pruebas.config.js']) corre(`Menú de pruebas: sintaxis de ${f}`, 'menu-de-pruebas', ['--check', f]);
+
 console.log('— Repositorio público —');
 corre('Secretos y archivos que no deben subir', '.', ['herramientas/secretos.mjs']);
 
