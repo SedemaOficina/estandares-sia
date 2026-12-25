@@ -477,7 +477,7 @@
         "js": "codigo/modulos/modal/modal.js"
       },
       "tamano": {
-        "css": 3146,
+        "css": 3169,
         "js": 14804
       }
     },
@@ -1095,5 +1095,5 @@
       }
     }
   ],
-  "generado": "2026-12-25T17:59:59.479Z"
+  "generado": "2026-12-25T18:17:13.343Z"
 }

@@ -12,7 +12,9 @@
 
 **Para actualizar.** `pasos.css` y `pasos.js` van juntos. Los mensajes `pasoHecho` y `pasoError` cambian a «Hecho» y «Con errores»; son nuevos `pasoActual` y `pasoPendiente`. Quien pinte la barra con su propio código agrega `<span class="pasos-estado">` dentro de `.pasos-etq`.
 
-**Pruebas.** Un caso nuevo en `07-correcciones`, con sus dos mutaciones.
+**El aviso de privacidad ya no se desplaza de lado en teléfono (P254).** Un correo o una dirección web larga ensanchaba la ventana, que desde la 1.9.6 es más angosta. `.priv-parrafo` parte ahora esas palabras. Lo encontró la revisión del formulario de denuncias.
+
+**Pruebas.** Dos casos nuevos en `07-correcciones`, con sus tres mutaciones.
 
 ## 1.9.6 · 2026-12-25
 

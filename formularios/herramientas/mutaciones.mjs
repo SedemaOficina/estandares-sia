@@ -107,7 +107,8 @@ export const MUTACIONES = [
   { id: '1.9.6 vista', que: 'Un aviso fuera de la pantalla se queda donde nadie lo ve (P252)', archivo: 'codigo/js/formkit.core.js', de: "e.scrollIntoView({ block: 'center' });", a: '', prueba: [P07, 'P252'] },
   { id: '1.9.6 llega', que: 'El aviso que llega solo deja de quedar fijo arriba (P252)', archivo: 'codigo/css/nucleo.css', de: '.aviso-llega{position:sticky;', a: '.aviso-llega{', prueba: [P07, 'P252'] },
   { id: '1.9.7 palabra', que: 'El paso deja de decir su estado con palabras (P253)', archivo: 'codigo/modulos/pasos/pasos.js', de: "$('.pasos-estado', b).textContent = estado;", a: '', prueba: [P07, 'P253'] },
-  { id: '1.9.7 linea', que: 'La línea que sale de un paso hecho deja de pintarse (P253)', archivo: 'codigo/modulos/pasos/pasos.css', de: '.pasos-item:has([data-hecho]) + .pasos-item::before{background:var(--ok)}', a: '', prueba: [P07, 'P253'] }
+  { id: '1.9.7 linea', que: 'La línea que sale de un paso hecho deja de pintarse (P253)', archivo: 'codigo/modulos/pasos/pasos.css', de: '.pasos-item:has([data-hecho]) + .pasos-item::before{background:var(--ok)}', a: '', prueba: [P07, 'P253'] },
+  { id: '1.9.7 aviso', que: 'Un correo largo vuelve a ensanchar el aviso de privacidad (P254)', archivo: 'codigo/modulos/modal/modal.css', de: 'font-size:var(--t-md);overflow-wrap:anywhere}', a: 'font-size:var(--t-md)}', prueba: [P07, 'P254'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

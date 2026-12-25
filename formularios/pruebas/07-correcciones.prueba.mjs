@@ -2105,3 +2105,15 @@ test('cada paso dice su estado con palabra, icono y color, y la línea hecha se 
     await p.context().close();
   }
 });
+
+test('un correo largo no ensancha el aviso de privacidad en teléfono (P254)', async () => {
+  const p = await abrePlantilla(navegador, servidor.url, { contexto: { viewport: { width: 320, height: 700 } } });
+  const sobra = await p.evaluate(() => {
+    const d = document.querySelector('#dialogo-privacidad');
+    d.querySelector('.priv-parrafo').textContent = 'Escribe a unidad.de.transparencia.de.ejemplo@dependencia.ejemplo.local para ejercer tus derechos.';
+    d.showModal();
+    return d.scrollWidth - d.clientWidth;
+  });
+  assert.ok(sobra <= 0, `la ventana no se desplaza de lado: sobran ${sobra} px`);
+  await p.context().close();
+});
