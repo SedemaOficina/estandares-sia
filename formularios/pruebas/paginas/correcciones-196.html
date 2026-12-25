@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-muestras>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas de la versión 1.9.6</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../codigo/css/tokens.css">
+<link rel="stylesheet" href="../../codigo/css/base.css">
+<link rel="stylesheet" href="../../codigo/css/nucleo.css">
+<link rel="stylesheet" href="../../codigo/modulos/modal/modal.css">
+</head>
+<body>
+<main class="pagina" id="contenido">
+  <h1 class="titulo-pagina">Pruebas de la versión 1.9.6</h1>
+  <!-- Página solo para pruebas automáticas: un aviso siempre se ve (P252). Datos ficticios. -->
+  <form id="formulario" class="tarjeta" data-formkit action="../../api/prueba-196" method="post">
+    <div class="campo" data-campo="dato_1" data-uso="Prueba."><label class="etiqueta" for="dato_1">Dato 1</label><input class="control" id="dato_1" name="dato_1" type="text" autocomplete="off"></div>
+    <div class="campo" data-campo="texto_1" data-uso="Prueba."><label class="etiqueta" for="texto_1">Texto 1</label><textarea class="control control-texto" id="texto_1" name="texto_1" rows="14"></textarea></div>
+    <div class="campo" data-campo="texto_2" data-uso="Prueba."><label class="etiqueta" for="texto_2">Texto 2</label><textarea class="control control-texto" id="texto_2" name="texto_2" rows="14"></textarea></div>
+    <div class="campo" data-campo="dato_2" data-uso="Prueba."><label class="etiqueta" for="dato_2">Dato 2</label><input class="control" id="dato_2" name="dato_2" type="text" autocomplete="off"></div>
+    <div class="campo" data-campo="texto_3" data-uso="Prueba."><label class="etiqueta" for="texto_3">Texto 3</label><textarea class="control control-texto" id="texto_3" name="texto_3" rows="14"></textarea></div>
+    <p class="aviso" id="nota" hidden><span class="aviso-texto"></span></p>
+    <div id="lugar"></div>
+    <div class="acciones"><button type="submit" class="btn btn-primario" data-accion="enviar">Registrar</button></div>
+  </form>
+</main>
+<script src="../../codigo/js/validaciones.config.js"></script>
+<script src="../../codigo/js/iconos.js"></script>
+<script src="../../codigo/js/formkit.core.js"></script>
+<script src="../../codigo/modulos/modal/modal.js"></script>
+</body>
+</html>

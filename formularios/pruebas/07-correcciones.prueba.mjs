@@ -2002,3 +2002,74 @@ test('las más usadas en un select y en una cascada: no eligen nada y siguen ah�
   assert.deepEqual(p.registro, [], 'consola limpia');
   await p.context().close();
 });
+
+/* 1.9.6 · Un aviso siempre se ve (P252). */
+const R196 = 'pruebas/paginas/correcciones-196.html';
+const PERFILES_196 = [PERFILES.movil.contexto, { ...PERFILES.movil.contexto, viewport: { width: 320, height: 568 } }, PERFILES.escritorio.contexto];
+const dentro = async (l, que) => {
+  const c = await l.evaluate((e) => { const r = e.getBoundingClientRect(); return { arriba: r.top, abajo: innerHeight - r.bottom, izq: r.left, der: document.documentElement.clientWidth - r.right }; });
+  for (const [lado, v] of Object.entries(c)) assert.ok(v >= -1, `${que}: se sale por ${lado} (${Math.round(v)})`);
+  return c;
+};
+
+test('en teléfono los diálogos van al centro, no pegados al borde de abajo (P252)', async () => {
+  for (const contexto of PERFILES_196) {
+    const p = await abrePagina(navegador, servidor.url, R196, { contexto });
+    const r = p.evaluate(() => FormKit.confirma(null, { titulo: '¿Quitar el registro de prueba?', si: 'Quitar registro', peligro: true }));
+    const d = p.locator('dialog[open]');
+    await d.waitFor();
+    const c = await dentro(d, 'diálogo');
+    assert.ok(Math.abs(c.arriba - c.abajo) < 3 && Math.abs(c.izq - c.der) < 3, `al centro: ${JSON.stringify(c)}`);
+    assert.ok(c.abajo > 16, 'no toca el borde de abajo');
+    await d.locator('.dialogo-x').click();
+    assert.equal(await r, false);
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('si un aviso quedó fuera de la pantalla, la página va hasta él sin mover el foco (P252)', async () => {
+  for (const contexto of PERFILES_196) {
+    const p = await abrePagina(navegador, servidor.url, R196, { contexto });
+    for (const [que, id] of [['anuncia', '#nota'], ['aviso', '#lugar .aviso']]) {
+      await p.evaluate(() => { document.querySelector('#dato_1').focus(); scrollTo(0, 0); });
+      await p.evaluate((q) => { if (q === 'anuncia') FormKit.anuncia('Solo se admiten 3 archivos.', { visible: document.querySelector('#nota') }); else FormKit.aviso(document.querySelector('#lugar'), { tono: 'advertencia', texto: 'La descarga no terminó. Inténtalo de nuevo.' }); }, que);
+      await p.waitForTimeout(200);
+      await dentro(p.locator(id), que);
+      assert.equal(await p.evaluate(() => document.activeElement.id), 'dato_1', `${que}: el foco se queda`);
+    }
+    /* A la vista no se mueve la página. */
+    const antes = await p.evaluate(() => scrollY);
+    await p.evaluate(() => FormKit.aviso(document.querySelector('#lugar'), { tono: 'ok', texto: 'Listo.' }));
+    await p.waitForTimeout(200);
+    assert.ok(Math.abs(await p.evaluate(() => scrollY) - antes) < 40, 'si ya se ve, la página no salta');
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('el aviso que llega solo queda fijo arriba, no quita el cursor ni tapa el campo, y se puede quitar (P252)', async () => {
+  for (const contexto of PERFILES_196) {
+    const p = await abrePagina(navegador, servidor.url, R196, { contexto });
+    await p.evaluate(() => { const c = document.querySelector('#dato_2'); c.focus(); c.scrollIntoView({ block: 'start' }); });
+    await p.keyboard.type('Escribo ');
+    await p.evaluate(() => FormKit.aviso(document.querySelector('#formulario'), { tono: 'advertencia', texto: 'Este formulario está abierto en otra pestaña.', llega: true }));
+    await p.waitForTimeout(250);
+    await p.keyboard.type('sin parar');
+    const a = p.locator('.aviso-llega'), campo = p.locator('#dato_2');
+    const c = await dentro(a, 'aviso que llega');
+    assert.ok(c.arriba < 40, `va arriba: ${c.arriba}`);
+    assert.equal(await campo.inputValue(), 'Escribo sin parar', 'no quita el cursor');
+    assert.ok((await campo.boundingBox()).y >= (await a.boundingBox()).y + (await a.boundingBox()).height, 'no tapa el campo');
+    const x = a.getByRole('button', { name: 'Quitar aviso' });
+    const caja = await x.boundingBox();
+    assert.ok(caja.width >= 44 && caja.height >= 44, 'la ✕ mide 44 px');
+    await x.focus();
+    await p.keyboard.press('Enter');
+    assert.equal(await a.count(), 0);
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'dato_2', 'el foco vuelve a donde estaba');
+    assert.equal(await p.evaluate(() => document.documentElement.style.scrollPaddingTop), '');
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});

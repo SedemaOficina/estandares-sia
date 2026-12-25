@@ -60,7 +60,7 @@ Marcar cada punto con fecha, quién y resultado antes de liberar un formulario c
 
 - [ ] **Teclado**: recorrido completo sólo con Tab, flechas, Enter, espacio y Escape; el foco siempre visible; nada atrapa el foco; los diálogos lo devuelven.
 - [ ] **Lector de pantalla real**: NVDA + Firefox o Chrome en Windows; VoiceOver en iOS; TalkBack en Android. Se oyen etiquetas, obligatoriedad, ayuda, errores, pasos, anuncios de borrador y acuse.
-- [ ] **iPhone y Android reales**, con red limitada (3G simulado): teclados correctos, cámara, mapa con dos dedos, hoja inferior, sin zoom bloqueado, sin desplazamiento horizontal a 320 px ni con zoom al 400 %.
+- [ ] **iPhone y Android reales**, con red limitada (3G simulado): teclados correctos, cámara, mapa con dos dedos, diálogos al centro con el teclado abierto, sin zoom bloqueado, sin desplazamiento horizontal a 320 px ni con zoom al 400 %.
 - [ ] **Firefox y Safari**: `:has()`, `subgrid`, `<dialog>`, `inputmode`, `capture`.
 - [ ] **Alto contraste forzado** (Windows): bordes, foco y estados se conservan.
 - [ ] **Impresión** del acuse.

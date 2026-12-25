@@ -46,7 +46,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `revision` | Pantalla de revisión | RECOMENDADO | retroalimentacion | pasos | 1.9 KB | 3.2 KB |
 | `acuse` | Acuse y «qué sigue» | RECOMENDADO | retroalimentacion | copiar | 2.2 KB | 7.2 KB |
 | `resultado` | Resultado de una decisión | RECOMENDADO | retroalimentacion | — | 2.5 KB | 6.3 KB |
-| `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 3.6 KB | 14.4 KB |
+| `modal` | Diálogo y confirmación | RECOMENDADO | retroalimentacion | — | 3.1 KB | 14.5 KB |
 | `cambios` | Cambios sin guardar | RECOMENDADO | retroalimentacion | modal | 913 B | 6.3 KB |
 | `trabajando` | Aviso de operación en curso y de éxito | RECOMENDADO | retroalimentacion | — | 2.8 KB | 5.7 KB |
 | `copiar` | Copiar y compartir | RECOMENDADO | retroalimentacion | — | 542 B | 4.4 KB |
@@ -374,7 +374,7 @@ Toma la huella de un formulario de captura al abrirlo; si al cerrarlo cambió, m
 
 **Accesibilidad.** La barra tiene rol de alerta y el foco va a «Seguir editando», la salida segura; Escape, el botón de cerrar y el clic fuera de la caja llevan a la misma barra.
 
-**En teléfono.** Botones apilados a todo lo ancho dentro de la hoja inferior.
+**En teléfono.** Botones apilados a todo lo ancho dentro del diálogo.
 
 **En escritorio.** Botones en fila dentro del diálogo.
 

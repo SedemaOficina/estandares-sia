@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## 1.9.6 · 2026-12-25
+
+**Un aviso siempre se ve (P252, FRM-40).** Lo pidió la Secretaría desde SIGO: algunos avisos salían hasta abajo, sin foco, y a la mitad de un formulario podían pasar inadvertidos. **Cambia la vista de los sistemas que ya usan el estándar: en teléfono, los diálogos van al centro y no pegados al borde de abajo.**
+
+- **Diálogos al centro en teléfono** (`modal.css`), con el mismo pie fijo y la misma ✕ de siempre.
+- **La página va hasta el aviso.** `FormKit.aviso` y `FormKit.anuncia(texto, { visible })` comprueban si el aviso quedó fuera de la pantalla y, si es así, lo llevan al centro. El foco no cambia, salvo con `foco: true`.
+- **`FormKit.aviso(lugar, { llega: true })`, nuevo:** para lo que aparece solo mientras la persona escribe. Queda fijo arriba con su ✕, no quita el cursor y no tapa el campo enfocado. Lo usan ya los dos avisos de «otra pestaña» del borrador. Mensaje nuevo: `avisoQuitar`.
+
+Un sistema con avisos propios fuera del paquete debe cumplir la regla por su cuenta: FRM-40 dice cuándo mover el foco, dónde va el que llega solo y cuánto dura.
+
+**Pruebas.** Tres casos nuevos en `07-correcciones`, con sus mutaciones. Página nueva: `pruebas/paginas/correcciones-196.html`.
+
 ## 1.9.5 · 2026-12-24
 
 **«Las más usadas», arriba de una lista larga (P251, FRM-93).** Lo pidió la Secretaría desde SIGO: quien turna oficios elige casi siempre entre las mismas áreas y las buscaba cada vez. Con el módulo nuevo `mas-usadas` y `data-mas-usadas` en el campo, la lista abre con un grupo corto de lo que más elige esa persona ahí y, debajo, la lista completa en su orden de siempre. Funciona en `combo`, en un `<select>` del núcleo y en los de una cascada. Ninguna opción queda elegida; al escribir en el combo salen sólo los resultados.

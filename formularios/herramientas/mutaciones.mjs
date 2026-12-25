@@ -102,7 +102,10 @@ export const MUTACIONES = [
   { id: '1.9.5 combo', que: 'La lista con búsqueda deja de mostrar arriba las más usadas (P251)', archivo: 'codigo/modulos/combo/combo.js', de: 'visibles = [...usadas, ...visibles];', a: 'usadas.length = 0;', prueba: [P07, 'P251'] },
   { id: '1.9.5 escribir', que: 'Las más usadas estorban al buscar: salen también con algo escrito (P251)', archivo: 'codigo/modulos/combo/combo.js', de: 'const usadas = q || !FormKit.masUsadas ?', a: 'const usadas = !FormKit.masUsadas ?', prueba: [P07, 'P251'] },
   { id: '1.9.5 cascada', que: 'Al rehacerse una cascada, su lista pierde las más usadas (P251)', archivo: 'codigo/modulos/mas-usadas/mas-usadas.js', de: 'observa.observe(sel, { childList: true, subtree: true });', a: '', prueba: [P07, 'P251'] },
-  { id: '1.9.5 corta', que: 'Las más usadas salen en listas cortas, donde sobran (P251)', archivo: 'codigo/modulos/mas-usadas/mas-usadas.js', de: 'if (opciones.length < minOpciones) return [];', a: '', prueba: [P07, 'P251'] }
+  { id: '1.9.5 corta', que: 'Las más usadas salen en listas cortas, donde sobran (P251)', archivo: 'codigo/modulos/mas-usadas/mas-usadas.js', de: 'if (opciones.length < minOpciones) return [];', a: '', prueba: [P07, 'P251'] },
+  { id: '1.9.6 centro', que: 'En teléfono los diálogos vuelven a pegarse al borde de abajo (P252)', archivo: 'codigo/modulos/modal/modal.css', de: '  inset:0;\n', a: '  inset:auto 0 0 0;\n', prueba: [P07, 'P252'] },
+  { id: '1.9.6 vista', que: 'Un aviso fuera de la pantalla se queda donde nadie lo ve (P252)', archivo: 'codigo/js/formkit.core.js', de: "e.scrollIntoView({ block: 'center' });", a: '', prueba: [P07, 'P252'] },
+  { id: '1.9.6 llega', que: 'El aviso que llega solo deja de quedar fijo arriba (P252)', archivo: 'codigo/css/nucleo.css', de: '.aviso-llega{position:sticky;', a: '.aviso-llega{', prueba: [P07, 'P252'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

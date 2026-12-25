@@ -175,7 +175,7 @@ Entre niveles cambia el tamaño o el peso, nunca sólo el color. No se inventan 
 
 ## 6. Puntos de quiebre: móvil primero
 
-El CSS parte del teléfono y sólo crece. Hay tres puntos de corte, declarados en `tokens.css` y repetidos en la configuración del auditor (CSS no admite variables en `@media`): `--bp-sm` 560 px (hoja inferior → diálogo centrado; lo que en el teléfono va apilado se pone en fila: acciones del acuse, «Hoy» y atajos de fecha, copiar, barra del mapa), `--bp-md` 760 px (campos a dos columnas con subcuadrícula; tabla real; botones en fila con la acción principal a la derecha), `--bp-lg` 1024 px (visor de documentos fijo junto a lo que se revisa; índice lateral en la guía). Sólo `min-width`: el auditor rechaza `max-width`.
+El CSS parte del teléfono y sólo crece. Hay tres puntos de corte, declarados en `tokens.css` y repetidos en la configuración del auditor (CSS no admite variables en `@media`): `--bp-sm` 560 px (lo que en el teléfono va apilado se pone en fila: acciones del acuse, «Hoy» y atajos de fecha, copiar, barra del mapa), `--bp-md` 760 px (campos a dos columnas con subcuadrícula; tabla real; botones en fila con la acción principal a la derecha), `--bp-lg` 1024 px (visor de documentos fijo junto a lo que se revisa; índice lateral en la guía). Sólo `min-width`: el auditor rechaza `max-width`.
 
 ## 7. Estados
 
