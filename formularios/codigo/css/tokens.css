@@ -1,5 +1,5 @@
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.6
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.7
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -46,7 +46,7 @@
        azul   → lo que se toca y lo que quedó elegido
        rojo   → error: lo que impide continuar; acción destructiva
        ámbar  → atención sin bloqueo: advertencia a la persona y pendiente del proyecto
-       verde  → el sistema confirma que recibió o guardó
+       verde  → hecho: el sistema confirma que recibió o guardó, o un paso ya se completó
        neutro → aviso: lo que hay que leer sin alarmarse */
 
   /* Identidad */
@@ -76,6 +76,7 @@
   --error:#B3261E;  --error-bg:#FDF3F2;  --error-txt:#8C1D18;
   --pend:#8A5200;   --pend-bg:#FFF3CD;   --pend-txt:#6B4A00;
   --ok:#1B6B43;     --ok-bg:#F1F8F4;     --ok-txt:#145032;
+  --ok-pista:#D9E9E0;        /* la parte sin recorrer del anillo del paso actual; decorativa */
 
   /* Superficies auxiliares */
   --mapa-bg:#E8EAEC;
@@ -130,7 +131,7 @@
   --icono-sm:16px;           /* icono dentro de un mensaje de error o ayuda */
   --icono-trabajando:48px;   /* figura del aviso «trabajando» */
   --ancho-hoja-trabajando:38px; /* hoja que sube en el aviso «trabajando» */
-  --bolita:28px;             /* círculo de la barra de pasos */
+  --bolita:34px;             /* círculo de la barra de pasos */
   --alto-logo:48px;
   --marca-acuse:64px;
   --ancho-pagina:980px;

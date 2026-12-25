@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.9.6",
+  "version": "1.9.7",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -90,10 +90,10 @@
       }
     ],
     "tamano": {
-      "tokens.css": 9316,
+      "tokens.css": 9446,
       "base.css": 7153,
       "nucleo.css": 24357,
-      "validaciones.config.js": 58934,
+      "validaciones.config.js": 58993,
       "iconos.js": 6728,
       "formkit.core.js": 87068
     }
@@ -334,14 +334,14 @@
       "titulo": "Formulario por pasos y barra de avance",
       "nivel": "RECOMENDADO",
       "tipo": "navegacion",
-      "proposito": "Pasos con barra fija navegable que valida igual que «Continuar»; estados completado, actual, pendiente y con error; «Paso X de N» en teléfono; recordatorio; barra de acciones fija opcional.",
+      "proposito": "Pasos con barra fija navegable que valida igual que «Continuar»; estados hecho (círculo verde con palomita), en curso (anillo verde), pendiente y con error, cada uno con su palabra; «Paso X de N» en teléfono; recordatorio; barra de acciones fija opcional.",
       "cuando": "Más de una pantalla de preguntas.",
       "cuandoNo": "Formularios cortos que caben en una pantalla del teléfono, hasta unas 8 preguntas (una página).",
       "dependencias": [],
       "js": true,
-      "accesibilidad": "Botones con aria-current=step y nombre «Paso N de M: título, completado»; el foco va al título al cambiar; Enter avanza, no envía.",
+      "accesibilidad": "Botones con aria-current=step y nombre «Paso N de M: título, Hecho»; el estado se dice con palabra e icono, no solo con color; el foco va al título al cambiar; Enter avanza, no envía.",
       "movil": "Círculos sin etiqueta + «Paso X de N · Título»; acciones en columna, principal arriba.",
-      "escritorio": "Etiquetas bajo cada círculo; acciones en fila.",
+      "escritorio": "Título y estado bajo cada círculo; acciones en fila.",
       "errores": [
         "Deshabilitar los pasos futuros (el teclado no puede inspeccionarlos).",
         "Barra que deja saltar sobre errores.",
@@ -352,8 +352,8 @@
         "js": "codigo/modulos/pasos/pasos.js"
       },
       "tamano": {
-        "css": 4567,
-        "js": 14455
+        "css": 5097,
+        "js": 14702
       }
     },
     {
@@ -1095,5 +1095,5 @@
       }
     }
   ],
-  "generado": "2026-12-25T10:29:37.624Z"
+  "generado": "2026-12-25T17:57:52.242Z"
 }

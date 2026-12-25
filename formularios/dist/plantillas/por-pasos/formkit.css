@@ -33,6 +33,7 @@
   --error:#B3261E;  --error-bg:#FDF3F2;  --error-txt:#8C1D18;
   --pend:#8A5200;   --pend-bg:#FFF3CD;   --pend-txt:#6B4A00;
   --ok:#1B6B43;     --ok-bg:#F1F8F4;     --ok-txt:#145032;
+  --ok-pista:#D9E9E0;        
   
   --mapa-bg:#E8EAEC;
   --carga-bg:#FCFCFD;
@@ -75,7 +76,7 @@
   --icono-sm:16px;           
   --icono-trabajando:48px;   
   --ancho-hoja-trabajando:38px; 
-  --bolita:28px;             
+  --bolita:34px;             
   --alto-logo:48px;
   --marca-acuse:64px;
   --ancho-pagina:980px;
@@ -740,10 +741,9 @@ a{color:var(--azul)}
 .pasos-item::before{
   content:'';
   position:absolute;
-  top:calc(var(--bolita) / 2 + var(--e-1));
-  left:-50%;
-  z-index:-1;
-  width:100%;
+  top:calc(var(--bolita) / 2 + var(--e-1) - var(--b-2) / 2);
+  left:calc(-50% + var(--bolita) / 2 + var(--e-1));
+  right:calc(50% + var(--bolita) / 2 + var(--e-1));
   height:var(--b-2);
   background:var(--linea);
 }
@@ -778,7 +778,8 @@ a{color:var(--azul)}
   color:var(--gris);
 }
 .pasos-icono{display:none}
-.pasos-etq{display:none;font-size:var(--t-xs);line-height:var(--interlineado-compacto);text-align:center}
+.pasos-etq{display:none;color:var(--texto);font-size:var(--t-sm);font-weight:var(--peso-fuerte);line-height:var(--interlineado-compacto);text-align:center}
+.pasos-estado{display:block;color:var(--gris);font-size:var(--t-xs);font-weight:var(--peso-normal)}
 .pasos-actual{display:block;margin-top:var(--e-2);font-size:var(--t-sm);font-weight:var(--peso-fuerte);text-align:center}
 .recordatorio:not([hidden]){
   display:flex;
@@ -793,19 +794,23 @@ a{color:var(--azul)}
   font-size:var(--t-md);
 }
 .recordatorio-texto{flex:1}
-.pasos-btn[data-hecho]{color:var(--gris)}
-.pasos-btn[data-hecho] .pasos-bolita{border-color:var(--gris-cl)}
+.pasos-btn[data-hecho] .pasos-bolita{background:var(--ok);border-color:var(--ok);color:var(--blanco)}
 .pasos-btn[data-hecho] .pasos-num{display:none}
 .pasos-btn[data-hecho] .pasos-hecho{display:block}
-.pasos-btn[data-error]{color:var(--error-txt)}
+.pasos-btn[data-error] .pasos-estado{color:var(--error-txt)}
 .pasos-btn[data-error] .pasos-bolita{border-color:var(--error);color:var(--error)}
 .pasos-btn[data-error] .pasos-num{display:none}
 .pasos-btn[data-error] .pasos-error{display:block}
-.pasos-btn[aria-current="step"]{color:var(--texto);font-weight:var(--peso-fuerte);cursor:default}
-.pasos-btn[aria-current="step"] .pasos-bolita{background:var(--texto);border-color:var(--texto);color:var(--blanco)}
-.pasos-btn:hover .pasos-bolita{border-color:var(--azul)}
-.pasos-btn[aria-current="step"]:hover .pasos-bolita{border-color:var(--texto)}
-.pasos-item:has([data-hecho])::before,.pasos-item:has([aria-current="step"])::before{background:var(--gris-cl)}
+.pasos-btn[aria-current="step"]{cursor:default}
+.pasos-btn[aria-current="step"] .pasos-bolita{
+  background:
+    linear-gradient(var(--blanco),var(--blanco)) padding-box,
+    conic-gradient(var(--ok) 0 40%,var(--ok-pista) 40% 100%) border-box;
+  border:var(--b-3) solid transparent;
+  color:var(--texto);
+}
+.pasos-btn:not([aria-current="step"]):hover .pasos-bolita{border-color:var(--azul)}
+.pasos-item:has([data-hecho]) + .pasos-item::before{background:var(--ok)}
 @media (min-width:760px){
   .barra-fija{padding:var(--e-3) 0 var(--e-2)}
   .pasos-etq{display:block}

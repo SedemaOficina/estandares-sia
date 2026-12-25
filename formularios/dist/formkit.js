@@ -613,7 +613,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.9.6',
+    version: '1.9.7',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -738,8 +738,10 @@
       descargaError: 'No se pudo preparar el archivo. Intenta de nuevo.',
       pasoAnuncio: 'Paso {n} de {total}: {titulo}.',
       pasoTexto: 'Paso {n} de {total}',
-      pasoHecho: 'completado',
-      pasoError: 'con errores',
+      pasoHecho: 'Hecho',
+      pasoActual: 'En curso',
+      pasoPendiente: 'Pendiente',
+      pasoError: 'Con errores',
       palabraObligatorio: 'obligatorio',
       contrasenaMostrar: 'Mostrar',
       contrasenaOcultar: 'Ocultar',
@@ -946,7 +948,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.6
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.7
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -3238,8 +3240,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
    es un botón: avanzar desde la barra exige lo mismo que «Continuar»;
    retroceder siempre se permite; los pasos futuros quedan habilitados para
    que el teclado pueda inspeccionarlos (decisión C8). Estados: completado
-   (palomita), actual (círculo lleno), pendiente, con error (icono). En
-   pantalla angosta las etiquetas ceden su lugar a «Paso X de N · Título».
+   (palomita verde), actual (anillo), pendiente, con error (icono), cada uno
+   con su palabra bajo el título. En pantalla angosta las etiquetas ceden su lugar a «Paso X de N · Título».
    Al cambiar de paso, el foco va al título y se anuncia; en ningún otro
    momento se mueve el foco por la persona.
 
@@ -3294,6 +3296,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           const etq = document.createElement('span');
           etq.className = 'pasos-etq';
           etq.textContent = p.dataset.titulo;
+          const est = document.createElement('span');
+          est.className = 'pasos-estado';
+          etq.append(' ', est);
           b.append(bol, etq);
           li.appendChild(b);
           lista.appendChild(li);
@@ -3310,12 +3315,14 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       function pintaBarra() {
         if (!barra) return;
         $$('.pasos-btn', barra).forEach((b, i) => {
-          const hecho = hechos.has(i) && i !== actual && !conError.has(i);
+          const error = conError.has(i) && i !== actual;
+          const hecho = hechos.has(i) && i !== actual && !error;
           b.toggleAttribute('data-hecho', hecho);
-          b.toggleAttribute('data-error', conError.has(i) && i !== actual);
+          b.toggleAttribute('data-error', error);
           if (i === actual) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-          const estado = conError.has(i) && i !== actual ? `, ${M.pasoError}` : hecho ? `, ${M.pasoHecho}` : '';
-          b.setAttribute('aria-label', `${plantilla(M.pasoTexto, { n: i + 1, total: pasos.length })}: ${pasos[i].dataset.titulo}${estado}`);
+          const estado = i === actual ? M.pasoActual : error ? M.pasoError : hecho ? M.pasoHecho : M.pasoPendiente;
+          $('.pasos-estado', b).textContent = estado;
+          b.setAttribute('aria-label', `${plantilla(M.pasoTexto, { n: i + 1, total: pasos.length })}: ${pasos[i].dataset.titulo}, ${estado}`);
         });
         $('[data-paso-actual]', barra).textContent = `${plantilla(M.pasoTexto, { n: actual + 1, total: pasos.length })} · ${pasos[actual].dataset.titulo}`;
       }
