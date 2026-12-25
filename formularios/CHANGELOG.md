@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 1.9.7 · 2026-12-25
+
+**Lo que esconde una respuesta no se guarda en el equipo (P253, FRM-07).** Decisión de la Secretaría desde SIGO: al marcar «No trae número», la pregunta desaparece; si se desmarca, lo escrito sigue ahí, para que un clic por error no cueste nada. Pero mientras está escondido ya no va al borrador (al envío nunca iba): si la página se cierra, no vuelve. Un borrador guardado con una versión anterior tampoco lo trae de regreso.
+
+- **Una prueba para cualquier formulario:** `comprobar-formulario.mjs` recorre cada respuesta de la que depende una pregunta, escribe en todo lo que queda escondido y confirma que no se envía ni se guarda.
+- **`FormKit.formulario(form)`, nuevo:** da la instancia de un formulario ya iniciado (`payload`, `valida`, `inventario`).
+
+**El nombre de una lista siempre se lee completo (P254, FRM-19).** En el combo, un detalle largo (cargo e institución) aplastaba el nombre a una letra por renglón y se salía de la lista. Ahora el detalle baja al renglón siguiente cuando no caben juntos.
+
+**Pruebas.** Dos casos nuevos en `07-correcciones`, con sus tres mutaciones. Página nueva: `pruebas/paginas/correcciones-197.html`.
+
 ## 1.9.6 · 2026-12-25
 
 **Un aviso siempre se ve (P252, FRM-40).** Lo pidió la Secretaría desde SIGO: algunos avisos salían hasta abajo, sin foco, y a la mitad de un formulario podían pasar inadvertidos. **Cambia la vista de los sistemas que ya usan el estándar: en teléfono, los diálogos van al centro y no pegados al borde de abajo.**

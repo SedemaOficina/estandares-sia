@@ -92,13 +92,13 @@ El estándar tiene **93 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-07 · La pregunta condicional existe sólo mientras aplica
 
-**Regla.** Un bloque con data-si="campo=valor|valor2" (en cualquier elemento: div, section, article, fieldset…) se muestra sólo si la respuesta coincide; dentro de otro bloque condicional, exige las dos. Mientras está oculto no se valida ni viaja en el envío; lo escrito se conserva por si la persona vuelve a cambiar de opinión. El servidor descarta con señal lo que llegue de un bloque cuya condición no se cumple. El esquema del servidor lee la condición de todos los elementos que rodean al campo, no sólo de los div. Oculto quiere decir que no se ve: ningún estilo del renglón (.fila) le gana al atributo hidden (decisión C9).
+**Regla.** Un bloque con data-si="campo=valor|valor2" (en cualquier elemento: div, section, article, fieldset…) se muestra sólo si la respuesta coincide; dentro de otro bloque condicional, exige las dos. Mientras está oculto no se valida ni viaja en el envío; lo escrito se conserva en la página por si la persona vuelve a cambiar de opinión, sin preguntarle nada, pero no se guarda en el borrador del dispositivo: si la página se cierra, no vuelve. Cada formulario se prueba con comprobar-formulario.mjs, que escribe en lo escondido y confirma que no se envía ni se guarda. El servidor descarta con señal lo que llegue de un bloque cuya condición no se cumple. El esquema del servidor lee la condición de todos los elementos que rodean al campo, no sólo de los div. Oculto quiere decir que no se ve: ningún estilo del renglón (.fila) le gana al atributo hidden (decisión C9).
 
 **Por qué.** Validar lo oculto bloquea sin motivo visible; borrar lo escrito castiga explorar; aceptar en el servidor lo que no se pidió es una puerta.
 
-**Nivel.** BASE · **Origen.** A FRM-11; B FRM-EST-05; P38 (proyecto de acreditaciones, 15 oct 2026); P81 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026 · *decisión heredada*
+**Nivel.** BASE · **Origen.** A FRM-11; B FRM-EST-05; P38 (proyecto de acreditaciones, 15 oct 2026); P81 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026; P253 (SIGO, 25 dic 2026), decisión de la Secretaría · *decisión heredada*
 
-**Verificación.** 01-por-pasos: contacto condicional; 06-servidor: condiciones anidadas y en cualquier elemento; 07: condiciones encadenadas; 08: campo oculto dentro de un renglón (B1-01)
+**Verificación.** 01-por-pasos: contacto condicional; 06-servidor: condiciones anidadas y en cualquier elemento; 07: condiciones encadenadas; 08: campo oculto dentro de un renglón (B1-01); 07: lo escondido no va al envío ni al borrador (P253); comprobar-formulario.mjs, para el formulario de un proyecto
 
 ### FRM-08 · Enlace de salto al contenido y una sola jerarquía de encabezados
 
@@ -236,13 +236,13 @@ El estándar tiene **93 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-19 · La lista desplegable con búsqueda es cerrada por omisión
 
-**Regla.** El combo (módulo «combo») filtra desde la primera letra, se opera con flechas, Enter y Escape, y sólo acepta valores del catálogo. Con data-libre acepta lo escrito. Se usa a partir de 8 opciones; con menos, radios o select nativo. La lista se abre sólo cuando la persona escribe en el campo: si la página lo llena (al retomar un borrador), no se abre ni anuncia. En una lista cerrada viaja el nombre como está en el catálogo («Coyoacán», aunque se escriba «coyoacan»; al salir del campo ya se ve así) y, si el catálogo trae una clave propia ({nombre, valor}), también ésta en payload.claves; el servidor hace lo mismo y la devuelve en claves. Si el catálogo de una lista cerrada no carga, la lista acepta lo escrito, lo dice con un aviso a la vista («La lista no cargó…») y el envío lo señala en meta.sin_catalogo; el servidor lo acepta con una señal para revisarlo. Una lista dentro de una fila agregada funciona igual, aunque su nombre lleve puntos.
+**Regla.** El combo (módulo «combo») filtra desde la primera letra, se opera con flechas, Enter y Escape, y sólo acepta valores del catálogo. Con data-libre acepta lo escrito. Se usa a partir de 8 opciones; con menos, radios o select nativo. La lista se abre sólo cuando la persona escribe en el campo: si la página lo llena (al retomar un borrador), no se abre ni anuncia. En una lista cerrada viaja el nombre como está en el catálogo («Coyoacán», aunque se escriba «coyoacan»; al salir del campo ya se ve así) y, si el catálogo trae una clave propia ({nombre, valor}), también ésta en payload.claves; el servidor hace lo mismo y la devuelve en claves. Si el catálogo de una lista cerrada no carga, la lista acepta lo escrito, lo dice con un aviso a la vista («La lista no cargó…») y el envío lo señala en meta.sin_catalogo; el servidor lo acepta con una señal para revisarlo. Una lista dentro de una fila agregada funciona igual, aunque su nombre lleve puntos. Si la opción lleva un detalle (cargo, institución) que no cabe junto al nombre, el detalle baja al renglón siguiente: el nombre siempre se lee completo.
 
 **Por qué.** Un valor libre en un campo de catálogo rompe la consulta; un select de 40 opciones es intransitable en el teléfono.
 
-**Nivel.** RECOMENDADO · **Origen.** A FRM-24; A FRM-25; B FRM-CMP-03; C4; P99 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026 · *decisión heredada*
+**Nivel.** RECOMENDADO · **Origen.** A FRM-24; A FRM-25; B FRM-CMP-03; C4; P99 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026; P254 (SIGO, 25 dic 2026), pedido de la Secretaría · *decisión heredada*
 
-**Verificación.** 04-modulos.prueba.mjs: combo; 08: nombre oficial y clave del catálogo (A1-10); 08: lista sin catálogo (B5-02) y en filas agregadas (F2-09)
+**Verificación.** 04-modulos.prueba.mjs: combo; 08: nombre oficial y clave del catálogo (A1-10); 08: lista sin catálogo (B5-02) y en filas agregadas (F2-09); 07: detalle largo (P254)
 
 ### FRM-20 · Fechas con «Hoy», horas con «Ahora», rangos con atajos, sin fechas imposibles y edad calculada
 

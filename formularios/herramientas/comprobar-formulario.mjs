@@ -19,7 +19,10 @@
      9. el orden que se ve es el del código (el del teclado y el lector de
         pantalla) a los cuatro anchos: dónde va cada campo lo decide quien
         arma (FRM-13), pero ningún campo ni bloque de campos se reordena con
-        CSS y nada lleva tabindex positivo.
+        CSS y nada lleva tabindex positivo;
+    10. lo que esconde una respuesta no va al envío ni al borrador (FRM-07):
+        se prueba cada respuesta de la que depende una pregunta, con datos
+        escritos en lo que queda escondido.
 
    Necesita lo que instala npm install en esta carpeta (Playwright y axe).
    Uso: node herramientas/comprobar-formulario.mjs <pagina.html | http://…> [--raiz carpeta]
@@ -191,6 +194,61 @@ try {
     else mal(`enviar vacío: ${r.resumen ? 'el resumen no recibe el foco' : 'no aparece el resumen de errores'}`);
   } else avisos.push('no hay botón [data-accion="enviar"] ni [data-accion="siguiente"] visible: no se probó enviar vacío');
   await p.context().close();
+
+  /* 10 · Lo escondido: por cada respuesta que abre o cierra preguntas, se escribe en todo lo que queda
+     escondido y se revisa qué se enviaría y qué guardó el borrador. */
+  const q = await abre(1280);
+  if (await q.evaluate(() => !!document.querySelector('form [data-si]') && !!(window.FormKit && FormKit.formulario))) {
+    /* El borrador empieza con un gesto de la persona: un clic en la orilla del formulario. */
+    for (const f of await q.locator('form[data-formkit]').filter({ visible: true }).all()) await f.click({ position: { x: 2, y: 2 } });
+    const r = await q.evaluate(async () => {
+      const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const fugas = new Set();
+      const probados = new Set();
+      let sinBorrador = false;
+      let estados = 0;
+      for (const form of document.querySelectorAll('form[data-formkit]')) {
+        const instancia = FormKit.formulario(form);
+        if (!instancia || !form.querySelector('[data-si]')) continue;
+        const { activo, nombres, envoltura, tipoDe, aplicaCondicionales } = instancia.ctx;
+        const de = (n) => [...form.querySelectorAll('input, select, textarea')].filter((c) => c.name === n);
+        const revisa = async () => {
+          estados++;
+          aplicaCondicionales();
+          const escondidos = nombres().filter((n) => !activo(n));
+          for (const n of escondidos) for (const c of envoltura(n).querySelectorAll('input, select, textarea')) {
+            if (c.type === 'checkbox' || c.type === 'radio') c.checked = true;
+            else if (c.tagName === 'SELECT') { const o = [...c.options].find((x) => x.value); if (o) c.value = o.value; }
+            else if (c.type !== 'file' && c.type !== 'hidden') c.value = { date: '2020-01-15', time: '10:00', number: '1', month: '2020-01' }[c.type] || 'Escondido';
+            probados.add(n);
+          }
+          aplicaCondicionales();
+          const siguen = escondidos.filter((n) => !activo(n));
+          const { datos, claves = {}, archivos = [] } = instancia.payload();
+          for (const n of siguen) if (n in datos || n in claves || archivos.some((a) => a && a.campo === n)) fugas.add(`«${n}» se envía aunque está escondido`);
+          if (!form.dataset.borrador) return;
+          instancia.ctx.programaBorrador();
+          await espera(FormKit.config.borrador.retardoMs + 50);
+          const crudo = FormKit.almacen.lee(form.dataset.borrador);
+          if (!crudo) { sinBorrador = true; return; }
+          const guardado = JSON.parse(crudo).datos || {};
+          for (const n of siguen) if (n in guardado) fugas.add(`«${n}» se guarda en el borrador aunque está escondido`);
+        };
+        await revisa();
+        for (const n of new Set([...form.querySelectorAll('[data-si]')].map((e) => e.dataset.si.split('=')[0].trim()))) {
+          for (const c of de(n)) {
+            if (c.type === 'checkbox' || c.type === 'radio') { c.checked = true; await revisa(); if (c.type === 'checkbox') { c.checked = false; await revisa(); } }
+            else if (c.tagName === 'SELECT') for (const o of [...c.options].filter((x) => x.value)) { c.value = o.value; await revisa(); }
+          }
+        }
+      }
+      return { fugas: [...fugas], probados: probados.size, estados, sinBorrador };
+    });
+    if (r.sinBorrador) avisos.push('el formulario declara data-borrador, pero no se guardó ninguno: no se probó que lo escondido quede fuera de él');
+    if (r.fugas.length) mal(`lo que esconde una respuesta no debe salir de la página (FRM-07): ${r.fugas.slice(0, 8).join('; ')}`);
+    else bien(`lo que esconde una respuesta no se envía ni se guarda en el borrador (${r.probados} campos, ${r.estados} respuestas)`);
+  } else bien('ninguna respuesta esconde preguntas');
+  await q.context().close();
 
   /* 1 · Consola y red, de todas las aperturas. */
   if (consola.size) mal(`la consola dice: ${[...consola].slice(0, 8).join(' | ')}`); else bien('consola sin errores ni avisos');

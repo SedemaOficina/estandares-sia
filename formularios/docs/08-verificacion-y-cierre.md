@@ -50,7 +50,7 @@ Las pruebas miran lo que la persona ve y pulsa (etiquetas, botones, mensajes), n
 node herramientas/comprobar-formulario.mjs <ruta/a/mi-formulario.html> [--raiz carpeta] [--permitir servidor.de.teselas]
 ```
 
-Revisa consola, peticiones fallidas o a otros servidores, desplazamiento a 320, 390, 768 y 1280 px, axe-core en teléfono y escritorio, objetivos de 44 px, guiones o estilos escritos en el HTML (la política de seguridad estricta los bloquea), que enviar vacío muestre el resumen con el foco, los catálogos que carga (filas completas; si es de ejemplo, lo dice) y `auditar-campos`. `--raiz` es la carpeta que se sirve, si la página pide archivos de una carpeta de arriba.
+Revisa consola, peticiones fallidas o a otros servidores, desplazamiento a 320, 390, 768 y 1280 px, axe-core en teléfono y escritorio, objetivos de 44 px, guiones o estilos escritos en el HTML (la política de seguridad estricta los bloquea), que enviar vacío muestre el resumen con el foco, los catálogos que carga (filas completas; si es de ejemplo, lo dice), que lo que esconde una respuesta no se envíe ni quede en el borrador, y `auditar-campos`. `--raiz` es la carpeta que se sirve, si la página pide archivos de una carpeta de arriba.
 
 **En producción**, las hojas y los guiones del estándar que carga la página van juntos en un archivo de cada uno, sin comentarios: `node herramientas/juntar.mjs <mi-formulario.html> <carpeta-de-salida>` escribe `formkit.css` y `formkit.js` y dice qué etiquetas poner en su lugar (la configuración propia, Leaflet y el catálogo se quedan como están). Así la plantilla por pasos pasa de 43 archivos a 15 y cabe en el presupuesto (FRM-87). Las plantillas del paquete ya están juntas en `dist/plantillas/`.
 

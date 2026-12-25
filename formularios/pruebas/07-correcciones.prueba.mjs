@@ -2073,3 +2073,49 @@ test('el aviso que llega solo queda fijo arriba, no quita el cursor ni tapa el c
     await p.context().close();
   }
 });
+
+/* 1.9.7 · Lo escondido no se guarda ni se envía (P253) y el nombre de una lista nunca se aplasta (P254). */
+const R197 = 'pruebas/paginas/correcciones-197.html';
+const borrador197 = (p) => p.evaluate(() => JSON.parse(FormKit.almacen.lee('prueba-197') || 'null'));
+
+test('lo que esconde una respuesta sigue en pantalla al regresar, pero no va al envío ni al borrador (P253)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R197, { contexto: PERFILES.escritorio.contexto });
+  await p.fill('#numero', 'PRUEBA/1');
+  await p.waitForTimeout(900);
+  assert.equal((await borrador197(p)).datos.numero, 'PRUEBA/1', 'a la vista, sí se guarda');
+  await p.check('#sin_numero');
+  assert.equal(await p.locator('#numero').isVisible(), false);
+  await p.waitForTimeout(900);
+  assert.ok(!('numero' in (await borrador197(p)).datos), 'escondido, sale del borrador');
+  assert.ok(!('numero' in await p.evaluate(() => FormKit.formulario(document.querySelector('form')).payload().datos)), 'y no se envía');
+  await p.uncheck('#sin_numero');
+  assert.equal(await p.inputValue('#numero'), 'PRUEBA/1', 'un clic por error no pierde lo escrito');
+  /* Al volver con el borrador, lo que estaba escondido no regresa; tampoco si lo trae un borrador anterior. */
+  await p.check('#sin_numero');
+  await p.waitForTimeout(900);
+  /* Se escribe al cargar, no antes: al salir, la página vuelve a guardar su propio borrador. */
+  await p.addInitScript(() => { for (const k of Object.keys(localStorage)) if (k.includes('prueba-197')) { const b = JSON.parse(localStorage.getItem(k)); if (b && b.datos) { b.datos.numero = 'VIEJO/1'; localStorage.setItem(k, JSON.stringify(b)); } } });
+  await p.reload();
+  await p.waitForSelector('form[data-formkit="listo"]');
+  assert.equal(await p.isChecked('#sin_numero'), true, 'la respuesta sí vuelve');
+  await p.uncheck('#sin_numero');
+  assert.equal(await p.inputValue('#numero'), '', 'lo escondido no vuelve');
+  assert.deepEqual(p.registro, [], 'consola limpia');
+  await p.context().close();
+});
+
+test('en una lista con detalles largos el nombre se lee completo y nada se sale (P254)', async () => {
+  for (const contexto of PERFILES_196) {
+    const p = await abrePagina(navegador, servidor.url, R197, { contexto });
+    await p.click('#persona');
+    const filas = await p.locator('.combo-opcion').evaluateAll((l) => l.map((f) => {
+      const n = f.querySelector('.combo-nombre').getBoundingClientRect(), d = f.querySelector('.combo-detalle').getBoundingClientRect(), c = f.getBoundingClientRect();
+      return { nombre: n.height, detalle: Math.round(d.right - c.right), abajo: d.top >= n.bottom - 1 };
+    }));
+    assert.equal(filas.length, 2);
+    for (const f of filas) { assert.ok(f.nombre < 50, `el nombre mide ${f.nombre} px de alto`); assert.ok(f.detalle <= 0, 'el detalle no se sale'); }
+    assert.equal(filas[1].abajo, true, 'lo largo baja al siguiente renglón');
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
