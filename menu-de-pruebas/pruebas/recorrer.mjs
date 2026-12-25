@@ -8,6 +8,15 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
+/* Hay algo escrito en la página o en alguno de sus marcos. Les da hasta 3 segundos para cargar. */
+async function conTexto(pagina) {
+  for (let i = 0; i < 20; i++) {
+    for (const marco of pagina.frames()) if (await marco.evaluate(() => Boolean(document.body && document.body.innerText.trim())).catch(() => false)) return true;
+    await pagina.waitForTimeout(150);
+  }
+  return false;
+}
+
 export async function recorre(direccion, navegador) {
   const problemas = []; let vistas = 0;
   for (const [equipo, width, height] of [['computadora', 1280, 800], ['teléfono', 375, 740]]) {
@@ -29,14 +38,15 @@ export async function recorre(direccion, navegador) {
           await pagina.locator('dialog .lista .opcion').nth(i).click();
         }
         await pagina.waitForLoadState(); await pagina.waitForTimeout(150);
+        const texto = await conTexto(pagina);
         const ve = await pagina.evaluate(() => {
           const nota = document.querySelector('[data-menu-de-pruebas-nota]').shadowRoot;
-          return { ...MenuPruebas.estado(), texto: document.body.innerText.trim().length, sobra: document.documentElement.scrollWidth - innerWidth, fallo: nota.querySelector('.nota').textContent.includes('no se pudo abrir') };
+          return { ...MenuPruebas.estado(), sobra: document.documentElement.scrollWidth - innerWidth, fallo: nota.querySelector('.nota').textContent.includes('no se pudo abrir') };
         });
         vistas++;
         if (ve.fallo) anota('no se pudo abrir');
         if (ve.pantalla !== p.pantalla || ve.persona !== p.persona) anota(`abrió «${ve.pantalla}» como «${ve.persona}»; debía ser «${p.pantalla}» como «${p.persona}»`);
-        if (!ve.texto) anota('la pantalla quedó vacía');
+        if (!texto) anota('la pantalla quedó vacía');
         if (ve.sobra > 0) anota(`se sale ${ve.sobra} px a lo ancho`);
       }
     }

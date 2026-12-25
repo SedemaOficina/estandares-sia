@@ -176,6 +176,22 @@ for (const ancho of [375, 1280]) { // recuadros del sistema (dialog modal)
   await accion(p, 'siguiente').click(); await p.getByRole('button', { name: 'Salir' }).click(); await listo(p);
   ver('Si decide salir, avanza y se cierra', (await est(p)).pantalla === 'bandeja' && !(await p.evaluate(() => document.getElementById('propio').open)) && !p.errores.length, p.errores.join());
 }
+{ // la persona cambia sin el menú, y un ajuste que no se acepta
+  const p = await abre({ cambia: (t, f) => (f.endsWith('config.js') ? t.replace('alCambiar: ({ opciones }) => obligatorias(opciones)', `alCambiar: () => new Promise((r) => { const q = document.createElement('dialog'); q.innerHTML = '<button>Seguir aquí</button><button>Continuar</button>'; q.onclick = (ev) => { if (ev.target.tagName === 'BUTTON') { q.remove(); r(ev.target.textContent === 'Continuar'); } }; document.body.append(q); q.showModal(); })`) : t) });
+  await p.evaluate(() => MenuPruebas.estoyEn('bandeja', 'revisa'));
+  ver('Si la persona cambia sin el menú, la barra la toma', /Zutano/.test(await p.locator('.nota').textContent()) && (await p.locator('.donde select').inputValue()) === '3' && (await est(p)).persona === 'revisa');
+  await p.evaluate(() => MenuPruebas.estoyEn('bandeja', 'no-existe')); ver('Una persona que no existe no cambia nada', (await est(p)).persona === 'revisa');
+  const falla = async (boton) => { await accion(p, 'menu').click(); await p.getByText('Más opciones de prueba').click(); await p.getByLabel('Falla al guardar').check(); await p.getByRole('button', { name: boton }).click(); await listo(p); };
+  await falla('Seguir aquí'); await accion(p, 'menu').click(); await p.getByText('Más opciones de prueba').click();
+  ver('Si el sistema no acepta un ajuste, vuelve a como estaba', (await est(p)).respuesta === 'normal' && await p.getByLabel('Normal').isChecked() && !/Encendido/.test(await p.locator('.nota').textContent()));
+  await p.keyboard.press('Escape'); await falla('Continuar'); await p.reload(); await p.waitForSelector('[data-accion=menu]');
+  ver('Si lo acepta, se queda, también al recargar', (await est(p)).respuesta === 'falla' && !p.errores.length, p.errores.join());
+}
+{ // páginas con el sistema dentro de un marco
+  const pagina = (dentro) => `data:text/html,${encodeURIComponent(`<!DOCTYPE html><html lang="es"><title>x</title><body><iframe title="x" srcdoc="${dentro}"></iframe><script>${readFileSync(resolve(RAIZ, 'menu-de-pruebas/menu-de-pruebas.js'), 'utf8')};MenuPruebas.iniciar({version:'0.1',sistema:'x',personas:[{clave:'a',nombre:'A',papel:'P'}],pantallas:[{clave:'p',nombre:'P',persona:'a',prueba:'x'}],abrir(){}})</script>`)}`;
+  const lleno = await recorre(pagina('Hola'), nav); const vacio = await recorre(pagina(''), nav);
+  ver('El recorrido lee el texto de los marcos y detecta uno vacío', !lleno.problemas.length && vacio.problemas.length === 2 && vacio.problemas.every((x) => x.includes('vacía')), [...lleno.problemas, ...vacio.problemas].join(' | '));
+}
 { // sin almacenamiento del navegador
   const p = await abre({ cambia: (t, f) => (f.endsWith('index.html') ? t.replace('<head>', "<head><script>Object.defineProperty(window,'sessionStorage',{get(){throw new Error('bloqueado')}})</script>") : t) });
   await accion(p, 'siguiente').click(); await listo(p); ver('Funciona aunque el navegador no deje guardar', (await est(p)).pantalla === 'nueva' && !p.errores.length, p.errores.join());

@@ -1,5 +1,5 @@
 /* =========================================================
-   menu-de-pruebas.js · Menú de pruebas · v1.2
+   menu-de-pruebas.js · Menú de pruebas · v1.3
 
    Barra y menú para probar un sistema con usuarios y casos ficticios.
    Un solo archivo, sin dependencias. No se edita en cada proyecto: lo
@@ -320,7 +320,15 @@ globalThis.MenuPruebas = (() => {
       }
     }
 
-    function cambiaAjuste(cambio) { Object.assign(e, cambio); guarda(); pintaBarra(); if (typeof c.alCambiar === 'function') c.alCambiar(estado()); }
+    /* Si alCambiar() responde false, la persona prefirió quedarse: el ajuste vuelve a como estaba. */
+    async function cambiaAjuste(cambio) {
+      const antes = { respuesta: e.respuesta, opciones: e.opciones };
+      Object.assign(e, cambio); guarda(); pintaBarra();
+      if (typeof c.alCambiar !== 'function' || (await c.alCambiar(estado())) !== false) return;
+      Object.assign(e, antes); guarda(); pintaBarra();
+      for (const i of cuerpo.querySelectorAll('[data-opcion]')) i.checked = Boolean(e.opciones[i.dataset.opcion]);
+      for (const i of cuerpo.querySelectorAll('[name=respuesta]')) i.checked = i.value === e.respuesta;
+    }
     function apaga() { cambiaAjuste({ respuesta: (respuestas[0] || {}).clave || 'normal', opciones: {} }); }
 
     function entraComo(p) {
@@ -425,6 +433,7 @@ globalThis.MenuPruebas = (() => {
       for (const d of [...recuadros.keys()]) if (!d.isConnected || !d.matches(':modal')) { recuadros.delete(d); d.removeAttribute(MARCA); }
       const encima = [...recuadros.keys()].pop() || null;
       if (encima ? host.parentNode === encima : host.isConnected && !barra.hasAttribute('popover')) return;
+      if (dialogo.open) dialogo.close(); // un menú abierto no se puede mudar con la barra
       const enfocado = raizS.activeElement;
       if (encima) {
         if (!reserva.isConnected) { reserva.style.height = `${barra.offsetHeight}px`; hostNota.before(reserva); }
@@ -469,11 +478,13 @@ globalThis.MenuPruebas = (() => {
     return {
       estado,
       recorridos: () => recorridos.map((r) => ({ clave: r.clave, nombre: r.nombre, paradas: r.paradas.map((p) => ({ ...p })) })),
-      /* El sistema avisa que la persona cambió de pantalla por su cuenta, para que «Siguiente» siga desde ahí.
+      /* El sistema avisa que se cambió de pantalla, o de persona, sin el menú, para que «Siguiente» siga desde ahí.
          En un caso o en un recorrido del proyecto la parada no cambia: moverse es parte de probarla. */
-      estoyEn(pantalla) {
-        if (pantalla === e.pantalla && !e.fuera) return;
+      estoyEn(pantalla, quien) {
+        const otra = quien && quien !== e.persona && lista(c.personas).some((p) => p.clave === quien);
+        if (pantalla === e.pantalla && !e.fuera && !otra) return;
         e.pantalla = pantalla;
+        if (otra) e.persona = quien;
         if (recorrido().clave === 'pantallas') {
           const ps = recorrido().paradas; const papel = persona(e.persona).papel;
           let i = ps.findIndex((x) => x.pantalla === pantalla && x.persona === e.persona);
@@ -504,6 +515,6 @@ globalThis.MenuPruebas = (() => {
     estado: () => (vivo ? vivo.estado() : { ...NADA }),
     /* Para las pruebas: todo lo que se puede recorrer; vacío si no hay barra. */
     recorridos: () => (vivo ? vivo.recorridos() : []),
-    estoyEn: (pantalla) => { if (vivo) vivo.estoyEn(pantalla); }
+    estoyEn: (pantalla, persona) => { if (vivo) vivo.estoyEn(pantalla, persona); }
   };
 })();

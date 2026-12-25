@@ -1,4 +1,4 @@
-# Estándar del menú de pruebas · v1.2
+# Estándar del menú de pruebas · v1.3
 
 Aplica a todo sistema con más de una pantalla, más de un tipo de usuario o más de un caso que probar. **Nace con la primera versión de prueba y se retira al entregar.**
 
@@ -72,6 +72,7 @@ Todo se usa con teclado; el foco se queda en «Siguiente» para seguir avanzando
 
 ## 10. Registro de cambios
 
+- **1.3 (25/12/2026).** Para usarse en SIGO: la barra sigue a la persona aunque cambie sin el menú, un ajuste que no se acepta vuelve a como estaba y el recorrido automático lee los marcos.
 - **1.2 (25/12/2026).** Para usarse en SIGO: con un recuadro abierto, la barra queda encima, se puede usar y no lo tapa; al pasar a otra parada se cierran los recuadros de la anterior.
 - **1.1 (25/12/2026).** Para usarse en SIGO: «Siguiente» respeta el aviso de salir con algo a medias y las cuentas creadas durante la prueba aparecen en la lista.
 - **1.0 (25/12/2026).** Primera versión, a partir de la revisión de los menús de cinco proyectos.
