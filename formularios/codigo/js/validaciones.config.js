@@ -611,7 +611,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.9.7',
+    version: '1.9.8',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -736,8 +736,10 @@
       descargaError: 'No se pudo preparar el archivo. Intenta de nuevo.',
       pasoAnuncio: 'Paso {n} de {total}: {titulo}.',
       pasoTexto: 'Paso {n} de {total}',
-      pasoHecho: 'completado',
-      pasoError: 'con errores',
+      pasoHecho: 'Hecho',
+      pasoActual: 'En curso',
+      pasoPendiente: 'Pendiente',
+      pasoError: 'Con errores',
       palabraObligatorio: 'obligatorio',
       contrasenaMostrar: 'Mostrar',
       contrasenaOcultar: 'Ocultar',

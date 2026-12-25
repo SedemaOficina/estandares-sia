@@ -1,15 +1,31 @@
 # Historial de cambios
 
-## 1.9.7 · 2026-12-25
+## 1.9.8 · 2026-12-25
 
-**Lo que esconde una respuesta no se guarda en el equipo (P253, FRM-07).** Decisión de la Secretaría desde SIGO: al marcar «No trae número», la pregunta desaparece; si se desmarca, lo escrito sigue ahí, para que un clic por error no cueste nada. Pero mientras está escondido ya no va al borrador (al envío nunca iba): si la página se cierra, no vuelve. Un borrador guardado con una versión anterior tampoco lo trae de regreso.
+**Lo que esconde una respuesta no se guarda en el equipo (P255, FRM-07).** Decisión de la Secretaría desde SIGO: al marcar «No trae número», la pregunta desaparece; si se desmarca, lo escrito sigue ahí, para que un clic por error no cueste nada. Pero mientras está escondido ya no va al borrador (al envío nunca iba): si la página se cierra, no vuelve. Un borrador guardado con una versión anterior tampoco lo trae de regreso.
 
 - **Una prueba para cualquier formulario:** `comprobar-formulario.mjs` recorre cada respuesta de la que depende una pregunta, escribe en todo lo que queda escondido y confirma que no se envía ni se guarda.
 - **`FormKit.formulario(form)`, nuevo:** da la instancia de un formulario ya iniciado (`payload`, `valida`, `inventario`).
 
-**El nombre de una lista siempre se lee completo (P254, FRM-19).** En el combo, un detalle largo (cargo e institución) aplastaba el nombre a una letra por renglón y se salía de la lista. Ahora el detalle baja al renglón siguiente cuando no caben juntos.
+**El nombre de una lista siempre se lee completo (P256, FRM-19).** En el combo, un detalle largo (cargo e institución) aplastaba el nombre a una letra por renglón y se salía de la lista. Ahora el detalle baja al renglón siguiente cuando no caben juntos.
 
-**Pruebas.** Dos casos nuevos en `07-correcciones`, con sus tres mutaciones. Página nueva: `pruebas/paginas/correcciones-197.html`.
+**Pruebas.** Dos casos nuevos en `07-correcciones`, con sus tres mutaciones. Página nueva: `pruebas/paginas/correcciones-198.html`.
+
+## 1.9.7 · 2026-12-25
+
+**La barra de pasos toma el estilo del SIGO (P253, FRM-02).** Lo pidió la Secretaría al ver la ficha del SIGO. **Cambia la vista de los sistemas que ya usan el módulo `pasos`.**
+
+- **Hecho:** círculo verde con palomita blanca; la línea que sale de él también es verde. **En curso:** número dentro de un anillo verde. **Pendiente:** número en círculo gris. **Con errores:** icono rojo, como antes.
+- **El estado va escrito bajo el título**: «Hecho», «En curso», «Pendiente» o «Con errores». El SIGO dice «Sigue» en el paso actual porque muestra un trámite; en un formulario la persona ya está en él.
+- El círculo mide 34 px (antes 28) y la línea deja aire en las dos puntas.
+- En teléfono no cambia el acomodo: círculos y «Paso X de N · Título». La barra sigue siendo navegable y accesible con teclado.
+- **El verde suma un uso:** además de «recibido o guardado», dice «paso hecho». Queda en `tokens.css`.
+
+**Para actualizar.** `pasos.css` y `pasos.js` van juntos. Los mensajes `pasoHecho` y `pasoError` cambian a «Hecho» y «Con errores»; son nuevos `pasoActual` y `pasoPendiente`. Quien pinte la barra con su propio código agrega `<span class="pasos-estado">` dentro de `.pasos-etq`.
+
+**El aviso de privacidad ya no se desplaza de lado en teléfono (P254).** Un correo o una dirección web larga ensanchaba la ventana, que desde la 1.9.6 es más angosta. `.priv-parrafo` parte ahora esas palabras. Lo encontró la revisión del formulario de denuncias.
+
+**Pruebas.** Dos casos nuevos en `07-correcciones`, con sus tres mutaciones.
 
 ## 1.9.6 · 2026-12-25
 

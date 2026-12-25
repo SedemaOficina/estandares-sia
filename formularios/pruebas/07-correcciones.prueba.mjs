@@ -29,7 +29,7 @@ import { execFile } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { sirve, abreNavegador, abrePagina, abrePlantilla, PERFILES, PAGINAS, RAIZ, copiaCarpeta, pngRuido, jpegConExif, nuevaPagina } from './ayudas.mjs';
+import { sirve, abreNavegador, abrePagina, abrePlantilla, PERFILES, PAGINAS, RAIZ, copiaCarpeta, pngRuido, jpegConExif, nuevaPagina, llenaSolicitud, continuar } from './ayudas.mjs';
 
 let servidor, navegador;
 test.before(async () => { servidor = await sirve(); navegador = await abreNavegador(); });
@@ -2074,19 +2074,63 @@ test('el aviso que llega solo queda fijo arriba, no quita el cursor ni tapa el c
   }
 });
 
-/* 1.9.7 · Lo escondido no se guarda ni se envía (P253) y el nombre de una lista nunca se aplasta (P254). */
-const R197 = 'pruebas/paginas/correcciones-197.html';
-const borrador197 = (p) => p.evaluate(() => JSON.parse(FormKit.almacen.lee('prueba-197') || 'null'));
+/* ----- 1.9.7 · Los pasos con el estilo del SIGO (P253) ----- */
+test('cada paso dice su estado con palabra, icono y color, y la línea hecha se pinta de verde (P253)', async () => {
+  for (const contexto of [PERFILES.escritorio.contexto, PERFILES.movil.contexto]) {
+    const p = await abrePlantilla(navegador, servidor.url, { contexto });
+    await llenaSolicitud(p);
+    await continuar(p);
+    const pasos = await p.locator('.pasos-btn').evaluateAll((bs) => {
+      const verde = getComputedStyle(document.documentElement).getPropertyValue('--ok').trim();
+      const muestra = document.body.appendChild(document.createElement('i')); muestra.style.color = verde;
+      const rgb = getComputedStyle(muestra).color; muestra.remove();
+      return bs.map((b) => {
+        const bol = b.querySelector('.pasos-bolita');
+        return {
+          palabra: b.querySelector('.pasos-estado').textContent, nombre: b.getAttribute('aria-label'),
+          relleno: getComputedStyle(bol).backgroundColor === rgb, anillo: getComputedStyle(bol).backgroundImage.includes('conic-gradient'),
+          palomita: getComputedStyle(b.querySelector('.pasos-hecho')).display !== 'none', numero: getComputedStyle(b.querySelector('.pasos-num')).display !== 'none',
+          linea: getComputedStyle(b.parentElement, '::before').backgroundColor === rgb
+        };
+      });
+    });
+    assert.deepEqual(pasos.map((x) => x.palabra), ['Hecho', 'En curso', 'Pendiente', 'Pendiente']);
+    assert.ok(pasos.every((x) => x.nombre.endsWith(`, ${x.palabra}`)), 'el nombre accesible dice lo mismo que se ve');
+    assert.deepEqual(pasos.map((x) => x.relleno), [true, false, false, false], 'solo lo hecho va relleno de verde');
+    assert.deepEqual(pasos.map((x) => x.anillo), [false, true, false, false], 'solo el paso actual lleva anillo');
+    assert.deepEqual(pasos.map((x) => x.palomita), [true, false, false, false]);
+    assert.deepEqual(pasos.map((x) => x.numero), [false, true, true, true]);
+    assert.deepEqual(pasos.map((x) => x.linea), [false, true, false, false], 'la línea verde llega hasta el paso actual');
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
 
-test('lo que esconde una respuesta sigue en pantalla al regresar, pero no va al envío ni al borrador (P253)', async () => {
-  const p = await abrePagina(navegador, servidor.url, R197, { contexto: PERFILES.escritorio.contexto });
+test('un correo largo no ensancha el aviso de privacidad en teléfono (P254)', async () => {
+  const p = await abrePlantilla(navegador, servidor.url, { contexto: { viewport: { width: 320, height: 700 } } });
+  const sobra = await p.evaluate(() => {
+    const d = document.querySelector('#dialogo-privacidad');
+    d.querySelector('.priv-parrafo').textContent = 'Escribe a unidad.de.transparencia.de.ejemplo@dependencia.ejemplo.local para ejercer tus derechos.';
+    d.showModal();
+    return d.scrollWidth - d.clientWidth;
+  });
+  assert.ok(sobra <= 0, `la ventana no se desplaza de lado: sobran ${sobra} px`);
+  await p.context().close();
+});
+
+/* 1.9.8 · Lo escondido no se guarda ni se envía (P255) y el nombre de una lista nunca se aplasta (P256). */
+const R198 = 'pruebas/paginas/correcciones-198.html';
+const borrador198 = (p) => p.evaluate(() => JSON.parse(FormKit.almacen.lee('prueba-198') || 'null'));
+
+test('lo que esconde una respuesta sigue en pantalla al regresar, pero no va al envío ni al borrador (P255)', async () => {
+  const p = await abrePagina(navegador, servidor.url, R198, { contexto: PERFILES.escritorio.contexto });
   await p.fill('#numero', 'PRUEBA/1');
   await p.waitForTimeout(900);
-  assert.equal((await borrador197(p)).datos.numero, 'PRUEBA/1', 'a la vista, sí se guarda');
+  assert.equal((await borrador198(p)).datos.numero, 'PRUEBA/1', 'a la vista, sí se guarda');
   await p.check('#sin_numero');
   assert.equal(await p.locator('#numero').isVisible(), false);
   await p.waitForTimeout(900);
-  assert.ok(!('numero' in (await borrador197(p)).datos), 'escondido, sale del borrador');
+  assert.ok(!('numero' in (await borrador198(p)).datos), 'escondido, sale del borrador');
   assert.ok(!('numero' in await p.evaluate(() => FormKit.formulario(document.querySelector('form')).payload().datos)), 'y no se envía');
   await p.uncheck('#sin_numero');
   assert.equal(await p.inputValue('#numero'), 'PRUEBA/1', 'un clic por error no pierde lo escrito');
@@ -2094,7 +2138,7 @@ test('lo que esconde una respuesta sigue en pantalla al regresar, pero no va al 
   await p.check('#sin_numero');
   await p.waitForTimeout(900);
   /* Se escribe al cargar, no antes: al salir, la página vuelve a guardar su propio borrador. */
-  await p.addInitScript(() => { for (const k of Object.keys(localStorage)) if (k.includes('prueba-197')) { const b = JSON.parse(localStorage.getItem(k)); if (b && b.datos) { b.datos.numero = 'VIEJO/1'; localStorage.setItem(k, JSON.stringify(b)); } } });
+  await p.addInitScript(() => { for (const k of Object.keys(localStorage)) if (k.includes('prueba-198')) { const b = JSON.parse(localStorage.getItem(k)); if (b && b.datos) { b.datos.numero = 'VIEJO/1'; localStorage.setItem(k, JSON.stringify(b)); } } });
   await p.reload();
   await p.waitForSelector('form[data-formkit="listo"]');
   assert.equal(await p.isChecked('#sin_numero'), true, 'la respuesta sí vuelve');
@@ -2104,9 +2148,9 @@ test('lo que esconde una respuesta sigue en pantalla al regresar, pero no va al 
   await p.context().close();
 });
 
-test('en una lista con detalles largos el nombre se lee completo y nada se sale (P254)', async () => {
+test('en una lista con detalles largos el nombre se lee completo y nada se sale (P256)', async () => {
   for (const contexto of PERFILES_196) {
-    const p = await abrePagina(navegador, servidor.url, R197, { contexto });
+    const p = await abrePagina(navegador, servidor.url, R198, { contexto });
     await p.click('#persona');
     const filas = await p.locator('.combo-opcion').evaluateAll((l) => l.map((f) => {
       const n = f.querySelector('.combo-nombre').getBoundingClientRect(), d = f.querySelector('.combo-detalle').getBoundingClientRect(), c = f.getBoundingClientRect();

@@ -192,9 +192,9 @@ window.GUIA_PARES = [
  {
   "id": "C28",
   "texto": "--blanco",
-  "fondo": "--texto",
+  "fondo": "--ok",
   "minimo": 4.5,
-  "donde": "Número del paso actual"
+  "donde": "Palomita de un paso hecho"
  },
  {
   "id": "C29",
@@ -296,10 +296,10 @@ window.GUIA_PARES = [
  },
  {
   "id": "N10",
-  "texto": "--gris-cl",
-  "fondo": "--blanco",
+  "texto": "--ok",
+  "fondo": "--fondo",
   "minimo": 3,
-  "donde": "Borde de la bolita de un paso hecho"
+  "donde": "Línea, círculo hecho y anillo de la barra de pasos"
  },
  {
   "id": "N11",

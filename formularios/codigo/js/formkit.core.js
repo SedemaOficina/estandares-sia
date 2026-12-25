@@ -1,5 +1,5 @@
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.7
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.9.8
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -819,7 +819,7 @@
        data-si="campo=valor|valor2" en cualquier elemento. El valor de un grupo
        de casillas cuenta si alguna marcada coincide. Oculto = inactivo, y lo
        escrito dentro se conserva mientras la página siga abierta (la opción «Otro»
-       recupera su texto), pero no va al envío ni al borrador (P253). */
+       recupera su texto), pero no va al envío ni al borrador (P255). */
     /* Un campo oculto no tiene valor para las condiciones: lo que dependía de
        él también se oculta (condiciones encadenadas, igual que en el servidor). */
     function valorParaCondicion(nombre) {
@@ -948,7 +948,7 @@
         const el = envoltura(n);
         /* data-sin-borrador: lo que se contesta en cada visita (el consentimiento, «No soy un
            programa automático») vuelve sin marcar. */
-        /* Lo que esconde una respuesta tampoco se guarda en el equipo (P253): al cambiarla sigue en pantalla,
+        /* Lo que esconde una respuesta tampoco se guarda en el equipo (P255): al cambiarla sigue en pantalla,
            pero no en el borrador. */
         if (!activo(n) || fuera.has(n) || el.hasAttribute('data-sin-borrador') || tipoDe(el) === 'auxiliar' || tipos.has(tipoDe(el)) && !tipos.get(tipoDe(el)).enBorrador) continue;
         datos[n] = valorDe(n);
@@ -1019,7 +1019,7 @@
       };
       for (const [n, v] of Object.entries(b.datos || {})) pone(n, v);
       aplicaCondicionales();
-      /* Un borrador de antes de la 1.9.7 puede traer lo que una respuesta escondía: no vuelve (P253). */
+      /* Un borrador de antes de la 1.9.8 puede traer lo que una respuesta escondía: no vuelve (P255). */
       for (const n of Object.keys(b.datos || {})) if (envoltura(n) && !activo(n)) pone(n, '');
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
       ajustaAnchos();

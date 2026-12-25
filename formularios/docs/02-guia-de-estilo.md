@@ -63,7 +63,7 @@ Cada par de la tabla es un uso real del estándar: el texto sobre el fondo donde
 | C25 | `--pend-txt` #6B4A00 | `--pend-bg` #FFF3CD | 7.28:1 | 4.5:1 | cumple | Marcador de pendiente |
 | C26 | `--ok` #1B6B43 | `--fondo` #F4F5F6 | 5.95:1 | 4.5:1 | cumple | «Borrador guardado» sobre la página |
 | C27 | `--ok-txt` #145032 | `--ok-bg` #F1F8F4 | 8.76:1 | 4.5:1 | cumple | Aviso de confirmación |
-| C28 | `--blanco` #FFFFFF | `--texto` #2B2D2E | 13.84:1 | 4.5:1 | cumple | Número del paso actual |
+| C28 | `--blanco` #FFFFFF | `--ok` #1B6B43 | 6.50:1 | 4.5:1 | cumple | Palomita de un paso hecho |
 | C29 | `--gris` #55585A | `--carga-bg` #FCFCFD | 6.99:1 | 4.5:1 | cumple | Límite de la zona de carga |
 | C30 | `--azul` #1A56A8 | `--carga-bg` #FCFCFD | 6.97:1 | 4.5:1 | cumple | Texto de la zona de carga |
 | N01 | `--borde` #878B8E | `--blanco` #FFFFFF | 3.43:1 | 3:1 | cumple | Borde de un control sobre tarjeta |
@@ -78,7 +78,7 @@ Cada par de la tabla es un uso real del estándar: el texto sobre el fondo donde
 | N07 | `--azul` #1A56A8 | `--blanco` #FFFFFF | 7.14:1 | 3:1 | cumple | Borde de la opción elegida |
 | N08 | `--error` #B3261E | `--error-bg` #FDF3F2 | 6.00:1 | 3:1 | cumple | Borde de un campo con error |
 | N09 | `--ok` #1B6B43 | `--blanco` #FFFFFF | 6.50:1 | 3:1 | cumple | Marca de recepción (círculo verde sobre tarjeta) |
-| N10 | `--gris-cl` #6B6E70 | `--blanco` #FFFFFF | 5.14:1 | 3:1 | cumple | Borde de la bolita de un paso hecho |
+| N10 | `--ok` #1B6B43 | `--fondo` #F4F5F6 | 5.95:1 | 3:1 | cumple | Línea, círculo hecho y anillo de la barra de pasos |
 | N11 | `--gris` #55585A | `--blanco` #FFFFFF | 7.17:1 | 3:1 | cumple | Flecha del select y del plegable |
 | I01 | `--dorado` #B28E5C | `--blanco` #FFFFFF | 3.04:1 | — | informativo | Filete dorado: decorativo, nunca texto |
 | I02 | `--linea` #DCDEE0 | `--blanco` #FFFFFF | 1.35:1 | — | informativo | Línea separadora: separa y nunca delimita un control |

@@ -45,7 +45,7 @@
 
 /* Aviso en línea antes del diálogo de privacidad. */
 .priv{margin:var(--e-1) 0 var(--e-4);padding:var(--e-4);background:var(--blanco);border:var(--b-1) solid var(--linea);border-radius:var(--r-caja)}
-.priv-parrafo{margin-bottom:var(--e-3);font-size:var(--t-md)}
+.priv-parrafo{margin-bottom:var(--e-3);font-size:var(--t-md);overflow-wrap:anywhere}
 .priv-parrafo:last-child{margin-bottom:0}
 
 /* @bloque adaptaciones */

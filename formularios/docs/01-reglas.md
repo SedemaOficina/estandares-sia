@@ -42,13 +42,13 @@ El estándar tiene **93 reglas** con numeración corrida FRM-NN (decisión C13).
 
 ### FRM-02 · La barra de pasos es navegable y exige lo mismo que «Continuar»
 
-**Regla.** Cada paso de la barra es un botón. Avanzar desde la barra valida los pasos intermedios y se detiene en el primero con errores; retroceder siempre se permite y no valida. Los pasos futuros quedan habilitados para que el teclado pueda inspeccionarlos. «Atrás» y «Adelante» del navegador (y el gesto de Android) recorren los pasos: cada paso que se abre deja una entrada en el historial, con la misma dirección; «Adelante» exige lo mismo que «Continuar». Con el acuse a la vista, «Atrás» sale de la página. Mientras se envía no se cambia de paso: «Atrás» y la barra quedan con aria-disabled.
+**Regla.** Cada paso de la barra es un botón. Avanzar desde la barra valida los pasos intermedios y se detiene en el primero con errores; retroceder siempre se permite y no valida. Los pasos futuros quedan habilitados para que el teclado pueda inspeccionarlos. Cada paso dice su estado con icono y palabra, además del color: hecho (círculo verde con palomita, «Hecho»), en curso (número dentro de un anillo verde, «En curso»), pendiente (número en círculo gris, «Pendiente») y con error (icono rojo, «Con errores»); la línea se pinta de verde al salir de un paso hecho. «Atrás» y «Adelante» del navegador (y el gesto de Android) recorren los pasos: cada paso que se abre deja una entrada en el historial, con la misma dirección; «Adelante» exige lo mismo que «Continuar». Con el acuse a la vista, «Atrás» sale de la página. Mientras se envía no se cambia de paso: «Atrás» y la barra quedan con aria-disabled.
 
-**Por qué.** Dos caminos para avanzar con reglas distintas producen envíos incompletos; deshabilitar pasos esconde el recorrido al teclado.
+**Por qué.** Dos caminos para avanzar con reglas distintas producen envíos incompletos; deshabilitar pasos esconde el recorrido al teclado. El avance se entiende de un vistazo y sin depender del color.
 
-**Nivel.** RECOMENDADO · **Origen.** A FRM-02; B FRM-EST-02; C8 · *decisión heredada*
+**Nivel.** RECOMENDADO · **Origen.** A FRM-02; B FRM-EST-02; C8; decisión de la Secretaría, 25 dic 2026: estilo de los pasos del SIGO (P253) · *decisión heredada*
 
-**Verificación.** 01-por-pasos.prueba.mjs: «la barra permite inspeccionar pasos futuros…»; 08: «Atrás» del navegador regresa un paso (C4-05); envío lento y «Atrás» (C4-11)
+**Verificación.** 01-por-pasos.prueba.mjs: «la barra permite inspeccionar pasos futuros…»; 08: «Atrás» del navegador regresa un paso (C4-05); envío lento y «Atrás» (C4-11); 07: estilo y estados de los pasos (P253)
 
 ### FRM-03 · Al abrir un paso, el foco va a su título y se anuncia
 
@@ -96,9 +96,9 @@ El estándar tiene **93 reglas** con numeración corrida FRM-NN (decisión C13).
 
 **Por qué.** Validar lo oculto bloquea sin motivo visible; borrar lo escrito castiga explorar; aceptar en el servidor lo que no se pidió es una puerta.
 
-**Nivel.** BASE · **Origen.** A FRM-11; B FRM-EST-05; P38 (proyecto de acreditaciones, 15 oct 2026); P81 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026; P253 (SIGO, 25 dic 2026), decisión de la Secretaría · *decisión heredada*
+**Nivel.** BASE · **Origen.** A FRM-11; B FRM-EST-05; P38 (proyecto de acreditaciones, 15 oct 2026); P81 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026; P255 (SIGO, 25 dic 2026), decisión de la Secretaría · *decisión heredada*
 
-**Verificación.** 01-por-pasos: contacto condicional; 06-servidor: condiciones anidadas y en cualquier elemento; 07: condiciones encadenadas; 08: campo oculto dentro de un renglón (B1-01); 07: lo escondido no va al envío ni al borrador (P253); comprobar-formulario.mjs, para el formulario de un proyecto
+**Verificación.** 01-por-pasos: contacto condicional; 06-servidor: condiciones anidadas y en cualquier elemento; 07: condiciones encadenadas; 08: campo oculto dentro de un renglón (B1-01); 07: lo escondido no va al envío ni al borrador (P255); comprobar-formulario.mjs, para el formulario de un proyecto
 
 ### FRM-08 · Enlace de salto al contenido y una sola jerarquía de encabezados
 
@@ -240,9 +240,9 @@ El estándar tiene **93 reglas** con numeración corrida FRM-NN (decisión C13).
 
 **Por qué.** Un valor libre en un campo de catálogo rompe la consulta; un select de 40 opciones es intransitable en el teléfono.
 
-**Nivel.** RECOMENDADO · **Origen.** A FRM-24; A FRM-25; B FRM-CMP-03; C4; P99 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026; P254 (SIGO, 25 dic 2026), pedido de la Secretaría · *decisión heredada*
+**Nivel.** RECOMENDADO · **Origen.** A FRM-24; A FRM-25; B FRM-CMP-03; C4; P99 (proyecto de acreditaciones, 17 oct 2026); auditoría del estándar, 19 oct 2026; P256 (SIGO, 25 dic 2026), pedido de la Secretaría · *decisión heredada*
 
-**Verificación.** 04-modulos.prueba.mjs: combo; 08: nombre oficial y clave del catálogo (A1-10); 08: lista sin catálogo (B5-02) y en filas agregadas (F2-09); 07: detalle largo (P254)
+**Verificación.** 04-modulos.prueba.mjs: combo; 08: nombre oficial y clave del catálogo (A1-10); 08: lista sin catálogo (B5-02) y en filas agregadas (F2-09); 07: detalle largo (P256)
 
 ### FRM-20 · Fechas con «Hoy», horas con «Ahora», rangos con atajos, sin fechas imposibles y edad calculada
 

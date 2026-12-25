@@ -106,9 +106,12 @@ export const MUTACIONES = [
   { id: '1.9.6 centro', que: 'En teléfono los diálogos vuelven a pegarse al borde de abajo (P252)', archivo: 'codigo/modulos/modal/modal.css', de: '  inset:0;\n', a: '  inset:auto 0 0 0;\n', prueba: [P07, 'P252'] },
   { id: '1.9.6 vista', que: 'Un aviso fuera de la pantalla se queda donde nadie lo ve (P252)', archivo: 'codigo/js/formkit.core.js', de: "e.scrollIntoView({ block: 'center' });", a: '', prueba: [P07, 'P252'] },
   { id: '1.9.6 llega', que: 'El aviso que llega solo deja de quedar fijo arriba (P252)', archivo: 'codigo/css/nucleo.css', de: '.aviso-llega{position:sticky;', a: '.aviso-llega{', prueba: [P07, 'P252'] },
-  { id: '1.9.7 borrador', que: 'Lo que esconde una respuesta vuelve a quedar guardado en el equipo (P253)', archivo: 'codigo/js/formkit.core.js', de: 'if (!activo(n) || fuera.has(n)', a: 'if (fuera.has(n)', prueba: [P07, 'P253'] },
-  { id: '1.9.7 anterior', que: 'Un borrador anterior vuelve a traer lo escondido (P253)', archivo: 'codigo/js/formkit.core.js', de: "if (envoltura(n) && !activo(n)) pone(n, '');", a: ';', prueba: [P07, 'P253'] },
-  { id: '1.9.7 lista', que: 'Un detalle largo vuelve a aplastar el nombre en la lista (P254)', archivo: 'codigo/modulos/combo/combo.css', de: '  flex-wrap:wrap;\n', a: '', prueba: [P07, 'P254'] }
+  { id: '1.9.7 palabra', que: 'El paso deja de decir su estado con palabras (P253)', archivo: 'codigo/modulos/pasos/pasos.js', de: "$('.pasos-estado', b).textContent = estado;", a: '', prueba: [P07, 'P253'] },
+  { id: '1.9.7 linea', que: 'La línea que sale de un paso hecho deja de pintarse (P253)', archivo: 'codigo/modulos/pasos/pasos.css', de: '.pasos-item:has([data-hecho]) + .pasos-item::before{background:var(--ok)}', a: '', prueba: [P07, 'P253'] },
+  { id: '1.9.7 aviso', que: 'Un correo largo vuelve a ensanchar el aviso de privacidad (P254)', archivo: 'codigo/modulos/modal/modal.css', de: 'font-size:var(--t-md);overflow-wrap:anywhere}', a: 'font-size:var(--t-md)}', prueba: [P07, 'P254'] },
+  { id: '1.9.8 borrador', que: 'Lo que esconde una respuesta vuelve a quedar guardado en el equipo (P255)', archivo: 'codigo/js/formkit.core.js', de: 'if (!activo(n) || fuera.has(n)', a: 'if (fuera.has(n)', prueba: [P07, 'P255'] },
+  { id: '1.9.8 anterior', que: 'Un borrador anterior vuelve a traer lo escondido (P255)', archivo: 'codigo/js/formkit.core.js', de: "if (envoltura(n) && !activo(n)) pone(n, '');", a: ';', prueba: [P07, 'P255'] },
+  { id: '1.9.8 lista', que: 'Un detalle largo vuelve a aplastar el nombre en la lista (P256)', archivo: 'codigo/modulos/combo/combo.css', de: '  flex-wrap:wrap;\n', a: '', prueba: [P07, 'P256'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

@@ -37,7 +37,7 @@ for (const [clave, perfil] of Object.entries(PERFILES)) {
     await continuar(p);
     assert.equal(await pasoActual(p), 'Paso 2 de 4 · Lugar');
     assert.equal(await p.evaluate(() => document.activeElement.className), 'titulo-paso', 'el foco va al título del paso');
-    assert.match(await p.locator('.pasos-btn[data-hecho]').getAttribute('aria-label'), /completado/i);
+    assert.match(await p.locator('.pasos-btn[data-hecho]').getAttribute('aria-label'), /, Hecho$/);
     assert.equal(await p.locator('[data-recordatorio]').isHidden(), false, 'el recordatorio muestra lo elegido');
 
     /* Cascada: el código postal propone alcaldía y colonia; cambiar alcaldía reinicia. */
