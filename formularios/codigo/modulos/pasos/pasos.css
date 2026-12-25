@@ -106,7 +106,7 @@
 .pasos-btn[aria-current="step"] .pasos-bolita{
   background:
     linear-gradient(var(--blanco),var(--blanco)) padding-box,
-    conic-gradient(var(--ok) 0 40%,var(--ok-pista) 40% 100%) border-box;
+    conic-gradient(var(--ok) 0 40%,var(--linea) 40% 100%) border-box;
   border:var(--b-3) solid transparent;
   color:var(--texto);
 }

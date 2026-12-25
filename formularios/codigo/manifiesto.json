@@ -90,7 +90,7 @@
       }
     ],
     "tamano": {
-      "tokens.css": 9446,
+      "tokens.css": 9350,
       "base.css": 7153,
       "nucleo.css": 24357,
       "validaciones.config.js": 58993,
@@ -352,7 +352,7 @@
         "js": "codigo/modulos/pasos/pasos.js"
       },
       "tamano": {
-        "css": 5097,
+        "css": 5094,
         "js": 14702
       }
     },
@@ -1095,5 +1095,5 @@
       }
     }
   ],
-  "generado": "2026-12-25T17:57:52.242Z"
+  "generado": "2026-12-25T17:59:59.479Z"
 }

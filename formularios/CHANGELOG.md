@@ -8,7 +8,7 @@
 - **El estado va escrito bajo el título**: «Hecho», «En curso», «Pendiente» o «Con errores». El SIGO dice «Sigue» en el paso actual porque muestra un trámite; en un formulario la persona ya está en él.
 - El círculo mide 34 px (antes 28) y la línea deja aire en las dos puntas.
 - En teléfono no cambia el acomodo: círculos y «Paso X de N · Título». La barra sigue siendo navegable y accesible con teclado.
-- **El verde suma un uso:** además de «recibido o guardado», dice «paso hecho». Queda en `tokens.css`. Variable nueva: `--ok-pista`.
+- **El verde suma un uso:** además de «recibido o guardado», dice «paso hecho». Queda en `tokens.css`.
 
 **Para actualizar.** `pasos.css` y `pasos.js` van juntos. Los mensajes `pasoHecho` y `pasoError` cambian a «Hecho» y «Con errores»; son nuevos `pasoActual` y `pasoPendiente`. Quien pinte la barra con su propio código agrega `<span class="pasos-estado">` dentro de `.pasos-etq`.
 
