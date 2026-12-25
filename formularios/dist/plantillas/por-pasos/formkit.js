@@ -471,7 +471,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.9.7',
+    version: '1.9.8',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -1469,7 +1469,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       const fuera = fueraDelBorrador();
       for (const n of nombres()) {
         const el = envoltura(n);
-        if (fuera.has(n) || el.hasAttribute('data-sin-borrador') || tipoDe(el) === 'auxiliar' || tipos.has(tipoDe(el)) && !tipos.get(tipoDe(el)).enBorrador) continue;
+        if (!activo(n) || fuera.has(n) || el.hasAttribute('data-sin-borrador') || tipoDe(el) === 'auxiliar' || tipos.has(tipoDe(el)) && !tipos.get(tipoDe(el)).enBorrador) continue;
         datos[n] = valorDe(n);
       }
       return datos;
@@ -1516,17 +1516,19 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     window.addEventListener('pageshow', resincroniza);
     function restauraBorrador(b, { foco = false } = {}) {
       avisaBorrador('prepara', b);
-      for (const [n, v] of Object.entries(b.datos || {})) {
+      const pone = (n, v) => {
         const el = envoltura(n);
-        if (!el || el.hasAttribute('data-sin-borrador')) continue;
+        if (!el || el.hasAttribute('data-sin-borrador')) return;
         const t = tipoDe(el);
-        if (tipos.has(t)) { if (tipos.get(t).restaura) tipos.get(t).restaura(el, v); continue; }
-        if (t === 'opcion') { const r = $$('input[type="radio"]', el).find((x) => x.value === v); if (r) r.checked = true; }
+        if (tipos.has(t)) { if (tipos.get(t).restaura) tipos.get(t).restaura(el, v); return; }
+        if (t === 'opcion') $$('input[type="radio"]', el).forEach((x) => { x.checked = x.value === v; });
         else if (t === 'multiple') $$('input[type="checkbox"]', el).forEach((c) => { c.checked = Array.isArray(v) && v.includes(c.value); });
         else if (t === 'casilla') $('input', el).checked = !!v;
         else { const c = controlPrincipal(n); if (c) { c.value = v; if (c.tagName === 'SELECT') c.toggleAttribute('data-vacio', !c.value); } }
-      }
+      };
+      for (const [n, v] of Object.entries(b.datos || {})) pone(n, v);
       aplicaCondicionales();
+      for (const n of Object.keys(b.datos || {})) if (envoltura(n) && !activo(n)) pone(n, '');
       for (const n of nombres()) { actualizaContador(n); const a = $('textarea', envoltura(n)); if (a) autoAlto(a); if (envoltura(n).hasAttribute('data-miles')) agrupaMilesEn(controlPrincipal(n)); }
       ajustaAnchos();
       if (FormKit.ganchos.restauraBorrador) FormKit.ganchos.restauraBorrador(form, b);
@@ -1864,6 +1866,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     config: fusiona(BASE, global.FORMKIT_CONFIG || {}),
     registra, iniciar, anuncia, aviso, icono, textoBoton, almacen,
     marcaError: marcaErrorGlobal,
+    formulario: (form) => (iniciados.get(form) || { instancia: null }).instancia,
     utilidades: { $, $$, plantilla, pesoTxt, normalizaBusqueda, idUnico, fusiona, fechaHora, relojDe, avisaFicticio },
     ganchos: {}
   };

@@ -690,16 +690,17 @@ a{color:var(--azul)}
 }
 .combo-opcion{
   display:flex;
+  flex-wrap:wrap;
   align-items:baseline;
   justify-content:space-between;
-  gap:var(--e-3);
+  gap:var(--e-1) var(--e-3);
   min-height:var(--objetivo-min);
   padding:var(--e-3);
   line-height:var(--interlineado-compacto);
   cursor:pointer;
 }
-.combo-nombre{overflow-wrap:anywhere}
-.combo-detalle{flex-shrink:0;font-size:var(--t-sm);color:var(--gris-cl)}
+.combo-nombre{min-width:0;overflow-wrap:break-word}
+.combo-detalle{min-width:0;overflow-wrap:break-word;font-size:var(--t-sm);color:var(--gris-cl)}
 .combo-vacio{padding:var(--e-3);font-size:var(--t-sm);font-style:italic;color:var(--gris-cl)}
 .combo-opcion:hover,.combo-opcion[aria-selected="true"]{background:var(--azul-cl)}
 .combo-opcion[aria-selected="true"] .combo-nombre{color:var(--azul);font-weight:var(--peso-semi)}

@@ -1,7 +1,7 @@
 /* GENERADO: núcleo + todos los módulos. Para copiar sólo lo que se usa, toma los archivos de codigo/. */
 /* ===== codigo/css/tokens.css ===== */
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.7
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.8
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -1053,16 +1053,19 @@ a{color:var(--azul)}
 }
 .combo-opcion{
   display:flex;
+  flex-wrap:wrap;
   align-items:baseline;
   justify-content:space-between;
-  gap:var(--e-3);
+  gap:var(--e-1) var(--e-3);
   min-height:var(--objetivo-min);
   padding:var(--e-3);
   line-height:var(--interlineado-compacto);
   cursor:pointer;
 }
-.combo-nombre{overflow-wrap:anywhere}
-.combo-detalle{flex-shrink:0;font-size:var(--t-sm);color:var(--gris-cl)}
+/* Si el nombre y su detalle no caben en un renglón, el detalle baja al siguiente (P256). Antes el
+   detalle no cedía: uno largo aplastaba el nombre a una letra por renglón y se salía de la lista. */
+.combo-nombre{min-width:0;overflow-wrap:break-word}
+.combo-detalle{min-width:0;overflow-wrap:break-word;font-size:var(--t-sm);color:var(--gris-cl)}
 .combo-vacio{padding:var(--e-3);font-size:var(--t-sm);font-style:italic;color:var(--gris-cl)}
 
 /* @bloque estados */
