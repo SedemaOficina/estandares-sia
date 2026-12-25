@@ -1,5 +1,5 @@
 /* =========================================================
-   menu-de-pruebas.js · Menú de pruebas · v1.1
+   menu-de-pruebas.js · Menú de pruebas · v1.2
 
    Barra y menú para probar un sistema con usuarios y casos ficticios.
    Un solo archivo, sin dependencias. No se edita en cada proyecto: lo
@@ -31,6 +31,7 @@ globalThis.MenuPruebas = (() => {
   .barra,.nota,dialog{font:400 14px/1.45 var(--_cuerpo);color:var(--_texto);text-align:start}
 
   .barra{position:sticky;top:0;z-index:110;display:flex;align-items:center;gap:8px;padding:6px max(12px,env(safe-area-inset-left));background:var(--_pend-bg);border-bottom:2px dashed var(--_pend)}
+  .barra[popover]{position:fixed;inset:0 0 auto;width:100%;max-width:none;height:auto;margin:0;border-width:0 0 2px;overflow:visible}
   .version{flex:none;font-weight:700;color:var(--_pend-txt)}
   .donde{position:relative;flex:1 1 0;min-width:0;max-width:460px}
   .donde select{width:100%;min-height:var(--_toque);padding:4px 8px;border:1px solid var(--_borde);border-radius:var(--_radio);background:var(--_blanco);text-overflow:ellipsis;cursor:pointer}
@@ -234,6 +235,8 @@ globalThis.MenuPruebas = (() => {
     Object.assign(e, { persona: inicial.persona, pantalla: inicial.pantalla, caso: inicial.caso });
     const deInicio = JSON.stringify(e);
     let foco = null;
+    /* Recuadros modales del sistema que están abiertos, en el orden en que se abrieron. */
+    const recuadros = new Map(); let vez = 0;
     try {
       const antes = JSON.parse(sessionStorage.getItem(ALMACEN) || 'null');
       const sirve = antes && recorridos.some((r) => r.clave === antes.recorrido && r.paradas[antes.lugar])
@@ -245,8 +248,10 @@ globalThis.MenuPruebas = (() => {
     const estado = () => ({ persona: e.persona, datosPersona: persona(e.persona), pantalla: e.pantalla, caso: e.caso, respuesta: e.respuesta, opciones: { ...e.opciones } });
 
     /* --- Piezas --- */
+    /* La barra y el renglón de contexto van aparte: con un recuadro abierto, la barra se muda a él y el renglón se queda. */
     const host = el('div', { 'data-menu-de-pruebas': '' });
     const raizS = host.attachShadow({ mode: 'open' });
+    const hostNota = el('div', { 'data-menu-de-pruebas-nota': '' });
     const anterior = el('button', { type: 'button', class: 'boton', 'data-accion': 'anterior', 'aria-label': 'Anterior', al: { click: () => mueve(-1, 'anterior') } }, icono('atras'), el('span', { class: 'paso-txt' }, 'Anterior'));
     const siguiente = el('button', { type: 'button', class: 'boton', 'data-accion': 'siguiente', 'aria-label': 'Siguiente', al: { click: () => mueve(1, 'siguiente') } }, el('span', { class: 'paso-txt' }, 'Siguiente'), icono('sigue'));
     const donde = el('select', { 'aria-label': 'Ir a', al: { change: () => ve({ lugar: Number(donde.value) }) } });
@@ -259,7 +264,8 @@ globalThis.MenuPruebas = (() => {
     const cuerpo = el('div', { class: 'cuerpo' });
     const dialogo = el('dialog', { 'aria-labelledby': 'mp-titulo', al: { click: (ev) => { if (ev.target === dialogo) dialogo.close(); } } },
       el('div', { class: 'cabeza' }, volver, titulo, el('button', { type: 'button', class: 'boton', 'aria-label': 'Cerrar', 'data-accion': 'cerrar', al: { click: () => dialogo.close() } }, icono('cerrar'))), cuerpo);
-    raizS.append(el('style', {}, ESTILOS), el('section', { 'aria-label': 'Barra de pruebas', style: 'display:contents' }, barra, nota, aviso), dialogo);
+    raizS.append(el('style', {}, ESTILOS), el('section', { 'aria-label': 'Barra de pruebas', style: 'display:contents' }, barra, aviso), dialogo);
+    hostNota.attachShadow({ mode: 'open' }).append(el('style', {}, ESTILOS), el('section', { 'aria-label': 'Qué probar aquí', style: 'display:contents' }, nota));
 
     /* --- Barra --- */
     function pintaBarra() {
@@ -292,13 +298,14 @@ globalThis.MenuPruebas = (() => {
 
     /* Único lugar que cambia de pantalla. `boton` dice a cuál regresa el foco, también si la página se recarga. */
     async function ve(cambio, boton) {
-      const antes = e;
+      const antes = e; const abiertosAntes = new Map(recuadros);
       e = { ...e, fuera: false, ...cambio };
       const p = parada();
       Object.assign(e, { persona: cambio.persona || p.persona, pantalla: p.pantalla, caso: p.caso });
       guarda({ foco: boton ? { boton, en: Date.now() } : null });
       if (dialogo.open) dialogo.close();
       if (!(await aplica())) { e = antes; guarda(); pintaBarra(); return; }
+      cierraRecuadros(abiertosAntes);
       aviso.textContent = `${p.nombre}. Estás como ${persona(e.persona).nombre}.`;
       if (boton) ({ anterior, siguiente })[boton].focus({ preventScroll: true });
     }
@@ -336,7 +343,9 @@ globalThis.MenuPruebas = (() => {
         const aqui = lista(typeof c.acciones === 'function' ? c.acciones(estado()) : []);
         const propias = lista(c.opciones).filter((o) => lista(o.pantallas).includes(e.pantalla));
         const generales = lista(c.opciones).filter((o) => !lista(o.pantallas).length);
-        const partes = [el('div', { class: 'ahora' }, el('p', {}, 'Estás como ', el('b', {}, quien.nombre)), el('span', { class: 'chico' }, [quien.papel, caso && caso.nombre].filter(Boolean).join(' · ')))];
+        const partes = [el('div', { class: 'ahora' }, el('p', {}, 'Estás como ', el('b', {}, quien.nombre)), el('span', { class: 'chico' }, [quien.papel, caso && caso.nombre].filter(Boolean).join(' · ')),
+          /* También aquí: con un recuadro abierto, el renglón de contexto queda detrás. */
+          !e.fuera && parada().prueba ? el('p', {}, el('b', {}, 'Qué probar: '), parada().prueba) : null, !e.fuera && parada().debe ? el('p', {}, el('b', {}, 'Debe pasar: '), parada().debe) : null)];
         if (aqui.length || propias.length) {
           partes.push(el('section', {}, el('h3', {}, 'En esta pantalla'),
             aqui.length ? el('div', { class: 'fila' }, aqui.map(([texto, hace]) => el('button', { type: 'button', class: 'boton', al: { click: async () => { dialogo.close(); await hace(estado()); aviso.textContent = `${texto}: listo.`; } } }, texto))) : null,
@@ -402,15 +411,49 @@ globalThis.MenuPruebas = (() => {
 
     /* --- Poner en la página --- */
     const lugar = (c.donde && document.querySelector(c.donde)) || document.body;
-    lugar.prepend(host);
+    lugar.prepend(host, hostNota);
     pintaBarra();
+
+    /* --- Recuadros del sistema ---
+       Con un dialog modal abierto, el navegador deja inerte todo lo demás. Para que «Siguiente» se pueda usar, la barra
+       se muda dentro del recuadro de encima, en su propia capa, y regresa al cerrarse. Su lugar en la página se conserva. */
+    const reserva = el('div', { 'data-menu-de-pruebas-reserva': '' });
+    const MARCA = 'data-menu-de-pruebas-recuadro';
+    function atiendeRecuadros(registros) {
+      for (const { type, target } of registros || []) if (type === 'attributes' && target.matches('dialog')) { recuadros.delete(target); if (target.open) recuadros.set(target, ++vez); }
+      for (const d of document.querySelectorAll('dialog[open]')) if (!recuadros.has(d)) recuadros.set(d, ++vez);
+      for (const d of [...recuadros.keys()]) if (!d.isConnected || !d.matches(':modal')) { recuadros.delete(d); d.removeAttribute(MARCA); }
+      const encima = [...recuadros.keys()].pop() || null;
+      if (encima ? host.parentNode === encima : host.isConnected && !barra.hasAttribute('popover')) return;
+      const enfocado = raizS.activeElement;
+      if (encima) {
+        if (!reserva.isConnected) { reserva.style.height = `${barra.offsetHeight}px`; hostNota.before(reserva); }
+        encima.append(host); encima.setAttribute(MARCA, '');
+        barra.setAttribute('popover', 'manual'); if (barra.showPopover) barra.showPopover();
+      } else {
+        barra.removeAttribute('popover');
+        if (hostNota.isConnected) hostNota.before(host); else lugar.prepend(host, hostNota);
+        reserva.remove();
+      }
+      if (enfocado) enfocado.focus({ preventScroll: true });
+    }
+    /* Al pasar a otra parada se cierran los recuadros de la anterior. El que abrir() abrió de nuevo es de la parada nueva y se queda. */
+    function cierraRecuadros(deAntes) {
+      atiendeRecuadros(vigia.takeRecords());
+      for (const [d, v] of deAntes) if (recuadros.get(d) === v) d.close();
+      atiendeRecuadros(vigia.takeRecords());
+    }
+    const vigia = new MutationObserver(atiendeRecuadros);
+    vigia.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
     /* Lo que el sistema tiene fijo arriba baja lo que mide la barra: la barra lateral (--sb-arriba) y la barra de
        pasos (.barra-fija) de los estándares, solas; lo demás, según `empuja`. Se hace aquí para que el sistema no guarde nada de la prueba en sus estilos. */
     const html = document.documentElement;
     const lateral = getComputedStyle(html).getPropertyValue('--sb-arriba').trim();
     const fijos = ['.barra-fija', c.empuja].filter(Boolean).join(',');
-    document.head.append(el('style', { 'data-menu-de-pruebas-empuja': '' }, `${fijos}{top:var(--alto-menu-pruebas)!important}`));
+    document.head.append(el('style', { 'data-menu-de-pruebas-empuja': '' }, `${fijos}{top:var(--alto-menu-pruebas)!important}
+      dialog[${MARCA}]{top:var(--alto-menu-pruebas)!important;max-height:calc(100dvh - var(--alto-menu-pruebas) - 16px)!important}`));
     const mide = () => {
+      if (!barra.offsetHeight) return;
       const alto = `${Math.ceil(barra.getBoundingClientRect().height)}px`;
       html.style.setProperty('--alto-menu-pruebas', alto);
       if (lateral) html.style.setProperty('--sb-arriba', `calc(${lateral} + ${alto})`);
@@ -420,6 +463,7 @@ globalThis.MenuPruebas = (() => {
     };
     mide();
     new ResizeObserver(mide).observe(barra);
+    atiendeRecuadros();
     if (foco && ({ anterior, siguiente })[foco]) { ({ anterior, siguiente })[foco].focus({ preventScroll: true }); guarda(); }
 
     return {

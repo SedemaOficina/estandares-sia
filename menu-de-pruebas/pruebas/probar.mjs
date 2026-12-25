@@ -143,6 +143,39 @@ for (const [que, archivo, fijo] of [['La barra de pasos de un formulario', 'form
   await p.evaluate(() => { window.quieta = false; window.nueva = true; }); await menu(p, 'Entrar como otra persona', 'Cuenta Nueva'); await listo(p);
   ver('Una cuenta creada durante la prueba aparece en la lista', (await est(p)).persona === 'nueva' && (await est(p)).pantalla === 'bandeja' && !p.errores.length, p.errores.join());
 }
+for (const ancho of [375, 1280]) { // recuadros del sistema (dialog modal)
+  const p = await abre({ ancho }); await accion(p, 'siguiente').click(); await listo(p);
+  const alto = () => p.evaluate(() => document.querySelector('main').getBoundingClientRect().top); const y0 = await alto();
+  await p.evaluate(() => {
+    window.recuadro = (id, alto) => { const d = document.createElement('dialog'); d.id = id; d.innerHTML = `<button aria-label="Cerrar ${id}">x</button><input aria-label="Dato ${id}"><div style="height:${alto}px">Texto</div>`; d.querySelector('button').onclick = () => d.close(); document.body.append(d); d.showModal(); return d; };
+    recuadro('uno', 1500); document.querySelector('#uno input').focus();
+  }); await listo(p);
+  const caja = async (id) => p.evaluate((x) => { const b = document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect(); const d = document.getElementById(x).getBoundingClientRect(); return { b: b.bottom, arriba: b.top, ancho: b.width, d: d.top, fin: d.bottom, h: innerHeight, w: document.documentElement.clientWidth }; }, id);
+  let c = await caja('uno');
+  ver(`${ancho} px: con un recuadro alto abierto, la barra queda encima y no lo tapa`, c.arriba === 0 && c.ancho >= c.w && c.d >= c.b && c.fin <= c.h, JSON.stringify(c));
+  ver(`${ancho} px: la página no se mueve y el foco sigue en el recuadro`, Math.abs(await alto() - y0) <= 1 && await p.evaluate(() => document.activeElement === document.querySelector('#uno input')), `${y0} ${await alto()}`);
+  await accion(p, 'menu').click(); ver(`${ancho} px: el menú abre sobre el recuadro`, await p.locator('dialog').getByText('¿Qué quieres probar?').isVisible()); await p.keyboard.press('Escape');
+  ver(`${ancho} px: Escape cierra solo el menú`, await p.evaluate(() => document.querySelector('#uno').open));
+  await p.evaluate(() => { recuadro('dos', 100); }); await listo(p); await p.getByRole('button', { name: 'Cerrar dos' }).click(); await listo(p);
+  ver(`${ancho} px: con dos recuadros, al cerrar el de encima la barra pasa al otro`, await p.evaluate(() => document.querySelector('[data-menu-de-pruebas]').parentNode.id) === 'uno');
+  await p.evaluate(() => { document.querySelector('#uno').innerHTML = '<p>Contenido nuevo</p>'; }); await listo(p);
+  ver(`${ancho} px: si el sistema repinta el recuadro, la barra sigue ahí`, await accion(p, 'siguiente').isVisible());
+  await accion(p, 'siguiente').click(); await listo(p);
+  ver(`${ancho} px: «Siguiente» avanza, cierra el recuadro y conserva el foco`, (await est(p)).pantalla === 'mias' && !(await p.evaluate(() => document.querySelector('#uno').open)) && await dentro(p) === 'siguiente' && await p.evaluate(() => !document.querySelector('[data-menu-de-pruebas]').closest('dialog') && !document.querySelector('[data-menu-de-pruebas-reserva]')));
+  await p.evaluate(() => { recuadro('tres', 100).remove(); }); await listo(p);
+  ver(`${ancho} px: si el recuadro se quita sin cerrarse, la barra regresa`, await accion(p, 'siguiente').isVisible() && !p.errores.length, p.errores.join());
+}
+{ // paradas que abren su propio recuadro, y salir con algo a medias
+  const p = await abre({ cambia: (t, f) => (f.endsWith('config.js') ? t.replace('abrir({ persona, pantalla, caso, opciones }) {', `async abrir({ persona, pantalla, caso, opciones }) {
+    if (window.medias) { const si = await new Promise((r) => { const q = document.createElement('dialog'); q.innerHTML = '<button>Seguir aquí</button><button>Salir</button>'; q.onclick = (ev) => { if (ev.target.tagName === 'BUTTON') { q.remove(); r(ev.target.textContent === 'Salir'); } }; document.body.append(q); q.showModal(); }); if (!si) return false; }
+    const d = document.getElementById('propio') || document.body.appendChild(Object.assign(document.createElement('dialog'), { id: 'propio' })); d.close(); if (['nueva', 'mias'].includes(pantalla)) { d.textContent = pantalla; d.showModal(); }`) : t) });
+  await accion(p, 'siguiente').click(); await listo(p); await accion(p, 'siguiente').click(); await listo(p);
+  ver('El recuadro que abre la parada nueva se queda abierto', await p.evaluate(() => { const d = document.getElementById('propio'); return d.open && d.textContent.startsWith('mias'); }) && await dentro(p) === 'siguiente');
+  await p.evaluate(() => { window.medias = true; }); await accion(p, 'siguiente').click(); await p.getByRole('button', { name: 'Seguir aquí' }).click(); await listo(p);
+  ver('Si la persona se queda, su recuadro sigue abierto y la barra regresa', (await est(p)).pantalla === 'mias' && await p.evaluate(() => document.getElementById('propio').open));
+  await accion(p, 'siguiente').click(); await p.getByRole('button', { name: 'Salir' }).click(); await listo(p);
+  ver('Si decide salir, avanza y se cierra', (await est(p)).pantalla === 'bandeja' && !(await p.evaluate(() => document.getElementById('propio').open)) && !p.errores.length, p.errores.join());
+}
 { // sin almacenamiento del navegador
   const p = await abre({ cambia: (t, f) => (f.endsWith('index.html') ? t.replace('<head>', "<head><script>Object.defineProperty(window,'sessionStorage',{get(){throw new Error('bloqueado')}})</script>") : t) });
   await accion(p, 'siguiente').click(); await listo(p); ver('Funciona aunque el navegador no deje guardar', (await est(p)).pantalla === 'nueva' && !p.errores.length, p.errores.join());

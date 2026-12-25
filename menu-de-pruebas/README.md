@@ -1,4 +1,4 @@
-# Menú de pruebas · v1.1
+# Menú de pruebas · v1.2
 
 Barra y menú para probar un sistema con usuarios y casos ficticios, sin crear cuentas ni llenar formularios. **Todo proyecto nuevo con más de una pantalla, usuario o caso sale con él; no se diseña otro.**
 
@@ -60,6 +60,8 @@ Lo que el sistema puede llamar, siempre preguntando antes si existe:
 
 - `window.MenuPruebas && MenuPruebas.estoyEn('bandeja')`: la persona se movió por su cuenta.
 - `MenuPruebas.estado().respuesta`: solo en el servicio simulado, nunca en el código que va al servidor.
+
+**Recuadros del sistema.** Con un `<dialog>` modal abierto, la barra se muda dentro de él para que «Siguiente» se pueda usar, y regresa al cerrarse. Al pasar a otra parada se cierran los recuadros de la anterior. Si `abrir()` usa el mismo recuadro para otra parada, que lo cierre y lo vuelva a abrir: así el menú sabe que es de la parada nueva.
 
 `MenuPruebas.comprobar(configuracion)` devuelve los problemas: claves repetidas, personas o pantallas que no existen, casos sin «qué debe pasar». También salen en la consola al abrir.
 

@@ -30,8 +30,8 @@ export async function recorre(direccion, navegador) {
         }
         await pagina.waitForLoadState(); await pagina.waitForTimeout(150);
         const ve = await pagina.evaluate(() => {
-          const host = document.querySelector('[data-menu-de-pruebas]');
-          return { ...MenuPruebas.estado(), texto: document.body.innerText.trim().length, sobra: document.documentElement.scrollWidth - innerWidth, fallo: host.shadowRoot.querySelector('.nota').textContent.includes('no se pudo abrir') };
+          const nota = document.querySelector('[data-menu-de-pruebas-nota]').shadowRoot;
+          return { ...MenuPruebas.estado(), texto: document.body.innerText.trim().length, sobra: document.documentElement.scrollWidth - innerWidth, fallo: nota.querySelector('.nota').textContent.includes('no se pudo abrir') };
         });
         vistas++;
         if (ve.fallo) anota('no se pudo abrir');
