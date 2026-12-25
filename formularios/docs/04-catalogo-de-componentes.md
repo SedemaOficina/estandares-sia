@@ -42,7 +42,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `repetibles` | Grupos repetibles («Agregar otro») | OPCIONAL | pregunta | modal | 1.1 KB | 9.5 KB |
 | `toggle` | Interruptor | OPCIONAL | pregunta | — | 1.4 KB | 2.9 KB |
 | `escala` | Escala o valoración | OPCIONAL | pregunta | opciones | 2.2 KB | — |
-| `pasos` | Formulario por pasos y barra de avance | RECOMENDADO | navegacion | — | 4.5 KB | 14.1 KB |
+| `pasos` | Formulario por pasos y barra de avance | RECOMENDADO | navegacion | — | 5.0 KB | 14.4 KB |
 | `revision` | Pantalla de revisión | RECOMENDADO | retroalimentacion | pasos | 1.9 KB | 3.2 KB |
 | `acuse` | Acuse y «qué sigue» | RECOMENDADO | retroalimentacion | copiar | 2.2 KB | 7.2 KB |
 | `resultado` | Resultado de una decisión | RECOMENDADO | retroalimentacion | — | 2.5 KB | 6.3 KB |
@@ -246,7 +246,7 @@ Radios en fila (1 a 5) con extremos rotulados.
 
 ### Formulario por pasos y barra de avance (`pasos`) · RECOMENDADO
 
-Pasos con barra fija navegable que valida igual que «Continuar»; estados completado, actual, pendiente y con error; «Paso X de N» en teléfono; recordatorio; barra de acciones fija opcional.
+Pasos con barra fija navegable que valida igual que «Continuar»; estados hecho (círculo verde con palomita), en curso (anillo verde), pendiente y con error, cada uno con su palabra; «Paso X de N» en teléfono; recordatorio; barra de acciones fija opcional.
 
 **Cuándo.** Más de una pantalla de preguntas.
 
@@ -254,11 +254,11 @@ Pasos con barra fija navegable que valida igual que «Continuar»; estados compl
 
 **Depende de.** sólo del núcleo · **Archivos.** `codigo/modulos/pasos/pasos.css`, `codigo/modulos/pasos/pasos.js`
 
-**Accesibilidad.** Botones con aria-current=step y nombre «Paso N de M: título, completado»; el foco va al título al cambiar; Enter avanza, no envía.
+**Accesibilidad.** Botones con aria-current=step y nombre «Paso N de M: título, Hecho»; el estado se dice con palabra e icono, no solo con color; el foco va al título al cambiar; Enter avanza, no envía.
 
 **En teléfono.** Círculos sin etiqueta + «Paso X de N · Título»; acciones en columna, principal arriba.
 
-**En escritorio.** Etiquetas bajo cada círculo; acciones en fila.
+**En escritorio.** Título y estado bajo cada círculo; acciones en fila.
 
 **Errores frecuentes que evita.**
 - Deshabilitar los pasos futuros (el teclado no puede inspeccionarlos).

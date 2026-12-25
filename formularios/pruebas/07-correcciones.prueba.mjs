@@ -29,7 +29,7 @@ import { execFile } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { sirve, abreNavegador, abrePagina, abrePlantilla, PERFILES, PAGINAS, RAIZ, copiaCarpeta, pngRuido, jpegConExif, nuevaPagina } from './ayudas.mjs';
+import { sirve, abreNavegador, abrePagina, abrePlantilla, PERFILES, PAGINAS, RAIZ, copiaCarpeta, pngRuido, jpegConExif, nuevaPagina, llenaSolicitud, continuar } from './ayudas.mjs';
 
 let servidor, navegador;
 test.before(async () => { servidor = await sirve(); navegador = await abreNavegador(); });
@@ -2072,4 +2072,48 @@ test('el aviso que llega solo queda fijo arriba, no quita el cursor ni tapa el c
     assert.deepEqual(p.registro, [], 'consola limpia');
     await p.context().close();
   }
+});
+
+/* ----- 1.9.7 · Los pasos con el estilo del SIGO (P253) ----- */
+test('cada paso dice su estado con palabra, icono y color, y la línea hecha se pinta de verde (P253)', async () => {
+  for (const contexto of [PERFILES.escritorio.contexto, PERFILES.movil.contexto]) {
+    const p = await abrePlantilla(navegador, servidor.url, { contexto });
+    await llenaSolicitud(p);
+    await continuar(p);
+    const pasos = await p.locator('.pasos-btn').evaluateAll((bs) => {
+      const verde = getComputedStyle(document.documentElement).getPropertyValue('--ok').trim();
+      const muestra = document.body.appendChild(document.createElement('i')); muestra.style.color = verde;
+      const rgb = getComputedStyle(muestra).color; muestra.remove();
+      return bs.map((b) => {
+        const bol = b.querySelector('.pasos-bolita');
+        return {
+          palabra: b.querySelector('.pasos-estado').textContent, nombre: b.getAttribute('aria-label'),
+          relleno: getComputedStyle(bol).backgroundColor === rgb, anillo: getComputedStyle(bol).backgroundImage.includes('conic-gradient'),
+          palomita: getComputedStyle(b.querySelector('.pasos-hecho')).display !== 'none', numero: getComputedStyle(b.querySelector('.pasos-num')).display !== 'none',
+          linea: getComputedStyle(b.parentElement, '::before').backgroundColor === rgb
+        };
+      });
+    });
+    assert.deepEqual(pasos.map((x) => x.palabra), ['Hecho', 'En curso', 'Pendiente', 'Pendiente']);
+    assert.ok(pasos.every((x) => x.nombre.endsWith(`, ${x.palabra}`)), 'el nombre accesible dice lo mismo que se ve');
+    assert.deepEqual(pasos.map((x) => x.relleno), [true, false, false, false], 'solo lo hecho va relleno de verde');
+    assert.deepEqual(pasos.map((x) => x.anillo), [false, true, false, false], 'solo el paso actual lleva anillo');
+    assert.deepEqual(pasos.map((x) => x.palomita), [true, false, false, false]);
+    assert.deepEqual(pasos.map((x) => x.numero), [false, true, true, true]);
+    assert.deepEqual(pasos.map((x) => x.linea), [false, true, false, false], 'la línea verde llega hasta el paso actual');
+    assert.deepEqual(p.registro, [], 'consola limpia');
+    await p.context().close();
+  }
+});
+
+test('un correo largo no ensancha el aviso de privacidad en teléfono (P254)', async () => {
+  const p = await abrePlantilla(navegador, servidor.url, { contexto: { viewport: { width: 320, height: 700 } } });
+  const sobra = await p.evaluate(() => {
+    const d = document.querySelector('#dialogo-privacidad');
+    d.querySelector('.priv-parrafo').textContent = 'Escribe a unidad.de.transparencia.de.ejemplo@dependencia.ejemplo.local para ejercer tus derechos.';
+    d.showModal();
+    return d.scrollWidth - d.clientWidth;
+  });
+  assert.ok(sobra <= 0, `la ventana no se desplaza de lado: sobran ${sobra} px`);
+  await p.context().close();
 });

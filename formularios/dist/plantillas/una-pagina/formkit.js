@@ -471,7 +471,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.9.6',
+    version: '1.9.7',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -584,8 +584,10 @@
       descargaError: 'No se pudo preparar el archivo. Intenta de nuevo.',
       pasoAnuncio: 'Paso {n} de {total}: {titulo}.',
       pasoTexto: 'Paso {n} de {total}',
-      pasoHecho: 'completado',
-      pasoError: 'con errores',
+      pasoHecho: 'Hecho',
+      pasoActual: 'En curso',
+      pasoPendiente: 'Pendiente',
+      pasoError: 'Con errores',
       palabraObligatorio: 'obligatorio',
       contrasenaMostrar: 'Mostrar',
       contrasenaOcultar: 'Ocultar',
