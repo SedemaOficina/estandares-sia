@@ -10,6 +10,7 @@ Los dos estándares viven juntos porque comparten lo mismo: colores, letra, boto
 | [Geovisores (mapas)](geovisores/README.md) | 0.1.2 | Fase 1: reglas, estilo y tokens, en revisión |
 | [Barra lateral de navegación](barra-lateral/README.md) | 1.6 | Estándar nuevo; tokens e iconos en propuesta |
 | [Tablero de control de proyectos](tablero-de-control/README.md) | 1.0 | Estándar nuevo; por probar en un proyecto |
+| [Menú de pruebas](menu-de-pruebas/README.md) | 1.0 | Estándar nuevo; por probar en un proyecto |
 
 ## Ver la guía visual
 
@@ -35,6 +36,7 @@ La portada pregunta «¿Qué vas a construir?» y lleva a la guía de formulario
 | `geovisores/` | Estándar de visores de mapas: reglas GEO, tokens y temas del mapa, rampas de datos probadas para daltonismo, mapas base, guía visual. |
 | `barra-lateral/` | Estándar de la barra lateral de navegación: reglas, implementación de referencia, página de prueba y propuesta de cambio a los formularios. |
 | `tablero-de-control/` | Tablero de control de proyectos: reglas, página lista para publicar, datos de ejemplo y prueba en navegador. |
+| `menu-de-pruebas/` | Menú para probar un sistema con usuarios y casos ficticios: reglas, módulo listo para copiar, sistema de ejemplo y pruebas. |
 | `herramientas/` | `verificar.mjs`: revisa los dos estándares y la portada con un solo veredicto; `secretos.mjs`: que no se publique una llave ni un respaldo. |
 | `.github/` y `.githooks/` | La verificación que corre sola en GitHub con cada subida y en la computadora antes de cada commit. |
 

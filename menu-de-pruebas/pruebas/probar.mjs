@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/* Prueba del menú de pruebas con el sistema de ejemplo.
+   Uso: node menu-de-pruebas/pruebas/probar.mjs   (necesita Playwright y Chromium; si está axe-core en formularios/, también revisa accesibilidad) */
+import { createRequire } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { recorre } from './recorrer.mjs';
+const requiere = createRequire(import.meta.url);
+const { chromium } = requiere('playwright');
+await import('../menu-de-pruebas.js');
+const { comprobar, esDePrueba } = globalThis.MenuPruebas;
+const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const AXE = [process.env.AXE, resolve(RAIZ, 'formularios/node_modules/axe-core/axe.min.js')].find((x) => x && existsSync(x));
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
+const URL_EJ = 'http://t.local/menu-de-pruebas/ejemplo/index.html';
+
+let n = 0; let mal = 0;
+const ver = (que, ok, x = '') => { n++; if (!ok) mal++; console.log(`${ok ? '✓' : '✗'} ${que}${ok ? '' : ` · ${x}`}`); };
+const nav = await chromium.launch();
+async function abre({ ancho = 1280, cambia = (t) => t, espera = true, ...mas } = {}) {
+  const contexto = await nav.newContext({ viewport: { width: ancho, height: 800 }, ...mas }); const p = await contexto.newPage(); p.errores = [];
+  p.on('pageerror', (e) => p.errores.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') p.errores.push(m.text()); });
+  await p.route('**/*', (r) => {
+    const f = resolve(RAIZ, `.${new URL(r.request().url()).pathname}`);
+    if (!f.startsWith(RAIZ) || !existsSync(f)) return r.fulfill({ status: 204, body: '' });
+    const texto = /html|js$/.test(extname(f));
+    return r.fulfill({ contentType: `${TIPOS[extname(f)] || 'text/plain'}; charset=utf-8`, body: texto ? cambia(readFileSync(f, 'utf8'), f) : readFileSync(f) });
+  });
+  await p.goto(URL_EJ); if (espera) await p.waitForSelector('[data-accion=menu]'); return p;
+}
+const est = (p) => p.evaluate(() => MenuPruebas.estado());
+const accion = (p, x) => p.locator(`[data-accion=${x}]`);
+const dentro = (p) => p.evaluate(() => { const a = document.activeElement; const s = a && a.shadowRoot && a.shadowRoot.activeElement; return s ? s.dataset.accion || s.id || s.className : (a && a.tagName); });
+const menu = async (p, ...pasos) => { await accion(p, 'menu').click(); for (const t of pasos) await p.locator('dialog').getByRole('button', { name: t }).click(); };
+const listo = (p) => p.waitForTimeout(80);
+
+{ // configuración
+  ver('Solo las versiones 0.N son de prueba', esDePrueba('0.3') && esDePrueba('0.12.1') && !esDePrueba('1') && !esDePrueba('1.0.3') && !esDePrueba('10') && !esDePrueba(''));
+  const m = comprobar({ personas: [{ clave: 'a', nombre: 'A', papel: 'X' }, { clave: 'a', nombre: 'B', papel: 'X' }], pantallas: [{ clave: 'p', nombre: 'P', persona: 'z', prueba: 'x' }],
+    casos: [{ clave: 'c', nombre: 'C', etapa: 'E', persona: 'a', pantalla: 'no', prueba: 'x' }], recorridos: [{ clave: 'r', nombre: 'R', paradas: [{ caso: 'nada' }] }] }).join('\n');
+  for (const t of ['«a» se repite', '«z» no existe', '«no» no existe', 'le falta «debe»', '«nada» no existe', 'falta la función que abre']) ver(`La comprobación detecta: ${t}`, m.includes(t), m);
+}
+{ // fuera de la prueba
+  const uno = await abre({ espera: false, cambia: (t, f) => (f.endsWith('index.html') ? t.replace('content="0.3"', 'content="1.0"') : t) }); await listo(uno);
+  ver('Con versión 1.0 no hay menú y el sistema funciona', !(await uno.locator('[data-menu-de-pruebas]').count()) && await uno.getByRole('heading', { name: 'Pide herramienta' }).isVisible() && !uno.errores.length, uno.errores.join());
+  const sin = await abre({ espera: false, cambia: (t, f) => (f.endsWith('index.html') ? t.replace(/<!-- SOLO PRUEBAS[\s\S]*?config\.js"><\/script>/, '') : t) }); await listo(sin);
+  await sin.getByRole('button', { name: 'Pedir herramienta' }).click(); await sin.fill('#huerto', 'X'); await sin.selectOption('#herramienta', 'Pala'); await sin.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await sin.getByText('enviada').waitFor();
+  ver('Sin los dos archivos de prueba el sistema funciona completo', !sin.errores.length, sin.errores.join());
+}
+{ // anterior y siguiente
+  const p = await abre();
+  ver('Abre en la primera pantalla', (await est(p)).pantalla === 'inicio');
+  await accion(p, 'siguiente').click(); await listo(p);
+  let e = await est(p); ver('«Siguiente» cambia de pantalla y de persona', e.pantalla === 'nueva' && e.persona === 'solicita', JSON.stringify(e));
+  ver('El foco se queda en «Siguiente»', await dentro(p) === 'siguiente', await dentro(p));
+  ver('El cambio se anuncia', /Nueva solicitud.*Fulana/.test(await p.locator('.solo-lector[role=status]').textContent()));
+  await accion(p, 'anterior').click(); await accion(p, 'anterior').click(); await listo(p);
+  ver('«Anterior» desde la primera va a la última', (await est(p)).pantalla === 'catalogo');
+  await accion(p, 'siguiente').click(); await p.getByRole('button', { name: 'Pedir herramienta' }).click(); await listo(p);
+  ver('Si la persona se mueve a algo que no ve quien entró, la barra lo dice', (await p.locator('.donde select').evaluate((s) => s.selectedOptions[0].text)) === 'Otra pantalla');
+  await p.locator('.donde select').selectOption({ label: '3/7 · Mis solicitudes' }); await listo(p);
+  await p.getByRole('button', { name: 'Pedir herramienta' }).click(); await listo(p);
+  ver('Si se mueve a una de sus pantallas, la barra la sigue', (await p.locator('.donde select').inputValue()) === '1');
+  await p.reload(); await p.waitForSelector('[data-accion=menu]');
+  ver('Al recargar sigue en la misma pantalla', (await est(p)).pantalla === 'nueva' && await p.locator('#huerto').isVisible());
+  ver('Sin errores', !p.errores.length, p.errores.join());
+}
+{ // menú
+  const p = await abre(); await accion(p, 'siguiente').click(); await listo(p);
+  await menu(p, 'Llenar con datos ficticios'); await listo(p);
+  ver('La acción de la pantalla se hace y cierra el menú', (await p.inputValue('#huerto')) === 'Huerto Las Pruebas' && !(await p.locator('dialog').evaluate((d) => d.open)));
+  await accion(p, 'siguiente').click(); await accion(p, 'menu').click();
+  ver('Lo que no aplica a la pantalla no se ofrece', !(await p.getByText('En esta pantalla').count()) && !(await p.getByText('Saltar las preguntas').count()));
+  await p.keyboard.press('Escape'); ver('Escape cierra y regresa el foco al botón', await dentro(p) === 'menu', await dentro(p));
+  await menu(p, 'Entrar como otra persona', 'Mengana Prueba'); await listo(p); let e = await est(p);
+  ver('Entrar como otra persona abre su primera pantalla', e.persona === 'almacen' && e.pantalla === 'entregas');
+  await menu(p, 'Ir a un caso', 'Persona sin solicitudes'); await listo(p);
+  ver('Un caso abre con sus datos', await p.getByText('Todavía no tienes solicitudes.').isVisible() && /Dice que no hay/.test(await p.locator('.nota').textContent()));
+  await p.getByRole('button', { name: 'Pedir herramienta' }).click(); await listo(p);
+  ver('Dentro de un caso, moverse no cambia la parada', /1\/6/.test(await p.locator('.donde select').evaluate((s) => s.selectedOptions[0].text)));
+  await menu(p, 'Elegir qué recorrer', 'Todas las pantallas'); await accion(p, 'siguiente').click(); await accion(p, 'siguiente').click(); await listo(p);
+  ver('Los datos de un caso no pisan lo capturado', (await p.locator('.renglon').count()) === 4);
+  await accion(p, 'menu').click(); await p.getByText('Más opciones de prueba').click(); await p.getByLabel('Falla al guardar').check(); await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'Corregir y reenviar' }).click(); await p.getByText('No se pudo guardar').waitFor();
+  ver('El envío falla como se pidió y la barra lo recuerda', /Encendido: Falla al guardar/.test(await p.locator('.nota').textContent()));
+  await accion(p, 'apagar').click(); ver('«Apagar» vuelve a lo normal', (await est(p)).respuesta === 'normal' && await dentro(p) === 'menu');
+  await p.getByRole('button', { name: 'Corregir y reenviar' }).click(); await p.getByText('volvió a revisión').waitFor();
+  await accion(p, 'menu').click(); await p.getByText('Más opciones de prueba').click(); await accion(p, 'reiniciar').click();
+  ver('Empezar de cero dice qué se borra', await p.getByText('(4 solicitudes)').isVisible());
+  await accion(p, 'reiniciar-si').click(); await listo(p); e = await est(p);
+  await p.locator('.donde select').selectOption('2'); await listo(p);
+  ver('Empezar de cero regresa a la primera pantalla y a los datos de ejemplo', e.pantalla === 'inicio' && await p.getByRole('button', { name: 'Corregir y reenviar' }).isVisible());
+  ver('Sin errores', !p.errores.length, p.errores.join());
+}
+{ // una opción
+  const p = await abre(); await accion(p, 'siguiente').click(); await accion(p, 'menu').click(); await p.getByLabel('Saltar las preguntas obligatorias').check(); await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'Enviar solicitud' }).click(); await p.getByText('enviada').waitFor(); ver('Saltar las preguntas obligatorias deja enviar', true);
+}
+{ // muchos casos: buscador
+  const p = await abre({ cambia: (t, f) => (f.endsWith('config.js') ? t.replace('casos: [', `casos: [${Array.from({ length: 12 }, (_, i) => `{ clave: 'x${i}', etapa: 'Relleno', nombre: 'Relleno ${i}', persona: 'revisa', pantalla: 'bandeja', prueba: 'x', debe: 'x' },`).join('')}`) : t) });
+  await menu(p, 'Ir a un caso'); await p.getByLabel('Buscar un caso').fill('PRESTAMO vencido');
+  ver('Con muchos casos se busca sin acentos ni mayúsculas', (await p.locator('dialog .opcion').count()) === 1 && await p.getByText('1 de 18 casos').isVisible());
+}
+{ // teclado
+  const p = await abre(); await p.keyboard.press('Tab'); const orden = [await dentro(p)]; for (let i = 0; i < 3; i++) { await p.keyboard.press('Tab'); orden.push(await dentro(p)); }
+  ver('Con teclado: Anterior, lista, Siguiente y Menú', orden[0] === 'anterior' && orden[2] === 'siguiente' && orden[3] === 'menu', orden.join());
+  await p.keyboard.press('Enter'); const f = []; for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); f.push(await p.evaluate(() => { const h = document.querySelector('[data-menu-de-pruebas]').shadowRoot; return !document.hasFocus() || document.activeElement === document.body || Boolean(h.activeElement && h.activeElement.closest('dialog')); })); }
+  ver('Con el menú abierto el foco no sale a la página', f.every(Boolean));
+}
+for (const ancho of [320, 375, 768, 1280]) { // tamaños
+  const p = await abre({ ancho }); await accion(p, 'siguiente').click(); await p.evaluate(() => scrollTo(0, 400)); await listo(p);
+  const m = await p.evaluate(() => { const s = document.querySelector('[data-menu-de-pruebas]').shadowRoot; const b = s.querySelector('.barra');
+    return { sobra: document.documentElement.scrollWidth - innerWidth, arriba: b.getBoundingClientRect().top, alto: b.offsetHeight, chicos: [...b.querySelectorAll('button,select')].filter((x) => x.offsetHeight < 44 || x.offsetWidth < 44).length }; });
+  ver(`${ancho} px: la barra cabe, queda fija y se puede tocar`, m.sobra <= 0 && m.arriba === 0 && m.alto < 70 && !m.chicos, JSON.stringify(m));
+}
+{ // convivencia con lo fijo del sistema
+  const p = await abre({ cambia: (t, f) => (f.endsWith('index.html') ? t.replace('</head>', '<style>:root{--sb-arriba:0px}.cabecera{position:sticky;top:0}.lat{position:fixed;left:0;top:var(--sb-arriba)}main{min-height:3000px}</style></head>').replace('<main', '<div class="lat">x</div><main') : f.endsWith('config.js') ? t.replace("sistema: 'ejemplo-huertos',", "sistema: 'ejemplo-huertos', empuja: '.cabecera',") : t) });
+  await p.evaluate(() => scrollTo(0, 900)); await listo(p);
+  const m = await p.evaluate(() => ({ b: document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect().bottom, c: document.querySelector('.cabecera').getBoundingClientRect().top, l: document.querySelector('.lat').getBoundingClientRect().top }));
+  ver('Lo fijo del sistema y la barra lateral quedan debajo, sin taparse', Math.abs(m.b - m.c) <= 1 && Math.abs(m.b - m.l) <= 1, JSON.stringify(m));
+}
+for (const [que, archivo, fijo] of [['La barra de pasos de un formulario', 'formularios/codigo/plantillas/por-pasos.html', '.barra-fija'], ['La barra lateral del estándar', 'barra-lateral/sidebar-sedema.html', '.sb']]) {
+  const p = await nav.newPage({ viewport: { width: 1280, height: 800 } }); await p.goto(new URL(`../../${archivo}`, import.meta.url).href);
+  await p.addScriptTag({ path: resolve(RAIZ, 'menu-de-pruebas/menu-de-pruebas.js') });
+  await p.evaluate(() => { MenuPruebas.iniciar({ version: '0.1', sistema: 'x', personas: [{ clave: 'a', nombre: 'A', papel: 'P' }], pantallas: [{ clave: 'p', nombre: 'P', persona: 'a', prueba: 'x' }], abrir() {} }); });
+  await p.evaluate((f) => { const caja = document.querySelector(f).parentElement; caja.style.minHeight = '3000px'; scrollTo(0, 900); }, fijo); await p.waitForTimeout(200);
+  const m = await p.evaluate((f) => ({ b: document.querySelector('[data-menu-de-pruebas]').shadowRoot.querySelector('.barra').getBoundingClientRect().bottom, c: document.querySelector(f).getBoundingClientRect().top }), fijo);
+  ver(`${que} queda justo debajo, sin configurar nada`, Math.abs(m.b - m.c) <= 1, JSON.stringify(m));
+}
+{ // sistema de varias páginas: cada pantalla recarga
+  const p = await abre({ cambia: (t, f) => (f.endsWith('config.js') ? t.replace('abrir({ persona, pantalla, caso, opciones }) {', "abrir({ pantalla }) { location.href = `?${pantalla}`; }, pone({ persona, pantalla, caso, opciones }) {").replace('configuracion.abrir(e)', 'configuracion.pone(e)') : t) });
+  await accion(p, 'siguiente').click(); await p.waitForURL('**?nueva'); await p.waitForSelector('[data-accion=menu]'); const uno = await dentro(p);
+  await accion(p, 'siguiente').click(); await p.waitForURL('**?mias'); await p.waitForSelector('[data-accion=menu]');
+  ver('En un sistema de varias páginas conserva el lugar y el foco', uno === 'siguiente' && (await est(p)).pantalla === 'mias' && await p.getByRole('heading', { name: 'Mis solicitudes' }).isVisible(), uno);
+}
+{ // sin almacenamiento del navegador
+  const p = await abre({ cambia: (t, f) => (f.endsWith('index.html') ? t.replace('<head>', "<head><script>Object.defineProperty(window,'sessionStorage',{get(){throw new Error('bloqueado')}})</script>") : t) });
+  await accion(p, 'siguiente').click(); await listo(p); ver('Funciona aunque el navegador no deje guardar', (await est(p)).pantalla === 'nueva' && !p.errores.length, p.errores.join());
+}
+if (AXE) {
+  for (const ancho of [375, 1280]) {
+    const p = await abre({ ancho }); await p.addScriptTag({ content: readFileSync(AXE, 'utf8') });
+    const revisa = async (que) => { const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })); ver(`Accesibilidad ${ancho} px: ${que}`, !r.violations.length, r.violations.map((v) => `${v.id}: ${v.nodes[0].target}`).join(' | ')); };
+    await revisa('barra'); await accion(p, 'menu').click(); await p.getByText('Más opciones de prueba').click(); await revisa('menú');
+    await p.locator('dialog').getByRole('button', { name: 'Ir a un caso' }).click(); await revisa('casos');
+  }
+} else console.log('– Accesibilidad con axe: no corrió (falta npm install en formularios/)');
+{ const { problemas, vistas } = await recorre(new URL('../ejemplo/index.html', import.meta.url).href, nav); ver(`Recorrido automático del ejemplo (${vistas} paradas)`, !problemas.length && vistas === 34, problemas.join(' | ')); }
+
+await nav.close();
+console.log(`\n${mal ? 'FALLA' : 'CORRECTO'} · ${n} comprobaciones, ${mal} con falla`);
+process.exit(mal ? 1 : 0);

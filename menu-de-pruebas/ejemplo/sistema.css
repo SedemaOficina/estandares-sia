@@ -1,0 +1,11 @@
+/* sistema.css · Lo propio del sistema de ejemplo, con los tokens del estándar de formularios. */
+.tarjeta{padding:var(--e-seccion);border:var(--b-1) solid var(--linea);border-radius:var(--r-caja);background:var(--blanco)}
+.tarjeta > * + *{margin-top:var(--e-4)}
+.tarjeta .btn{align-self:flex-start}
+.renglones{display:grid;gap:var(--e-2);margin:0;padding:0;list-style:none}
+.renglon{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-3);padding:var(--e-3);border:var(--b-1) solid var(--linea);border-radius:var(--r-ctrl)}
+.renglon p{margin:0}
+.estado{font-weight:var(--peso-fuerte)}
+.titulo-pantalla{font-size:var(--t-xl);color:var(--guinda)}
+.titulo-pantalla:focus{outline:none}
+.cabecera-int{display:block}
