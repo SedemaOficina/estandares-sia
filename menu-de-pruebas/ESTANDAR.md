@@ -1,4 +1,4 @@
-# Estándar del menú de pruebas · v1.0
+# Estándar del menú de pruebas · v1.3
 
 Aplica a todo sistema con más de una pantalla, más de un tipo de usuario o más de un caso que probar. **Nace con la primera versión de prueba y se retira al entregar.**
 
@@ -52,7 +52,7 @@ Cada parada trae su persona y sus datos listos. Se puede llegar a cualquiera sin
 
 ## 7. Accesibilidad y pantallas
 
-Todo se usa con teclado; el foco se queda en «Siguiente» para seguir avanzando; cada cambio se anuncia; todo control mide 44 px o más. La barra reserva su lugar y no tapa el sistema: baja sola la barra lateral y la barra de pasos de los estándares. En teléfono queda en un renglón.
+Todo se usa con teclado; el foco se queda en «Siguiente» para seguir avanzando; cada cambio se anuncia; todo control mide 44 px o más. Si el sistema pregunta antes de salir con algo a medias, el menú también lo respeta. Con un recuadro del sistema abierto, la barra sigue a la vista y se puede usar. La barra reserva su lugar y no tapa el sistema: baja sola la barra lateral y la barra de pasos de los estándares. En teléfono queda en un renglón.
 
 ## 8. Antes de dar por buena una versión de prueba
 
@@ -72,4 +72,7 @@ Todo se usa con teclado; el foco se queda en «Siguiente» para seguir avanzando
 
 ## 10. Registro de cambios
 
+- **1.3 (25/12/2026).** Para usarse en SIGO: la barra sigue a la persona aunque cambie sin el menú, un ajuste que no se acepta vuelve a como estaba y el recorrido automático lee los marcos.
+- **1.2 (25/12/2026).** Para usarse en SIGO: con un recuadro abierto, la barra queda encima, se puede usar y no lo tapa; al pasar a otra parada se cierran los recuadros de la anterior.
+- **1.1 (25/12/2026).** Para usarse en SIGO: «Siguiente» respeta el aviso de salir con algo a medias y las cuentas creadas durante la prueba aparecen en la lista.
 - **1.0 (25/12/2026).** Primera versión, a partir de la revisión de los menús de cinco proyectos.
