@@ -195,7 +195,7 @@
       ['--r-pill', 'Radio de chips e insignias.', 'radio'],
       ['--b-1', 'Trazo de bordes y separadores.', 'trazo'],
       ['--foco-ancho', 'Anillo de foco (3 px) separado --foco-sep del elemento.', 'trazo'],
-      ['--bp-sm', 'Punto de corte: hoja inferior → diálogo centrado; acciones del acuse, «Hoy» y atajos de fecha, copiar y barra del mapa en fila.', 'texto'],
+      ['--bp-sm', 'Punto de corte: acciones del acuse, «Hoy» y atajos de fecha, copiar y barra del mapa en fila.', 'texto'],
       ['--bp-md', 'Punto de corte: campos a dos columnas con subcuadrícula; tabla real; botones en fila con la acción principal a la derecha.', 'texto'],
       ['--bp-lg', 'Punto de corte: visor de documentos fijo junto a lo que se revisa; índice lateral en la guía.', 'texto'],
       ['--ancho-pagina', 'Ancho máximo del contenido.', 'texto'],

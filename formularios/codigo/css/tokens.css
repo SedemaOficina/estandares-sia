@@ -1,5 +1,5 @@
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.5
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.9.6
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -166,7 +166,7 @@
   --z-base:0;
   --z-lista:30;      /* listas desplegables y tooltips */
   --z-barra:40;      /* barra de pasos fija */
-  --z-dialogo:50;    /* hoja inferior y diálogo con polyfill */
+  --z-dialogo:50;    /* diálogo con polyfill y aviso fijo arriba */
 
   /* ---------- Movimiento ---------- */
   --dur-rapida:.15s;

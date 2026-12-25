@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.9.5",
+  "version": "1.9.6",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -90,12 +90,12 @@
       }
     ],
     "tamano": {
-      "tokens.css": 9312,
+      "tokens.css": 9316,
       "base.css": 7153,
-      "nucleo.css": 24063,
-      "validaciones.config.js": 58899,
+      "nucleo.css": 24357,
+      "validaciones.config.js": 58934,
       "iconos.js": 6728,
-      "formkit.core.js": 85200
+      "formkit.core.js": 87068
     }
   },
   "modulos": [
@@ -477,8 +477,8 @@
         "js": "codigo/modulos/modal/modal.js"
       },
       "tamano": {
-        "css": 3697,
-        "js": 14790
+        "css": 3146,
+        "js": 14804
       }
     },
     {
@@ -494,7 +494,7 @@
       ],
       "js": true,
       "accesibilidad": "La barra tiene rol de alerta y el foco va a «Seguir editando», la salida segura; Escape, el botón de cerrar y el clic fuera de la caja llevan a la misma barra.",
-      "movil": "Botones apilados a todo lo ancho dentro de la hoja inferior.",
+      "movil": "Botones apilados a todo lo ancho dentro del diálogo.",
       "escritorio": "Botones en fila dentro del diálogo.",
       "errores": [
         "Cerrar en silencio y perder lo capturado.",
@@ -1095,5 +1095,5 @@
       }
     }
   ],
-  "generado": "2026-12-24T16:11:42.373Z"
+  "generado": "2026-12-25T10:29:37.624Z"
 }
