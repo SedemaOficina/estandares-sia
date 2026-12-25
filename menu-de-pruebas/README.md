@@ -1,4 +1,4 @@
-# Menú de pruebas · v1.0
+# Menú de pruebas · v1.1
 
 Barra y menú para probar un sistema con usuarios y casos ficticios, sin crear cuentas ni llenar formularios. **Todo proyecto nuevo con más de una pantalla, usuario o caso sale con él; no se diseña otro.**
 
@@ -43,9 +43,9 @@ if (inicio) { /* arranca el sistema con inicio.persona, inicio.pantalla e inicio
 | Campo | Para qué | |
 |---|---|---|
 | `sistema` | Nombre corto. Separa lo recordado entre proyectos | Obligatorio |
-| `personas` | Con quién se entra. «Sin sesión» es una persona más | Obligatorio |
+| `personas` | Con quién se entra. «Sin sesión» es una persona más. Si se crean cuentas durante la prueba, `get personas()` y aparecen solas | Obligatorio |
 | `pantallas` | Todas, en el orden en que se recorren. Con `caso`, abre con esos datos | Obligatorio |
-| `abrir(estado)` | Lo único que el menú le pide al sistema. En un sistema de varias páginas basta con ir a la dirección | Obligatorio |
+| `abrir(estado)` | Lo único que el menú le pide al sistema. En un sistema de varias páginas basta con ir a la dirección. Si pregunta antes de salir con algo a medias y la persona se queda, devuelve `false` y la barra regresa a donde estaba | Obligatorio |
 | `casos` | Situaciones con datos listos | Recomendado |
 | `recorridos` | Listas propias de paradas; cada una dice `pantalla` o `caso` | Opcional |
 | `respuestas` | Cómo responde el envío simulado; la primera es la normal | Opcional |

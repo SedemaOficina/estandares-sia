@@ -1,5 +1,5 @@
 /* =========================================================
-   menu-de-pruebas.js · Menú de pruebas · v1.0
+   menu-de-pruebas.js · Menú de pruebas · v1.1
 
    Barra y menú para probar un sistema con usuarios y casos ficticios.
    Un solo archivo, sin dependencias. No se edita en cada proyecto: lo
@@ -292,21 +292,24 @@ globalThis.MenuPruebas = (() => {
 
     /* Único lugar que cambia de pantalla. `boton` dice a cuál regresa el foco, también si la página se recarga. */
     async function ve(cambio, boton) {
+      const antes = e;
       e = { ...e, fuera: false, ...cambio };
       const p = parada();
       Object.assign(e, { persona: cambio.persona || p.persona, pantalla: p.pantalla, caso: p.caso });
       guarda({ foco: boton ? { boton, en: Date.now() } : null });
       if (dialogo.open) dialogo.close();
-      await aplica();
+      if (!(await aplica())) { e = antes; guarda(); pintaBarra(); return; }
       aviso.textContent = `${p.nombre}. Estás como ${persona(e.persona).nombre}.`;
       if (boton) ({ anterior, siguiente })[boton].focus({ preventScroll: true });
     }
 
+    /* Devuelve false si el sistema no quiso moverse: abrir() responde false cuando la persona prefirió quedarse. */
     async function aplica() {
       pintaBarra();
-      try { await c.abrir(estado()); } catch (err) {
+      try { return (await c.abrir(estado())) !== false; } catch (err) {
         console.error('Menú de pruebas: no se pudo abrir', e.pantalla, err);
         nota.append(el('p', { class: 'activo' }, 'Esta pantalla no se pudo abrir.'));
+        return true;
       }
     }
 
@@ -450,7 +453,8 @@ globalThis.MenuPruebas = (() => {
       const mal = comprobar(configuracion);
       if (mal.length) console.error(`Menú de pruebas: la configuración tiene ${mal.length} problema(s).\n- ${mal.join('\n- ')}`);
       if (!lista(configuracion.pantallas).length || typeof configuracion.abrir !== 'function') return null;
-      vivo = monta({ ...configuracion, version });
+      /* Con el objeto original de base, `personas` puede ser un get: las cuentas que se crean en la prueba aparecen solas. */
+      vivo = monta(Object.create(configuracion, { version: { value: version } }));
       return vivo.estado();
     },
     estado: () => (vivo ? vivo.estado() : { ...NADA }),

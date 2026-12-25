@@ -10,7 +10,7 @@ Los dos estándares viven juntos porque comparten lo mismo: colores, letra, boto
 | [Geovisores (mapas)](geovisores/README.md) | 0.1.2 | Fase 1: reglas, estilo y tokens, en revisión |
 | [Barra lateral de navegación](barra-lateral/README.md) | 1.6 | Estándar nuevo; tokens e iconos en propuesta |
 | [Tablero de control de proyectos](tablero-de-control/README.md) | 1.0 | Estándar nuevo; por probar en un proyecto |
-| [Menú de pruebas](menu-de-pruebas/README.md) | 1.0 | Estándar nuevo; por probar en un proyecto |
+| [Menú de pruebas](menu-de-pruebas/README.md) | 1.1 | Estándar nuevo; por probar en un proyecto |
 
 ## Ver la guía visual
 

@@ -135,6 +135,14 @@ for (const [que, archivo, fijo] of [['La barra de pasos de un formulario', 'form
   await accion(p, 'siguiente').click(); await p.waitForURL('**?mias'); await p.waitForSelector('[data-accion=menu]');
   ver('En un sistema de varias páginas conserva el lugar y el foco', uno === 'siguiente' && (await est(p)).pantalla === 'mias' && await p.getByRole('heading', { name: 'Mis solicitudes' }).isVisible(), uno);
 }
+{ // el sistema puede no moverse, y las personas pueden cambiar durante la prueba
+  const p = await abre({ cambia: (t, f) => (f.endsWith('config.js') ? t.replace('abrir({ persona, pantalla, caso, opciones }) {', 'abrir({ persona, pantalla, caso, opciones }) { if (window.quieta) return false;').replace('personas: [', 'get personas() { return [...(window.nueva ? [{ clave: "nueva", nombre: "Cuenta Nueva", papel: "Revisión", pantalla: "bandeja" }] : []), ').replace("nota: 'Cuida el catálogo.' }\n    ],", "nota: 'Cuida el catálogo.' }]; },") : t) });
+  await accion(p, 'siguiente').click(); await listo(p); await p.fill('#huerto', 'A medias'); await p.evaluate(() => { window.quieta = true; });
+  await accion(p, 'siguiente').click(); await listo(p);
+  ver('Si el sistema no se mueve, la barra regresa a donde estaba', (await est(p)).pantalla === 'nueva' && (await p.locator('.donde select').inputValue()) === '1' && (await p.inputValue('#huerto')) === 'A medias');
+  await p.evaluate(() => { window.quieta = false; window.nueva = true; }); await menu(p, 'Entrar como otra persona', 'Cuenta Nueva'); await listo(p);
+  ver('Una cuenta creada durante la prueba aparece en la lista', (await est(p)).persona === 'nueva' && (await est(p)).pantalla === 'bandeja' && !p.errores.length, p.errores.join());
+}
 { // sin almacenamiento del navegador
   const p = await abre({ cambia: (t, f) => (f.endsWith('index.html') ? t.replace('<head>', "<head><script>Object.defineProperty(window,'sessionStorage',{get(){throw new Error('bloqueado')}})</script>") : t) });
   await accion(p, 'siguiente').click(); await listo(p); ver('Funciona aunque el navegador no deje guardar', (await est(p)).pantalla === 'nueva' && !p.errores.length, p.errores.join());
