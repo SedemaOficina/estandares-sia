@@ -1,6 +1,6 @@
 {
  "_nota": "Huella del título y el texto de cada regla FRM que geovisores cita, tal como estaba cuando se revisó la cita. La escribe herramientas/citas-formularios.mjs --actualizar después de revisar; no se edita a mano.",
- "revisado": "2026-12-24",
+ "revisado": "2026-12-25",
  "citas": {
   "FRM-30": {
    "huella": "2294fe02278e98af",
@@ -15,8 +15,8 @@
    "titulo": "Toda acción que no se deshace o que afecta a otra persona pide confirmación dentro de la página, con sus consecuencias"
   },
   "FRM-40": {
-   "huella": "fffbcd40e9f34a39",
-   "titulo": "Lo que cambia sin recargar se anuncia, y todo anuncio también se ve"
+   "huella": "5bc36608fcaeb4c0",
+   "titulo": "Lo que cambia sin recargar se anuncia, y todo aviso se ve sin buscarlo"
   },
   "FRM-45": {
    "huella": "ec93f44d221d0515",
