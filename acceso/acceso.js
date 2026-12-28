@@ -236,14 +236,15 @@
     }
     const enviado = (r) => (r && r.mensaje) || pon(T.enviado, { minutos: c.codigo.minutos });
     const espera = () => { desde = Date.now() + c.codigo.esperaSegundos * 1000; };
-    const entro = (r) => { if (c.alEntrar) c.alEntrar(r); else location.assign(destino(c.inicio)); };
+    /* Antes de irse se vacía todo: el navegador puede guardar la página tal como estaba y «Atrás» la traería con la contraseña. */
+    const entro = (r) => { Object.values(formas).forEach(vacia); cuentaActual = ''; if (c.alEntrar) c.alEntrar(r); else location.assign(destino(c.inicio)); };
 
     function prepara(clave, ruta, arma, alEnviar) {
       const f = $(`#acceso-form-${clave}`); if (!f) return;
       let d;
       K.iniciar(f, {
         enviar: (p, o) => { d = p.datos; $('[type="submit"]', f).focus(); return servidor(ruta, arma(d), o); },
-        alEnviar: (r) => alEnviar(r, d)
+        alEnviar: (r) => { const suyos = d; d = null; alEnviar(r, suyos); }
       });
       formas[clave] = f;
     }
@@ -251,7 +252,7 @@
     prepara('entrar', 'entrar', (d) => ({ ...cta(d), contrasena: d.contrasena }), (r, d) => {
       if (r.temporal) { temporalActual = d.contrasena; cuentaActual = d[nombreCuenta]; muestra('temporal'); } else entro(r);
     });
-    prepara('olvide', 'olvide', cta, (r, d) => { espera(); ir('codigo', { cuenta: d[nombreCuenta] }); $('[data-codigo-bajada]').hidden = true; avisa('codigo', enviado(r), 'aviso-ok'); });
+    prepara('olvide', 'olvide', cta, (r, d) => { espera(); if (actual !== 'olvide') return; ir('codigo', { cuenta: d[nombreCuenta] }); $('[data-codigo-bajada]').hidden = true; avisa('codigo', enviado(r), 'aviso-ok'); });
     prepara('codigo', 'codigo', (d) => ({ ...cta(d), codigo: d.codigo, nueva: d.nueva }), (r, d) => {
       desde = 0; ir('entrar', { cuenta: d[nombreCuenta], foco: false }); avisa('entrar', T.guardada, 'aviso-ok'); $('#entrar-contrasena').focus();
     });

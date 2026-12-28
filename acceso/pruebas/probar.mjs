@@ -48,6 +48,21 @@ const llena = async (p, v, d) => { for (const [k, x] of Object.entries(d)) await
   ver('Nada sale a otro sitio y la consola queda limpia', !p.fuera.length && !p.errores.length, [...p.fuera, ...p.errores].join());
   await p.context().close();
 }
+{ // al entrar no queda ninguna contraseña en la página que se deja, tampoco con alEntrar
+  const p = await abre('index.html', { sinPruebas: true, api: (r, ruta) => json(r, 200, ruta === 'entrar' ? { temporal: true } : {}), cambia: (t) => t.replace("trato: 'tu',", "trato: 'tu', alEntrar: () => { window.ENTRO = [...document.querySelectorAll('input:not([type=checkbox])')].map((x) => x.value).join(''); },") });
+  await llena(p, 'entrar', { correo: 'fulana@ejemplo.local', contrasena: 'temporal-1' }); await manda(p, 'entrar'); await p.waitForSelector('#temporal-nueva');
+  await llena(p, 'temporal', { nueva: 'oficina2026 ejemplo', otra: 'oficina2026 ejemplo' }); await manda(p, 'temporal'); await p.waitForFunction(() => window.ENTRO !== undefined);
+  ver('Al entrar con la temporal no queda nada escrito', await p.evaluate(() => window.ENTRO) === ''); await p.context().close();
+  const q = await abre('index.html', { sinPruebas: true, api: (r) => json(r, 200, {}), cambia: (t) => t.replace("trato: 'tu',", "trato: 'tu', alEntrar: () => { window.ENTRO = document.getElementById('entrar-contrasena').value; },") });
+  await llena(q, 'entrar', { correo: 'fulana@ejemplo.local', contrasena: 'oficina2026 ejemplo' }); await manda(q, 'entrar'); await q.waitForFunction(() => window.ENTRO !== undefined);
+  ver('Al entrar no queda la contraseña escrita', await q.evaluate(() => window.ENTRO) === ''); await q.context().close();
+}
+{ // la respuesta que llega tarde no mueve a quien ya cambió de pantalla
+  let suelta; const p = await abre('index.html#olvide', { sinPruebas: true, api: (r) => new Promise((ya) => { suelta = () => ya(json(r, 200, {})); }) });
+  await llena(p, 'olvide', { correo: 'fulana@ejemplo.local' }); await manda(p, 'olvide'); while (!suelta) await p.waitForTimeout(20);
+  await p.locator('[data-vista=olvide] .btn-atras').click(); await llena(p, 'entrar', { correo: 'zutano@ejemplo.local', contrasena: 'x' }); await suelta(); await p.waitForTimeout(200);
+  ver('Una respuesta tardía no cambia de pantalla ni borra lo escrito', await titulo(p) === 'Inicia sesión' && await p.inputValue('#entrar-correo') === 'zutano@ejemplo.local'); await p.context().close();
+}
 { // ?volver= de otro sitio
   const p = await abre('index.html', { sinPruebas: true });
   const r = await p.evaluate(() => ['https://malo.ejemplo/x', '//malo.ejemplo/x', 'javascript:alert(1)', '/\\malo.ejemplo', 'http://['].map((v) => Acceso.destino('./', `?volver=${encodeURIComponent(v)}`)));

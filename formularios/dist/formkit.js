@@ -1428,6 +1428,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
          data-sin-mostrar en el campo. */
       if (ctl && ctl.type === 'password' && !el.hasAttribute('data-sin-mostrar')) {
         if (!ctl.id) ctl.id = idUnico(`c-${n}`);
+        ctl.dataset.contrasena = '';
         if (!$$('[data-ver-contrasenas]', form).some((c) => c.getAttribute('aria-controls').split(' ').includes(ctl.id))) {
           const fila = el.closest('.fila,.fila-3,.fila-2-1');
           const vecina = fila ? fila.nextElementSibling : el.previousElementSibling;
@@ -1805,6 +1806,11 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           }
         }
       }
+      /* «Mostrar contraseña» va fuera del campo: se esconde con él, si no queda a la vista ninguno de los suyos. */
+      for (const casilla of $$('[data-ver-contrasenas]', form)) {
+        const caja = casilla.closest('.contrasena-mostrar');
+        caja.hidden = casilla.getAttribute('aria-controls').split(' ').every((id) => { for (let e = document.getElementById(id); e && e !== caja.parentNode; e = e.parentElement) if (e.hidden) return true; return false; });
+      }
     }
 
     /* ----- Borrador local -----
@@ -1856,7 +1862,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const el = envoltura(n);
         const c = controlPrincipal(n);
         const ac = c ? c.getAttribute('autocomplete') || '' : '';
-        if (el.hasAttribute('data-sensible') || el.dataset.formato === 'contrasena' || (c && c.type === 'password') || AUTOCOMPLETE_SECRETO.test(ac)) fuera.add(n);
+        if (el.hasAttribute('data-sensible') || el.dataset.formato === 'contrasena' || (c && (c.type === 'password' || c.dataset.contrasena !== undefined)) || AUTOCOMPLETE_SECRETO.test(ac)) fuera.add(n);
       }
       const pendientes = [...fuera];
       while (pendientes.length) {

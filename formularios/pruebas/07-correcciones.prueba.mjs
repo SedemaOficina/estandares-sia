@@ -109,6 +109,22 @@ test('«Mostrar contraseña» es una casilla debajo del campo, una para los camp
   await p.context().close();
 });
 
+test('«Mostrar contraseña» se esconde con sus campos, y una contraseña es sensible tapada o a la vista (1.10.0)', async () => {
+  const p = await abre();
+  const r = await p.evaluate(() => {
+    const campo = (n, si) => `<div class="campo" data-campo="${n}" data-uso="Prueba." data-si="${si}"><label class="etiqueta" for="x-${n}">${n}</label><input class="control" id="x-${n}" name="${n}" type="password"></div>`;
+    document.querySelector('main').insertAdjacentHTML('beforeend', `<form id="depende" action="#" data-formkit="manual"><div class="campo" data-campo="tipo" data-uso="Prueba."><label class="etiqueta" for="x-tipo">Tipo</label><select class="control" id="x-tipo" name="tipo"><option value="no">No</option><option value="una">Una</option><option value="dos">Dos</option></select></div>${campo('nueva', 'tipo=una|dos')}${campo('repite', 'tipo=dos')}</form>`);
+    const f = document.getElementById('depende'); const i = FormKit.iniciar(f, {}); const ver = f.querySelector('.contrasena-mostrar');
+    const con = (v) => { f.elements.tipo.value = v; f.elements.tipo.dispatchEvent(new Event('change', { bubbles: true })); return ver.offsetParent !== null; };
+    const sensible = () => i.inventario().find((x) => x.campo === 'nueva').sensible;
+    const vistas = [ver.offsetParent !== null, con('una'), con('dos')]; const tapada = sensible();
+    ver.querySelector('input').click();
+    return { cuantas: f.querySelectorAll('.contrasena-mostrar').length, vistas, tapada, tipo: f.elements.nueva.type, destapada: sensible(), despues: con('no') };
+  });
+  assert.deepEqual(r, { cuantas: 1, vistas: [false, true, true], tapada: true, tipo: 'text', destapada: true, despues: false });
+  await p.context().close();
+});
+
 test('el código que llega por correo son 6 números, también con espacios o guion (1.10.0)', async () => {
   const p = await abre();
   const r = await p.evaluate(() => { const f = FormKit.config.formatos['codigo-correo']; return ['482913', '482 913', '482-913', '48291', '48291a'].map((v) => f.valida(f.normaliza(v)) === ''); });

@@ -95,7 +95,7 @@
       "nucleo.css": 23960,
       "validaciones.config.js": 59370,
       "iconos.js": 6728,
-      "formkit.core.js": 87904
+      "formkit.core.js": 88460
     }
   },
   "modulos": [
@@ -1095,5 +1095,5 @@
       }
     }
   ],
-  "generado": "2026-12-27T23:51:49.031Z"
+  "generado": "2026-12-28T19:13:20.556Z"
 }

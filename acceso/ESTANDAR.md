@@ -35,11 +35,11 @@ La ilustración es opcional y solo adorna: no lleva texto ni información. En co
 
 ## 4. Reglas
 
-1. **No se revela quién tiene cuenta.** Pedir un código contesta lo mismo, exista o no. Si falla la cuenta o la contraseña, el aviso es el mismo.
+1. **No se revela quién tiene cuenta.** Pedir un código contesta lo mismo, exista o no. Si falla la cuenta o la contraseña, el aviso es el mismo. Usar un código con una cuenta que no existe contesta el mismo `CODIGO_INVALIDO`. Los límites de intentos y las esperas (429) se aplican igual, exista o no la cuenta.
 2. **El texto de un rechazo es el que manda el servidor.** La pantalla solo elige junto a qué campo va.
 3. **El código** son 6 números; se acepta con espacios o guion. El nuevo anula al anterior.
-4. **Las reglas de la contraseña se dicen antes de escribirla**, y se revisan también en el servidor.
-5. **Ninguna contraseña se queda en la pantalla** al cambiar de vista, ni viaja en la dirección. La cuenta escrita sí pasa de una vista a otra.
+4. **Las reglas de la contraseña se dicen antes de escribirla**, y se revisan también en el servidor. «Sin la cuenta» quiere decir: no contiene lo que va antes de la arroba (o la cuenta completa, si no es correo), sin distinguir mayúsculas y solo si mide 4 caracteres o más.
+5. **Ninguna contraseña se queda en la pantalla** al cambiar de vista ni al entrar, ni viaja en la dirección. La cuenta escrita sí pasa de una vista a otra.
 6. **Al entrar se regresa a la página que se pidió** (`?volver=`), solo si es del mismo sitio.
 7. **Se puede pegar y usar un gestor de contraseñas** en todos los campos.
 8. **Nada de cuentas ni contraseñas en el código.** Los ejemplos son ficticios.
@@ -55,7 +55,7 @@ La ilustración es opcional y solo adorna: no lleva texto ni información. En co
 
 «Cuenta» es `correo`, `curp` o `usuario`, según la configuración. Un rechazo es `{ codigo, mensaje }`: `CODIGO_INVALIDO` se marca en el código y `NUEVA_INVALIDA`, en la contraseña.
 
-- Código: vence en 15 minutos si se olvidó la contraseña y en 72 horas si es invitación; 5 intentos; uno cada minuto y 5 por hora.
+- Cuánto dura un código, cuántos intentos admite y cada cuánto se puede pedir otro lo fija el SIA. La pantalla solo repite los minutos y la espera que diga la configuración (`codigo`).
 - Con contraseña temporal, la sesión no sirve para nada más hasta cambiarla.
 - La pantalla no sustituye ninguna revisión del servidor.
 

@@ -5,6 +5,7 @@
 **«Mostrar contraseña» es una casilla debajo del campo (FRM-30).** Decisión de la Secretaría en Acreditaciones: el botón «Mostrar» iba encima de lo escrito. **Cambia la vista de los sistemas que piden una contraseña.**
 
 - La contraseña nueva y su confirmación comparten una casilla. Campos separados por otra pregunta llevan cada uno la suya.
+- Si sus campos dependen de otra respuesta y están escondidos, la casilla también.
 - La pone el núcleo, no lleva nombre y no es una respuesta: no se envía ni se guarda. Al enviar, lo escrito se vuelve a tapar. `data-sin-mostrar` la quita, como antes.
 - **Para actualizar.** Salen `.contrasena-caja`, `.contrasena-ver`, `[data-ver-contrasena]` y los mensajes `contrasenaOcultar` y `contrasenaLector`; `contrasenaMostrar` dice ahora «Mostrar contraseña». Un proyecto con su propia casilla la quita, junto con `data-sin-mostrar`.
 
