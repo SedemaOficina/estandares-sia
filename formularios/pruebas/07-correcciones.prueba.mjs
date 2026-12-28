@@ -125,6 +125,17 @@ test('«Mostrar contraseña» se esconde con sus campos, y una contraseña es se
   await p.context().close();
 });
 
+test('una contraseña sin la casilla del estándar también es sensible si se destapa (1.10.1)', async () => {
+  const p = await abre();
+  const r = await p.evaluate(() => {
+    document.querySelector('main').insertAdjacentHTML('beforeend', '<form id="propia" action="#" data-formkit="manual"><div class="campo" data-campo="nueva" data-uso="Prueba." data-sin-mostrar><label class="etiqueta" for="y-nueva">Nueva</label><input class="control" id="y-nueva" name="nueva" type="password"></div></form>');
+    const f = document.getElementById('propia'); const i = FormKit.iniciar(f, {}); f.elements.nueva.type = 'text';
+    return [f.querySelectorAll('.contrasena-mostrar').length, i.inventario()[0].sensible];
+  });
+  assert.deepEqual(r, [0, true]);
+  await p.context().close();
+});
+
 test('el código que llega por correo son 6 números, también con espacios o guion (1.10.0)', async () => {
   const p = await abre();
   const r = await p.evaluate(() => { const f = FormKit.config.formatos['codigo-correo']; return ['482913', '482 913', '482-913', '48291', '48291a'].map((v) => f.valida(f.normaliza(v)) === ''); });

@@ -477,7 +477,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.10.0',
+    version: '1.10.1',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -1110,9 +1110,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       }
       const ctl = controlPrincipal(n);
       if (ctl && el.dataset.formato === 'fecha' && el.hasAttribute('data-no-futura') && !ctl.max) { ctl.max = cfg.hoyISO(); ctl.dataset.maxHoy = ''; }
+      if (ctl && ctl.type === 'password') ctl.dataset.contrasena = '';
       if (ctl && ctl.type === 'password' && !el.hasAttribute('data-sin-mostrar')) {
         if (!ctl.id) ctl.id = idUnico(`c-${n}`);
-        ctl.dataset.contrasena = '';
         if (!$$('[data-ver-contrasenas]', form).some((c) => c.getAttribute('aria-controls').split(' ').includes(ctl.id))) {
           const fila = el.closest('.fila,.fila-3,.fila-2-1');
           const vecina = fila ? fila.nextElementSibling : el.previousElementSibling;

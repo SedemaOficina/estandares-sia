@@ -63,6 +63,12 @@ const llena = async (p, v, d) => { for (const [k, x] of Object.entries(d)) await
   await p.locator('[data-vista=olvide] .btn-atras').click(); await llena(p, 'entrar', { correo: 'zutano@ejemplo.local', contrasena: 'x' }); await suelta(); await p.waitForTimeout(200);
   ver('Una respuesta tardía no cambia de pantalla ni borra lo escrito', await titulo(p) === 'Inicia sesión' && await p.inputValue('#entrar-correo') === 'zutano@ejemplo.local'); await p.context().close();
 }
+{ // lo mismo al guardar la contraseña con el código: la cuenta que escribe después es la suya
+  let suelta; const p = await abre('index.html#codigo', { sinPruebas: true, api: (r) => new Promise((ya) => { suelta = () => ya(json(r, 200, {})); }) });
+  await llena(p, 'codigo', { correo: 'fulana@ejemplo.local', codigo: '482913', nueva: 'oficina2026 ejemplo', otra: 'oficina2026 ejemplo' }); await manda(p, 'codigo'); while (!suelta) await p.waitForTimeout(20);
+  await p.locator('[data-vista=codigo] .btn-atras').click(); await llena(p, 'entrar', { correo: 'zutano@ejemplo.local', contrasena: 'x' }); await suelta(); await p.waitForTimeout(200);
+  ver('Contraseña guardada que se confirma tarde: avisa sin cambiar la cuenta escrita', await p.inputValue('#entrar-correo') === 'zutano@ejemplo.local' && await p.inputValue('#entrar-contrasena') === 'x' && /guardada|lista/i.test(await p.textContent('[data-vista=entrar]'))); await p.context().close();
+}
 { // ?volver= de otro sitio
   const p = await abre('index.html', { sinPruebas: true });
   const r = await p.evaluate(() => ['https://malo.ejemplo/x', '//malo.ejemplo/x', 'javascript:alert(1)', '/\\malo.ejemplo', 'http://['].map((v) => Acceso.destino('./', `?volver=${encodeURIComponent(v)}`)));
@@ -124,7 +130,7 @@ const llena = async (p, v, d) => { for (const [k, x] of Object.entries(d)) await
   ver('Con el correo apagado no se ofrece código', !await p.getByText('Tengo un código').count());
   await llena(p, 'entrar', { curp: 'pegj900515hdfrrn09', contrasena: 'temporal-1' }); await manda(p, 'entrar'); await p.waitForSelector('#temporal-nueva');
   ver('Con contraseña temporal pide crear una propia', await titulo(p) === 'Cambie su contraseña temporal');
-  await llena(p, 'temporal', { nueva: 'una frase larga', otra: 'una frase larga' }); await manda(p, 'temporal'); await p.waitForURL(/menu-de-pruebas/);
+  await llena(p, 'temporal', { nueva: 'una frase larga', otra: 'una frase larga' }); await manda(p, 'temporal'); await p.waitForURL(/dentro-usted/);
   ver('Manda la anterior y la nueva, y entra', JSON.stringify(pedidos) === JSON.stringify([['entrar', { curp: 'PEGJ900515HDFRRN09', contrasena: 'temporal-1' }], ['contrasena', { actual: 'temporal-1', nueva: 'una frase larga' }]]), JSON.stringify(pedidos));
   await p.context().close();
   const q = await abre('usted.html#codigo', { sinPruebas: true }); ver('#codigo con el correo apagado abre la entrada', await titulo(q) === 'Inicie sesión');

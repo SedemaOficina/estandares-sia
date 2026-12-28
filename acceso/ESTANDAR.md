@@ -1,4 +1,4 @@
-# Estándar de acceso · v1.0
+# Estándar de acceso · v1.1
 
 Aplica a todo sistema donde alguien entra con una cuenta: personal o ciudadanía. **Ningún proyecto diseña otra página de entrada: copia esta y cambia su configuración.** Un sistema sin cuentas no la lleva.
 
@@ -18,7 +18,16 @@ Que cualquier persona entre, recupere su contraseña o estrene su cuenta sin ped
 
 Avisos de la entrada: datos equivocados, demasiados intentos, sin conexión, el sistema no responde y la sesión terminó (`?aviso=sesion`).
 
-Los demás casos de sesión (por cerrarse, terminada con algo a medias, perfil sin permiso) se agregan en la siguiente versión.
+### La sesión, dentro del sistema (`sesion.js`)
+
+| Caso | Qué se ve |
+|---|---|
+| Está por cerrarse | Ventana dos minutos antes, con la cuenta atrás. «Seguir aquí» la renueva; en el límite de 12 horas solo se avisa |
+| Terminó sin nada a medias | Va a la entrada, que dice por qué y después regresa a la misma página |
+| Terminó con algo a medias | La pantalla se tapa por completo y pide la contraseña ahí mismo; lo escrito no se pierde. Si la página nunca supo de quién era la sesión, pide también la cuenta |
+| Su perfil no abre esta sección | Página completa: dice con qué perfil entró y a quién pedir el acceso |
+
+La sesión se cierra a la hora sin uso y a las 12 horas como máximo, para todos. Escribir, tocar o elegir un archivo es uso. Si la primera petición falla, se repite cada 10 segundos.
 
 ## 3. Qué cambia en cada sistema y qué no
 
@@ -52,6 +61,11 @@ La ilustración es opcional y solo adorna: no lleva texto ni información. En co
 | `/acceso/olvide` | cuenta | `{ mensaje }`, siempre el mismo |
 | `/acceso/codigo` | cuenta, `codigo`, `nueva` | `{}`; no abre sesión |
 | `/acceso/contrasena` | `actual`, `nueva` | `{}` |
+| `/acceso/sesion` | nada | Anota que se usó y contesta `{ cuenta, quedaSegundos, maximo }`; 401 si terminó |
+| `GET /acceso/sesion` | nada | Lo mismo, **sin** contar como uso |
+| `/acceso/salir` | nada | `{}` y cierra la sesión |
+
+`maximo` es `true` cuando lo que queda ya no se puede alargar. El servidor decide cuánto queda; la pantalla solo lo explica. Un 403 se atiende con `sinPermiso()`.
 
 «Cuenta» es `correo`, `curp` o `usuario`, según la configuración. Un rechazo es `{ codigo, mensaje }`: `CODIGO_INVALIDO` se marca en el código y `NUEVA_INVALIDA`, en la contraseña.
 
@@ -69,4 +83,4 @@ La ilustración es opcional y solo adorna: no lleva texto ni información. En co
 2. Las reglas de contraseña son las mismas que en el servidor.
 3. El botón del correo llega a `#codigo`.
 4. Se recorrió con el menú de pruebas en teléfono y en computadora.
-5. `servidor-simulado.js` y `pruebas.config.js` no van en la entrega.
+5. `servidor-simulado.js`, `sesion-simulada.js` y los `pruebas.config.js` no van en la entrega.

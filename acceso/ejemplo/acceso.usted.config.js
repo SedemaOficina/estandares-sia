@@ -4,7 +4,7 @@ window.ACCESO_CONFIG = {
   trato: 'usted',
   cuenta: 'curp',
   correo: false,
-  inicio: '../../menu-de-pruebas/ejemplo/index.html',
+  inicio: 'dentro-usted.html', pagina: 'usted.html',
   logo: { src: '../../formularios/codigo/imagenes/logotipo-sedema.png', alt: 'Gobierno de la Ciudad de México · Secretaría del Medio Ambiente' },
   crearCuenta: { texto: 'Créela aquí', href: '#entrar' },
   soporte: { telefono: '55 0000 0000', lugar: 'la oficina de huertos (domicilio de ejemplo)', horario: 'Lunes a viernes, de 9:00 a 15:00' },

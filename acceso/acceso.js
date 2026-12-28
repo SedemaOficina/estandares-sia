@@ -1,7 +1,7 @@
-/* acceso.js · Estándar de acceso del SIA (SEDEMA) · v1.0
+/* acceso.js · Estándar de acceso del SIA (SEDEMA) · v1.1
    Las cinco pantallas de entrada: Entrar · ¿Olvidaste tu contraseña? · Tengo un código · Contraseña guardada ·
    Cambiar la contraseña temporal. Se copia y NO se edita: lo propio de cada sistema va en acceso.config.js.
-   Necesita el núcleo de formularios 1.10.0 o posterior. Reglas y contrato con el servidor: ESTANDAR.md. */
+   Necesita el núcleo de formularios 1.10.1 o posterior. Reglas y contrato con el servidor: ESTANDAR.md. */
 (function (global) {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -254,7 +254,10 @@
     });
     prepara('olvide', 'olvide', cta, (r, d) => { espera(); if (actual !== 'olvide') return; ir('codigo', { cuenta: d[nombreCuenta] }); $('[data-codigo-bajada]').hidden = true; avisa('codigo', enviado(r), 'aviso-ok'); });
     prepara('codigo', 'codigo', (d) => ({ ...cta(d), codigo: d.codigo, nueva: d.nueva }), (r, d) => {
-      desde = 0; ir('entrar', { cuenta: d[nombreCuenta], foco: false }); avisa('entrar', T.guardada, 'aviso-ok'); $('#entrar-contrasena').focus();
+      desde = 0;
+      /* Si ya se fue a otra pantalla, no se le mueve ni se le cambia la cuenta que esté escribiendo. */
+      if (actual !== 'codigo') { if (actual === 'entrar') avisa('entrar', T.guardada, 'aviso-ok'); return; }
+      ir('entrar', { cuenta: d[nombreCuenta], foco: false }); avisa('entrar', T.guardada, 'aviso-ok'); $('#entrar-contrasena').focus();
     });
     prepara('temporal', 'contrasena', (d) => ({ actual: temporalActual, nueva: d.nueva }), (r) => { temporalActual = ''; entro(r); });
 
@@ -286,5 +289,5 @@
     return { ir, muestra, avisa, formas, textos: T, configuracion: c, revisaNueva, problemas, sinEspera: () => { desde = 0; if (actual === 'codigo') cuentaAtras(); } };
   }
 
-  global.Acceso = { version: '1.0', iniciar, comprobar, destino, TEXTOS };
+  global.Acceso = { version: '1.1', iniciar, comprobar, destino, TEXTOS };
 }(window));

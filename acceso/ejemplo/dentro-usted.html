@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="sia-version" content="0.1">
+<title>Dentro del sistema · ejemplo de la sesión</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../formularios/codigo/css/tokens.css">
+<link rel="stylesheet" href="../../formularios/codigo/css/base.css">
+<link rel="stylesheet" href="../../formularios/codigo/css/nucleo.css">
+<link rel="stylesheet" href="../../errores-y-avisos/avisos.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="cabecera-int">
+    <h1 class="titulo-pagina">Préstamo de herramienta para huertos</h1>
+    <p class="texto-gris">Página inventada para mostrar los casos de la sesión.</p>
+  </div>
+</header>
+<main class="pagina" id="contenido" tabindex="-1">
+  <section class="tarjeta">
+    <h2 class="titulo-paso">Nota del préstamo</h2>
+    <form action="#" method="post" data-formkit="manual">
+      <div class="campo" data-campo="nota" data-uso="Describir el préstamo.">
+        <label class="etiqueta" for="nota">Nota</label>
+        <input class="control" id="nota" name="nota" maxlength="120">
+      </div>
+    </form>
+  </section>
+</main>
+
+<script src="../../formularios/codigo/js/iconos.js"></script>
+<script src="../../formularios/codigo/js/validaciones.config.js"></script>
+<script src="../../formularios/codigo/js/formkit.core.js"></script>
+<!-- La sesión usa las ventanas y páginas del estándar de errores y avisos. -->
+<script src="acceso.usted.config.js"></script>
+<script src="avisos.config.js"></script>
+<script src="../../errores-y-avisos/avisos.js"></script>
+<script src="../sesion.js"></script>
+<!-- SOLO PRUEBAS: no va en la entrega. -->
+<script src="sesion-simulada.js"></script>
+
+<script src="dentro.js"></script>
+
+<!-- SOLO PRUEBAS: estas dos líneas no van en la entrega. -->
+<script src="../../menu-de-pruebas/menu-de-pruebas.js"></script>
+<script src="dentro.pruebas.config.js"></script>
+</body>
+</html>

@@ -5,7 +5,8 @@ window.ACCESO_CONFIG = {
   trato: 'tu',                       // 'tu' o 'usted'
   cuenta: 'correo',                  // con qué se entra: 'correo', 'curp' o 'usuario'
   correo: true,                      // false mientras el SIA no encienda el correo: queda la contraseña temporal
-  inicio: '../../menu-de-pruebas/ejemplo/index.html', // a dónde se va al entrar
+  inicio: 'dentro.html',             // a dónde se va al entrar
+  pagina: 'index.html',              // esta página: aquí regresa sesion.js cuando la sesión termina
   logo: { src: '../../formularios/codigo/imagenes/logotipo-sedema.png', alt: 'Gobierno de la Ciudad de México · Secretaría del Medio Ambiente' },
   ilustracion: 'ilustracion.svg',    // opcional: sin ella, la página va en una columna
   sinCuenta: 'Pídela a la administración del sistema.', // o crearCuenta: { texto: 'Créala aquí', href: 'cuenta.html' }
