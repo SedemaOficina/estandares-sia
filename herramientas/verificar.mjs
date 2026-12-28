@@ -57,6 +57,9 @@ corre('Pendientes: sintaxis de la lista', '.', ['--check', 'guia-visual/pendient
 console.log('— Menú de pruebas (sin pruebas en navegador) —');
 for (const f of ['menu-de-pruebas.js', 'ejemplo/sistema.js', 'ejemplo/pruebas.config.js']) corre(`Menú de pruebas: sintaxis de ${f}`, 'menu-de-pruebas', ['--check', f]);
 
+console.log('— Acceso (sin pruebas en navegador) —');
+for (const f of ['acceso.js', 'ejemplo/acceso.config.js', 'ejemplo/acceso.usted.config.js', 'ejemplo/arranque.js', 'ejemplo/servidor-simulado.js', 'ejemplo/pruebas.config.js']) corre(`Acceso: sintaxis de ${f}`, 'acceso', ['--check', f]);
+
 console.log('— Repositorio público —');
 corre('Secretos y archivos que no deben subir', '.', ['herramientas/secretos.mjs']);
 

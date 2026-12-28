@@ -111,7 +111,11 @@ export const MUTACIONES = [
   { id: '1.9.7 aviso', que: 'Un correo largo vuelve a ensanchar el aviso de privacidad (P254)', archivo: 'codigo/modulos/modal/modal.css', de: 'font-size:var(--t-md);overflow-wrap:anywhere}', a: 'font-size:var(--t-md)}', prueba: [P07, 'P254'] },
   { id: '1.9.8 borrador', que: 'Lo que esconde una respuesta vuelve a quedar guardado en el equipo (P255)', archivo: 'codigo/js/formkit.core.js', de: 'if (!activo(n) || fuera.has(n)', a: 'if (fuera.has(n)', prueba: [P07, 'P255'] },
   { id: '1.9.8 anterior', que: 'Un borrador anterior vuelve a traer lo escondido (P255)', archivo: 'codigo/js/formkit.core.js', de: "if (envoltura(n) && !activo(n)) pone(n, '');", a: ';', prueba: [P07, 'P255'] },
-  { id: '1.9.8 lista', que: 'Un detalle largo vuelve a aplastar el nombre en la lista (P256)', archivo: 'codigo/modulos/combo/combo.css', de: '  flex-wrap:wrap;\n', a: '', prueba: [P07, 'P256'] }
+  { id: '1.9.8 lista', que: 'Un detalle largo vuelve a aplastar el nombre en la lista (P256)', archivo: 'codigo/modulos/combo/combo.css', de: '  flex-wrap:wrap;\n', a: '', prueba: [P07, 'P256'] },
+  { id: '1.10.0 tapa', que: 'Al enviar, la contraseña se queda a la vista (P42)', archivo: 'codigo/js/formkit.core.js', de: '{ c.checked = false; verContrasenas(c); }', a: '{}', prueba: [P07, 'P42, P73, 1\\.10\\.0'] },
+  { id: '1.10.0 confirmación', que: 'La casilla destapa una contraseña y deja tapada su confirmación (P42)', archivo: 'codigo/js/formkit.core.js', de: "for (const id of casilla.getAttribute('aria-controls').split(' ')) {", a: "for (const id of casilla.getAttribute('aria-controls').split(' ').slice(0, 1)) {", prueba: [P07, 'P42, P73, 1\\.10\\.0'] },
+  { id: '1.10.0 código', que: 'El código del correo se rechaza si trae un espacio', archivo: 'codigo/js/validaciones.config.js', de: "normaliza: (v) => String(v ?? '').replace(/[\\s-]/g, ''),\n      valida: (v, a = {}, cfg = CONFIG) => (/^\\d{6}$/", a: "normaliza: (v) => String(v ?? ''),\n      valida: (v, a = {}, cfg = CONFIG) => (/^\\d{6}$/", prueba: [P07, 'código que llega por correo'] },
+  { id: '1.10.0 escondida', que: 'La casilla se queda a la vista sin su contraseña', archivo: 'codigo/js/formkit.core.js', de: 'if (e.hidden) return true; return false; });', a: 'if (e.hidden) return false; return false; });', prueba: [P07, 'se esconde con sus campos'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

@@ -355,6 +355,12 @@
         if (a.maxlength && v.length > Number(a.maxlength)) return plantilla(cfg.mensajes.fmtContrasenaMax, { max: a.maxlength });
         return '';
       }
+    },
+    'codigo-correo': {
+      descripcion: 'Código de 6 números que llega por correo; se acepta con espacios o guion',
+      inputmode: 'numeric', autocomplete: 'one-time-code',
+      normaliza: (v) => String(v ?? '').replace(/[\s-]/g, ''),
+      valida: (v, a = {}, cfg = CONFIG) => (/^\d{6}$/.test(v) ? '' : cfg.mensajes.fmtCodigoCorreo)
     }
   };
   function distancia(a, b) {
@@ -471,7 +477,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.9.8',
+    version: '1.10.0',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -549,6 +555,7 @@
       fmtPalabra: 'Escribe {palabra} para confirmar.',
       fmtFolioFiscal: 'El folio fiscal tiene 36 caracteres: números y letras de la A a la F, en grupos de 8, 4, 4, 4 y 12 separados por guiones. Cópialo como aparece en la factura.',
       fmtContrasenaMin: 'La contraseña necesita al menos {min} caracteres. Una frase larga es más segura que una palabra con símbolos.',
+      fmtCodigoCorreo: 'El código tiene 6 números. Escríbelo como llegó en el correo.',
       fmtContrasenaMax: 'La contraseña admite hasta {max} caracteres.',
       czCurpFecha: 'La fecha de nacimiento no coincide con la CURP. Revisa que ambos datos estén correctos.',
       czCurpSexo: 'El sexo indicado no coincide con el de la CURP. Revisa ambos datos.',
@@ -589,9 +596,7 @@
       pasoPendiente: 'Pendiente',
       pasoError: 'Con errores',
       palabraObligatorio: 'obligatorio',
-      contrasenaMostrar: 'Mostrar',
-      contrasenaOcultar: 'Ocultar',
-      contrasenaLector: ': {etiqueta}',
+      contrasenaMostrar: 'Mostrar contraseña',
       palabraSi: 'Sí',
       palabraNo: 'No',
       sinValor: 'No indicado',
@@ -1105,20 +1110,25 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       }
       const ctl = controlPrincipal(n);
       if (ctl && el.dataset.formato === 'fecha' && el.hasAttribute('data-no-futura') && !ctl.max) { ctl.max = cfg.hoyISO(); ctl.dataset.maxHoy = ''; }
-      if (ctl && ctl.type === 'password' && !el.hasAttribute('data-sin-mostrar') && !$('[data-ver-contrasena]', el)) {
+      if (ctl && ctl.type === 'password' && !el.hasAttribute('data-sin-mostrar')) {
         if (!ctl.id) ctl.id = idUnico(`c-${n}`);
-        let caja = ctl.closest('.contrasena-caja');
-        if (!caja) { caja = document.createElement('div'); caja.className = 'contrasena-caja'; ctl.replaceWith(caja); caja.appendChild(ctl); }
-        const ver = document.createElement('button');
-        ver.type = 'button';
-        ver.className = 'contrasena-ver';
-        ver.dataset.verContrasena = '';
-        ver.setAttribute('aria-pressed', 'false');
-        ver.setAttribute('aria-controls', ctl.id);
-        const t = document.createElement('span'); t.dataset.verTexto = ''; t.textContent = M.contrasenaMostrar;
-        const lector = document.createElement('span'); lector.className = 'solo-lector'; lector.textContent = plantilla(M.contrasenaLector, { etiqueta: etiquetaDe(n) }); /* nombre único: «Mostrar: Contraseña», «Mostrar: Confirma tu contraseña» */
-        ver.append(t, lector);
-        caja.appendChild(ver);
+        ctl.dataset.contrasena = '';
+        if (!$$('[data-ver-contrasenas]', form).some((c) => c.getAttribute('aria-controls').split(' ').includes(ctl.id))) {
+          const fila = el.closest('.fila,.fila-3,.fila-2-1');
+          const vecina = fila ? fila.nextElementSibling : el.previousElementSibling;
+          let caja = vecina && vecina.classList.contains('contrasena-mostrar') ? vecina : null;
+          if (!caja) {
+            caja = document.createElement('label');
+            caja.className = 'casilla contrasena-mostrar';
+            const casilla = document.createElement('input');
+            casilla.type = 'checkbox'; casilla.className = 'casilla-input'; casilla.autocomplete = 'off'; casilla.dataset.verContrasenas = '';
+            const t = document.createElement('span'); t.className = 'casilla-texto'; t.textContent = M.contrasenaMostrar;
+            caja.append(casilla, t);
+          }
+          const ver = $('[data-ver-contrasenas]', caja);
+          ver.setAttribute('aria-controls', `${ver.getAttribute('aria-controls') || ''} ${ctl.id}`.trim());
+          (fila || el).after(caja);
+        }
       }
       const area = t === 'texto' ? $('textarea', el) : null;
       if (area) {
@@ -1403,6 +1413,10 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           }
         }
       }
+      for (const casilla of $$('[data-ver-contrasenas]', form)) {
+        const caja = casilla.closest('.contrasena-mostrar');
+        caja.hidden = casilla.getAttribute('aria-controls').split(' ').every((id) => { for (let e = document.getElementById(id); e && e !== caja.parentNode; e = e.parentElement) if (e.hidden) return true; return false; });
+      }
     }
     const claveBorrador = form.dataset.borrador || '';
     const versionBorrador = form.dataset.borradorVersion || '1';
@@ -1428,7 +1442,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const el = envoltura(n);
         const c = controlPrincipal(n);
         const ac = c ? c.getAttribute('autocomplete') || '' : '';
-        if (el.hasAttribute('data-sensible') || el.dataset.formato === 'contrasena' || (c && c.type === 'password') || AUTOCOMPLETE_SECRETO.test(ac)) fuera.add(n);
+        if (el.hasAttribute('data-sensible') || el.dataset.formato === 'contrasena' || (c && (c.type === 'password' || c.dataset.contrasena !== undefined)) || AUTOCOMPLETE_SECRETO.test(ac)) fuera.add(n);
       }
       const pendientes = [...fuera];
       while (pendientes.length) {
@@ -1625,7 +1639,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     const avisaEnviando = (enviando) => form.dispatchEvent(new CustomEvent('formkit:enviando', { detail: { enviando } }));
     async function enviar(pulsado = null) {
       if (enviandoAhora) return false;
-      for (const b of $$('[data-ver-contrasena][aria-pressed="true"]', form)) verContrasena(b, false);
+      for (const c of $$('[data-ver-contrasenas]:checked', form)) { c.checked = false; verContrasenas(c); }
       const porModulo = FormKit.ganchos.validaTodo ? FormKit.ganchos.validaTodo(form) : null;
       const fallos = porModulo || validaContenedor(form);
       if (fallos.length) { if (!porModulo) muestraResumen(form, fallos); return false; }
@@ -1707,17 +1721,15 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         if (m && m !== n && activo(m) && estadoDe(m).tocado && valorDe(m)) validaYPinta(m);
       }
     }
-    function verContrasena(b, ver) {
-      const c = document.getElementById(b.getAttribute('aria-controls'));
-      if (!c) return;
-      c.type = ver ? 'text' : 'password';
-      b.setAttribute('aria-pressed', String(ver));
-      const t = $('[data-ver-texto]', b);
-      if (t) t.textContent = ver ? M.contrasenaOcultar : M.contrasenaMostrar;
+    function verContrasenas(casilla) {
+      for (const id of casilla.getAttribute('aria-controls').split(' ')) {
+        const c = document.getElementById(id);
+        if (c) c.type = casilla.checked ? 'text' : 'password';
+      }
     }
+    form.addEventListener('change', (e) => { if (e.target.matches('[data-ver-contrasenas]')) verContrasenas(e.target); });
+    form.addEventListener('reset', () => setTimeout(() => $$('[data-ver-contrasenas]', form).forEach(verContrasenas), 0));
     form.addEventListener('click', (e) => {
-      const ver = e.target.closest('[data-ver-contrasena]');
-      if (ver && form.contains(ver)) { verContrasena(ver, ver.getAttribute('aria-pressed') !== 'true'); return; }
       const b = e.target.closest('[data-ir-campo],[data-accion="enviar"],[aria-disabled="true"]');
       if (!b || !form.contains(b)) return;
       if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); e.stopImmediatePropagation(); return; }

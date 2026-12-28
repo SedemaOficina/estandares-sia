@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 1.10.0 · 2026-12-27
+
+**«Mostrar contraseña» es una casilla debajo del campo (FRM-30).** Decisión de la Secretaría en Acreditaciones: el botón «Mostrar» iba encima de lo escrito. **Cambia la vista de los sistemas que piden una contraseña.**
+
+- La contraseña nueva y su confirmación comparten una casilla. Campos separados por otra pregunta llevan cada uno la suya.
+- Si sus campos dependen de otra respuesta y están escondidos, la casilla también.
+- La pone el núcleo, no lleva nombre y no es una respuesta: no se envía ni se guarda. Al enviar, lo escrito se vuelve a tapar. `data-sin-mostrar` la quita, como antes.
+- **Para actualizar.** Salen `.contrasena-caja`, `.contrasena-ver`, `[data-ver-contrasena]` y los mensajes `contrasenaOcultar` y `contrasenaLector`; `contrasenaMostrar` dice ahora «Mostrar contraseña». Un proyecto con su propia casilla la quita, junto con `data-sin-mostrar`.
+
+**Formato nuevo: `codigo-correo`.** Los 6 números que el SIA manda por correo. Se aceptan con espacios o guion.
+
 ## 1.9.8 · 2026-12-25
 
 **Lo que esconde una respuesta no se guarda en el equipo (P255, FRM-07).** Decisión de la Secretaría desde SIGO: al marcar «No trae número», la pregunta desaparece; si se desmarca, lo escrito sigue ahí, para que un clic por error no cueste nada. Pero mientras está escondido ya no va al borrador (al envío nunca iba): si la página se cierra, no vuelve. Un borrador guardado con una versión anterior tampoco lo trae de regreso.
