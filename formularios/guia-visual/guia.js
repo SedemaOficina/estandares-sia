@@ -447,6 +447,7 @@
     coordenadas: [['valido', '19.4326,-99.1332'], ['invalido', '19.4326'], ['invalido', '91,0'], ['limite', '19.4326, -99.1332']],
     folio: [['valido', 'EJ-2026-000123'], ['valido', 'abc-123'], ['invalido', 'a'], ['limite', 'EJ 2026 000123']],
     'folio-fiscal': [['valido', '6F1D0C5A-2B3C-4D5E-8F90-A1B2C3D4E5F6'], ['valido', '6f1d0c5a2b3c4d5e8f90a1b2c3d4e5f6'], ['invalido', '6F1D0C5A-2B3C-4D5E-8F90'], ['invalido', 'GF1D0C5A-2B3C-4D5E-8F90-A1B2C3D4E5F6']],
+    'codigo-correo': [['valido', '482913'], ['invalido', '48291'], ['limite', '482 913']],
     contrasena: [['valido', 'una frase larga y memorable'], ['invalido', 'corta'], ['limite', 'exactamente12']]
   };
   const probador = $('[data-probador]');

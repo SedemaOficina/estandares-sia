@@ -86,24 +86,33 @@ test('dato calculado por la página: cuenta en condiciones y no se envía', asyn
   await p.context().close();
 });
 
-test('«Mostrar» / «Ocultar» dentro del campo, con aria-pressed, y se vuelve a ocultar al enviar (P42, P73)', async () => {
+test('«Mostrar contraseña» es una casilla debajo del campo, una para los campos seguidos, y se vuelve a tapar al enviar (P42, P73, 1.10.0)', async () => {
   const p = await abre();
-  const ver = p.locator('[data-campo="clave"] [data-ver-contrasena]');
-  assert.equal((await ver.textContent()).trim(), 'Mostrar: Contraseña', 'el lector oye «Mostrar: Contraseña»');
-  assert.equal(await ver.getAttribute('aria-pressed'), 'false');
-  const dentro = await p.evaluate(() => { const c = document.getElementById('clave').getBoundingClientRect(); const b = document.querySelector('[data-campo="clave"] [data-ver-contrasena]').getBoundingClientRect(); return b.left >= c.left && b.right <= c.right + 1 && b.top >= c.top - 1 && b.bottom <= c.bottom + 1; });
-  assert.ok(dentro, 'el botón va dentro del campo');
-  await ver.click();
+  const ver = p.getByRole('checkbox', { name: 'Mostrar contraseña' });
+  assert.equal(await ver.count(), 1, 'una sola casilla para la contraseña y su confirmación');
+  const debajo = await p.evaluate(() => { const c = document.getElementById('clave2').getBoundingClientRect(); const b = document.querySelector('.contrasena-mostrar').getBoundingClientRect(); return { debajo: b.top >= c.bottom, alto: b.height }; });
+  assert.ok(debajo.debajo, 'la casilla no va encima del campo');
+  assert.ok(debajo.alto >= 44, `se toca con el dedo: ${debajo.alto} px`);
+  assert.equal(await ver.getAttribute('name'), null, 'no es un dato del formulario');
+  await p.fill('#clave', 'una frase larga');
+  await ver.focus();
+  await p.keyboard.press('Space');
   assert.equal(await p.getAttribute('#clave', 'type'), 'text', 'se ve lo escrito');
-  assert.equal(await ver.getAttribute('aria-pressed'), 'true');
-  assert.equal((await ver.locator('[data-ver-texto]').textContent()).trim(), 'Ocultar');
-  await ver.click();
-  assert.equal(await p.getAttribute('#clave', 'type'), 'password', 'y se vuelve a ocultar');
-  assert.equal((await ver.locator('[data-ver-texto]').textContent()).trim(), 'Mostrar');
-  await ver.click();
+  assert.equal(await p.getAttribute('#clave2', 'type'), 'text', 'y su confirmación');
+  assert.equal(await p.inputValue('#clave'), 'una frase larga', 'sin perder lo escrito');
+  await ver.uncheck();
+  assert.equal(await p.getAttribute('#clave', 'type'), 'password', 'y se vuelve a tapar');
+  await ver.check();
   await p.click('[data-accion="enviar"]');
-  assert.equal(await p.getAttribute('#clave', 'type'), 'password', 'al enviar, la contraseña vuelve a ocultarse');
-  assert.equal(await ver.getAttribute('aria-pressed'), 'false');
+  assert.equal(await p.getAttribute('#clave', 'type'), 'password', 'al enviar, la contraseña vuelve a taparse');
+  assert.equal(await ver.isChecked(), false);
+  await p.context().close();
+});
+
+test('el código que llega por correo son 6 números, también con espacios o guion (1.10.0)', async () => {
+  const p = await abre();
+  const r = await p.evaluate(() => { const f = FormKit.config.formatos['codigo-correo']; return ['482913', '482 913', '482-913', '48291', '48291a'].map((v) => f.valida(f.normaliza(v)) === ''); });
+  assert.deepEqual(r, [true, true, true, false, false]);
   await p.context().close();
 });
 
@@ -331,13 +340,11 @@ test('un mensaje de formato se cambia a «usted» sólo con FORMKIT_CONFIG.mensa
   await p.context().close();
 });
 
-test('grupos de motivos con la misma etiqueta y dos «Mostrar» tienen nombres distintos para el lector de pantalla (P97, P98)', async () => {
+test('grupos de motivos con la misma etiqueta tienen nombres distintos para el lector de pantalla (P97)', async () => {
   const p = await abre();
   const grupos = await p.locator('.chips-fijos').evaluateAll((gs) => gs.map((g) => g.getAttribute('aria-label')));
   assert.equal(new Set(grupos).size, grupos.length, `cada grupo con su nombre: ${grupos.join(' | ')}`);
   assert.ok(grupos.some((g) => /Identificación oficial$/.test(g)) && grupos.some((g) => /Comprobante de domicilio$/.test(g)), 'el nombre lleva el título de su sección');
-  const botones = await p.locator('[data-ver-contrasena]').evaluateAll((bs) => bs.map((b) => b.textContent.trim()));
-  assert.deepEqual(botones, ['Mostrar: Contraseña', 'Mostrar: Confirma tu contraseña'], 'cada «Mostrar» dice de qué campo es');
   await p.context().close();
 });
 
@@ -401,10 +408,10 @@ test('un formulario que ya arrancó solo no se inicia otra vez: la llamada de la
     window.__envios = 0;
     const a = FormKit.iniciar(form, { enviar: () => { window.__envios++; return Promise.resolve({ folio: 'X' }); } });
     const b = FormKit.iniciar(form, {});
-    return { misma: a === b, botones: form.querySelectorAll('[data-ver-contrasena]').length };
+    return { misma: a === b, botones: form.querySelectorAll('[data-ver-contrasenas]').length };
   });
   assert.ok(r.misma, 'la segunda llamada devuelve la misma instancia');
-  assert.equal(r.botones, 2, 'no se duplican los botones «Mostrar»');
+  assert.equal(r.botones, 1, 'no se duplica la casilla «Mostrar contraseña»');
   await p.fill('#curp', 'PUEF900515HDFRJL04');
   await p.fill('#nacimiento', '1990-05-15');
   await p.fill('#materno', 'Cual');
@@ -1798,15 +1805,15 @@ test('en un visor angosto bajan los iconos y el nombre del documento se lee comp
 test('etiqueta, ayuda, control y error solo se acomodan en filas dentro de un renglón de campos (P250)', async () => {
   const p = await abrePagina(navegador, servidor.url, R194, { contexto: PERFILES.escritorio.contexto });
   const filas = await p.evaluate(() => {
-    const piezas = '<p class="ayuda">Ayuda</p><span class="etiqueta">Etiqueta</span><input class="control" aria-label="Control"><div class="select"></div><div class="control-grupo"></div><div class="contrasena-caja"></div><p class="err"></p>';
+    const piezas = '<p class="ayuda">Ayuda</p><span class="etiqueta">Etiqueta</span><input class="control" aria-label="Control"><div class="select"></div><div class="control-grupo"></div><p class="err"></p>';
     const lee = (raiz) => [...raiz.children].map((e) => getComputedStyle(e).gridRowStart);
     const propia = document.createElement('div'); propia.style.display = 'grid'; propia.innerHTML = piezas;
     const fila = document.createElement('div'); fila.className = 'fila'; fila.innerHTML = `<div class="campo">${piezas}</div>`;
     document.querySelector('main').append(propia, fila);
     return { propia: lee(propia), fila: lee(fila.firstElementChild) };
   });
-  assert.deepEqual(filas.propia, Array(7).fill('auto'), 'en la rejilla de un sistema, cada pieza queda en su orden');
-  assert.deepEqual(filas.fila, ['2', '1', '3', '3', '3', '3', '5'], 'en .fila, cada una en la suya');
+  assert.deepEqual(filas.propia, Array(6).fill('auto'), 'en la rejilla de un sistema, cada pieza queda en su orden');
+  assert.deepEqual(filas.fila, ['2', '1', '3', '3', '3', '5'], 'en .fila, cada una en la suya');
   await p.context().close();
 });
 

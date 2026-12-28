@@ -113,7 +113,7 @@ Toda pregunta es una **envoltura** con `data-campo` que contiene etiqueta, ayuda
 | `data-edad-min` / `data-edad-max` | Para la cruzada `edad`. |
 | `data-min-segun="clave"` / `data-max-segun="clave"` | Mínimo o máximo que depende de otras respuestas (ver abajo). |
 | `data-auxiliar` | Dato que calcula la página, no la persona (ver abajo). |
-| `data-sin-mostrar` | En un campo de contraseña, quita el botón «Mostrar contraseña». |
+| `data-sin-mostrar` | En un campo de contraseña, quita la casilla «Mostrar contraseña». |
 | `data-mayusculas` | El texto se ve y se guarda en mayúsculas mientras se escribe, sin mover el cursor (nombres de empresas, oficios, nomenclaturas). El servidor repite la conversión. Distinto de CURP, RFC y folio, que además quitan espacios (módulo `identificadores`). |
 | `data-enteros` | Sólo dígitos: lo demás se descarta al escribir o pegar; teclado numérico; el servidor exige entero. Es un número aunque no lleve `data-formato`. |
 | `data-miles` | Al salir del campo, el número se ve con separador de miles (`20,000.50`); lo que viaja y se valida va sin comas. En estos campos la coma sólo separa miles: el decimal es el punto. Es un número aunque no lleve `data-formato`. |
@@ -148,7 +148,9 @@ Eventos: `formkit:enviado` (en el form, si no hay `alEnviar`), `formkit:paso` ({
 
 **Mínimo o máximo según otra respuesta.** `data-max-segun="cupo"` en la envoltura de un número toma el máximo de `FORMKIT_CONFIG.limitesSegun.cupo(datos)` (por ejemplo, cuántos acompañantes admite la actividad elegida; `data-min-segun` hace lo mismo con el mínimo), que recibe las respuestas activas y devuelve un número (o nada, para dejar el límite del control). Al cambiar la respuesta de la que depende, el campo se vuelve a revisar. El servidor recibe la misma función en `validaPayload(…, { limitesSegun: { cupo } })`; si falta, lo anota en `senales`.
 
-**Mostrar contraseña.** Todo campo `type="password"` recibe, dentro del campo y a la derecha, un botón «Mostrar» / «Ocultar» con `aria-pressed` (el lector oye «Mostrar: Contraseña» o «Mostrar: Confirma tu contraseña»: cada botón dice de qué campo es). El núcleo envuelve el control en `.contrasena-caja`, que en una `.fila` ocupa el renglón del control. Al enviar, la contraseña vuelve a ocultarse. `data-sin-mostrar` en la envoltura quita el botón.
+**Mostrar contraseña.** Todo campo `type="password"` recibe debajo la casilla «Mostrar contraseña». Los campos de contraseña seguidos, o de la misma `.fila`, comparten una: la contraseña nueva y su confirmación se ven y se tapan juntas. La casilla la pone el núcleo, no lleva nombre y no es una respuesta: no se envía ni se guarda. Al enviar, lo escrito se vuelve a tapar. `data-sin-mostrar` en la envoltura la quita.
+
+**Código que llega por correo.** `data-formato="codigo-correo"`: 6 números, con teclado numérico y `autocomplete="one-time-code"`. Se aceptan espacios y guion, y se envía sin ellos.
 
 **Fotografía de frente.** En el módulo `archivos`, `capture="user"` en el `input` abre la cámara frontal del teléfono (retrato, fotografía de la persona); `capture="environment"` abre la trasera (evidencias). Con `data-max="1"`, los textos van en singular: «Un archivo de hasta 8 MB».
 
