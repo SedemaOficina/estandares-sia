@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.10.1 · 2026-12-28
+
+- Un campo de contraseña con `data-sin-mostrar` recibe el mismo trato que los demás cuando el proyecto pone su propia forma de mostrarla. No cambia nada a la vista.
+
 ## 1.10.0 · 2026-12-27
 
 **«Mostrar contraseña» es una casilla debajo del campo (FRM-30).** Decisión de la Secretaría en Acreditaciones: el botón «Mostrar» iba encima de lo escrito. **Cambia la vista de los sistemas que piden una contraseña.**

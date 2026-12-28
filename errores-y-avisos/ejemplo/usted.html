@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="sia-version" content="0.1">
+<title>Préstamo de herramienta · ejemplo de errores y avisos</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../formularios/codigo/css/tokens.css">
+<link rel="stylesheet" href="../../formularios/codigo/css/base.css">
+<link rel="stylesheet" href="../../formularios/codigo/css/nucleo.css">
+<link rel="stylesheet" href="../avisos.css">
+<noscript><link rel="stylesheet" href="../sin-js.css"></noscript>
+</head>
+<body>
+<header class="cabecera">
+  <div class="cabecera-int">
+    <h1 class="titulo-pagina">Préstamo de herramienta para huertos</h1>
+    <p class="texto-gris">Sistema inventado para mostrar los errores y avisos. Los datos son ficticios.</p>
+  </div>
+</header>
+<main class="pagina" id="contenido" tabindex="-1">
+  <!-- Con JavaScript apagado, solo se ve esto. -->
+  <noscript><section class="sis sis-hoja"><div class="sis-imagen" aria-hidden="true"></div><div class="sis-lado">
+    <h2 class="titulo-paso">El sistema necesita JavaScript</h2><p class="sis-texto">Actívelo en su navegador y vuelva a cargar la página.</p>
+    <div class="aviso"><div class="aviso-texto"><strong class="aviso-titulo">¿Sigue el problema?</strong><p>Llame al 55 0000 0000. Lunes a viernes, de 9:00 a 15:00.</p></div></div>
+  </div></section></noscript>
+  <div id="pantalla"></div>
+</main>
+
+<!-- Primero de todos: detecta un navegador que no puede con los demás. -->
+<script id="arranque" src="../arranque.js" data-trato="usted" data-ayuda="Llame al 55 0000 0000. Lunes a viernes, de 9:00 a 15:00."></script>
+<!-- Núcleo de formularios (1.9.6 o posterior). -->
+<script src="../../formularios/codigo/js/iconos.js"></script>
+<script src="../../formularios/codigo/js/validaciones.config.js"></script>
+<script src="../../formularios/codigo/js/formkit.core.js"></script>
+<!-- Avisos: la configuración es de cada sistema; avisos.js se copia sin cambios. -->
+<script src="avisos.usted.config.js"></script>
+<script src="../avisos.js"></script>
+<!-- El sistema. -->
+<script src="sistema.js"></script>
+
+<!-- SOLO PRUEBAS: estas dos líneas no van en la entrega. -->
+<script src="../../menu-de-pruebas/menu-de-pruebas.js"></script>
+<script src="pruebas.config.js"></script>
+</body>
+</html>

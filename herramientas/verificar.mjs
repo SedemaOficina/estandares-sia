@@ -58,7 +58,12 @@ console.log('— Menú de pruebas (sin pruebas en navegador) —');
 for (const f of ['menu-de-pruebas.js', 'ejemplo/sistema.js', 'ejemplo/pruebas.config.js']) corre(`Menú de pruebas: sintaxis de ${f}`, 'menu-de-pruebas', ['--check', f]);
 
 console.log('— Acceso (sin pruebas en navegador) —');
-for (const f of ['acceso.js', 'ejemplo/acceso.config.js', 'ejemplo/acceso.usted.config.js', 'ejemplo/arranque.js', 'ejemplo/servidor-simulado.js', 'ejemplo/pruebas.config.js']) corre(`Acceso: sintaxis de ${f}`, 'acceso', ['--check', f]);
+for (const f of ['acceso.js', 'sesion.js', 'ejemplo/avisos.config.js', 'ejemplo/dentro.js', 'ejemplo/dentro.pruebas.config.js', 'ejemplo/sesion-simulada.js', 'ejemplo/acceso.config.js', 'ejemplo/acceso.usted.config.js', 'ejemplo/arranque.js', 'ejemplo/servidor-simulado.js', 'ejemplo/pruebas.config.js']) corre(`Acceso: sintaxis de ${f}`, 'acceso', ['--check', f]);
+
+console.log('— Errores y avisos (sin pruebas en navegador) —');
+for (const f of ['avisos.js', 'arranque.js', 'fijas/mantenimiento.js', 'herramientas/armar.mjs', 'ejemplo/avisos.config.js', 'ejemplo/avisos.usted.config.js', 'ejemplo/sistema.js', 'ejemplo/pruebas.config.js']) corre(`Errores y avisos: sintaxis de ${f}`, 'errores-y-avisos', ['--check', f]);
+corre('Errores y avisos: 404 y mantenimiento del ejemplo al día', 'errores-y-avisos', ['herramientas/armar.mjs', 'ejemplo/avisos.config.js', '--comprobar']);
+corre('Errores y avisos: 404 y mantenimiento de usted al día', 'errores-y-avisos', ['herramientas/armar.mjs', 'ejemplo/avisos.usted.config.js', 'ejemplo/usted', '--comprobar']);
 
 console.log('— Repositorio público —');
 corre('Secretos y archivos que no deben subir', '.', ['herramientas/secretos.mjs']);
