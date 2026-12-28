@@ -19,7 +19,7 @@ Que la persona sepa qué pasó y qué hacer, que no pierda lo que escribió y qu
 | Está tardando | Aviso en lugar de los datos, a los 10 segundos | `cargando()`, sola |
 | Se fue el internet | Aviso fijo arriba | Solo |
 | Volvió el internet | Aviso fijo arriba | Solo |
-| El envío tardó: se revisa si llegó | Aviso en el formulario | La pantalla: `revisaSiLlego()` |
+| El envío tardó o se cortó: se revisa si llegó | Aviso en el formulario | La pantalla: `revisaSiLlego()` |
 | El archivo no terminó de subir | Aviso en el formulario | La pantalla: `noTerminoDeSubir()` |
 | No se pudo consultar | Aviso junto a la consulta | La pantalla: `noSePudoConsultar()` |
 | Otra persona ya lo atendió | Ventana | La pantalla: `yaLoAtendio()` |
@@ -38,10 +38,10 @@ Que la persona sepa qué pasó y qué hacer, que no pierda lo que escribió y qu
 
 ## 4. Reglas
 
-1. **Nada escrito se borra.** Las páginas de error esconden lo que había; no lo quitan.
+1. **Nada escrito se borra.** Las páginas de error esconden lo que había; no lo quitan. Con algo a medias, «Intentar de nuevo» y el regreso del internet repiten la carga sin recargar la página. También cuenta lo escrito en una ventana abierta.
 2. **Un registro ajeno y uno que no existe dan el mismo aviso.** El servidor también contesta lo mismo.
 3. **Un texto que viene en la dirección no se pinta.** El folio se repite solo si tiene forma de folio.
-4. **Antes de pedir otro envío se revisa si el primero llegó.** Cada envío lleva una clave que no se repite, y el servidor la reconoce.
+4. **Antes de pedir otro envío se revisa si el primero llegó:** cuando se acabó el tiempo, se cortó la conexión o el servidor contestó 5xx. Un rechazo con su mensaje sí es una respuesta. Si la revisión tampoco contesta en 15 segundos, se dice dónde revisar y se libera el botón. Cada envío lleva una clave que no se repite, y el servidor la reconoce.
 5. **Una consulta que falla no es un «no existe».** Se dice que todavía no se sabe.
 6. **Los datos para soporte** son pantalla, versión y hora. Nunca datos de la persona ni el mensaje técnico.
 7. **`404.html` y `mantenimiento.html` no piden nada más al servidor:** llevan dentro estilo, logotipo e imagen, porque salen cuando el sistema está apagado.
@@ -59,6 +59,7 @@ error_page 404 /huertos/404.html;
 error_page 502 503 504 /huertos/mantenimiento.html;
 ```
 
+- Si manda su propia política de seguridad de contenido (CSP), debe admitir el estilo y el guion que esas dos páginas llevan dentro. Se comprueba al instalar.
 - Da el mantenimiento programado como `AAAA-MM-DD HH:MM-HH:MM`, en hora de la Ciudad de México, el mismo día; vacío si no hay.
 
 ## 6. Antes de darla por buena

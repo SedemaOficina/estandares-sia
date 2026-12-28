@@ -24,10 +24,10 @@ Avisos de la entrada: datos equivocados, demasiados intentos, sin conexión, el 
 |---|---|
 | Está por cerrarse | Ventana dos minutos antes, con la cuenta atrás. «Seguir aquí» la renueva; en el límite de 12 horas solo se avisa |
 | Terminó sin nada a medias | Va a la entrada, que dice por qué y después regresa a la misma página |
-| Terminó con algo a medias | La pantalla se tapa por completo y pide la contraseña ahí mismo; lo escrito no se pierde |
+| Terminó con algo a medias | La pantalla se tapa por completo y pide la contraseña ahí mismo; lo escrito no se pierde. Si la página nunca supo de quién era la sesión, pide también la cuenta |
 | Su perfil no abre esta sección | Página completa: dice con qué perfil entró y a quién pedir el acceso |
 
-La sesión se cierra a la hora sin uso y a las 12 horas como máximo, para todos. Escribir, tocar o elegir un archivo es uso.
+La sesión se cierra a la hora sin uso y a las 12 horas como máximo, para todos. Escribir, tocar o elegir un archivo es uso. Si la primera petición falla, se repite cada 10 segundos.
 
 ## 3. Qué cambia en cada sistema y qué no
 

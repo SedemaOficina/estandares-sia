@@ -20,7 +20,8 @@
     }
   };
   const ROTULOS = { correo: 'Correo', curp: 'CURP', usuario: 'Usuario' };
-  const BASE = { trato: 'tu', cuenta: 'correo', api: '/acceso', inicio: './', pagina: 'acceso.html', servidor: null, sesion: { avisoMinutos: 2, maximoHoras: 12, anotaSegundos: 60, aparte: false }, textosSesion: {} };
+  const CAMPOS = { correo: { type: 'email', maxlength: 254, autocapitalize: 'off' }, curp: { type: 'text', maxlength: 24 }, usuario: { type: 'text', maxlength: 80, autocapitalize: 'none' } };
+  const BASE = { trato: 'tu', cuenta: 'correo', api: '/acceso', inicio: './', pagina: 'acceso.html', servidor: null, sesion: { avisoMinutos: 2, maximoHoras: 12, anotaSegundos: 60, reintentaSegundos: 10, aparte: false }, textosSesion: {} };
 
   /* La CURP va casi toda tapada: quien pase frente al equipo no la lee. */
   const tapada = (tipo, cuenta) => (tipo === 'curp' ? `${cuenta.slice(0, 4)}${'•'.repeat(Math.max(0, cuenta.length - 6))}${cuenta.slice(-2)}` : cuenta);
@@ -78,29 +79,33 @@
         cuerpo: [el('p', {}, T.cierraEn, el('strong', { class: 'sis-reloj', 'data-reloj': true }, cuantoFalta(hasta - ahora())), maximo ? `. ${K.utilidades.plantilla(T.maximo, { horas: S.maximoHoras })}` : '.')] });
     }
     /* Terminó. Sin nada a medias se va a la entrada, que dice por qué y regresa aquí. Con algo a medias la pantalla se tapa y
-       se vuelve a entrar ahí mismo, sin perder lo escrito. Llámese también cuando un envío conteste 401. */
+       se vuelve a entrar ahí mismo, sin perder lo escrito. Llámese también cuando un envío conteste 401.
+       Si el servidor nunca alcanzó a decir de quién es la sesión, se pide también la cuenta. */
     function termina() {
       if (S.aparte || salio || cual() === 'sesion-fin') return;
       hasta = Math.min(hasta, ahora());
-      if (!avisos.hayAlgoAMedias() || !cuenta) { ve(deEntrada(cuenta ? 'sesion' : '')); return; }
+      if (!avisos.hayAlgoAMedias()) { ve(deEntrada(cuenta ? 'sesion' : '')); return; }
       const [titulo, texto] = T.termino, clave = el('input', { class: 'control', id: 'sesion-contrasena', name: 'contrasena', type: 'password', maxlength: 128, autocomplete: 'current-password' });
+      const quien = cuenta ? null : el('input', { class: 'control', id: 'sesion-cuenta', name: c.cuenta, autocomplete: 'username', ...CAMPOS[c.cuenta] });
       const icono = global.Avisos.piezas.icono('error');
       const forma = el('form', { action: '#', method: 'post', novalidate: true, 'data-formkit': 'manual' },
         el('p', { class: 'aviso aviso-bloqueo estado-envio', 'data-estado-envio': true, role: 'alert', tabindex: '-1', hidden: true }, icono, el('span', { class: 'aviso-texto' })),
+        quien ? el('div', { class: 'campo', 'data-campo': c.cuenta, 'data-requerido': true, 'data-sensible': true, 'data-formato': c.cuenta === 'usuario' ? null : c.cuenta, 'data-uso': 'Encontrar la cuenta.', 'data-finalidad': 'Identificar la cuenta.' },
+          el('label', { class: 'etiqueta', for: 'sesion-cuenta' }, ROTULOS[c.cuenta]), quien) : null,
         el('div', { class: 'campo', 'data-campo': 'contrasena', 'data-requerido': true, 'data-sensible': true, 'data-mensaje': T.falta, 'data-uso': 'Comprobar el acceso; no se guarda.', 'data-finalidad': 'Proteger la cuenta.' },
           el('label', { class: 'etiqueta', for: 'sesion-contrasena' }, 'Contraseña'), clave),
         el('div', { class: 'sis-acciones' }, el('button', { type: 'submit', class: 'btn btn-primario', 'data-accion': 'enviar' }, T.continuar), boton(T.salir, cierraYSale, 'btn-secundario')));
-      avisos.ventana('sesion-fin', { tapa: true, titulo, cuerpo: [el('p', {}, texto), el('p', { 'data-cuenta': true }, el('span', { class: 'texto-gris' }, ROTULOS[c.cuenta]), el('br'), el('strong', {}, tapada(c.cuenta, cuenta))), forma] });
+      avisos.ventana('sesion-fin', { tapa: true, titulo, cuerpo: [el('p', {}, texto), quien ? null : el('p', { 'data-cuenta': true }, el('span', { class: 'texto-gris' }, ROTULOS[c.cuenta]), el('br'), el('strong', {}, tapada(c.cuenta, cuenta))), forma] });
       const rechazo = (campo, mensaje) => Object.assign(new Error(mensaje), { errores: [campo ? { campo, mensaje } : { mensaje }] });
-      /* Con un solo campo no hace falta el resumen de errores: el error va junto a él y el cursor se queda ahí. */
-      const alCampo = () => { const r = forma.querySelector('.resumen-errores'); if (r) { r.remove(); clave.focus(); } };
-      forma.addEventListener('submit', () => { if (!clave.value) setTimeout(alCampo, 0); });
+      /* Con uno o dos campos no hace falta el resumen de errores: el error va junto al campo y el cursor se queda ahí. */
+      const alCampo = () => { const r = forma.querySelector('.resumen-errores'); if (r) { r.remove(); (forma.querySelector('[aria-invalid="true"]') || clave).focus(); } };
+      forma.addEventListener('submit', () => setTimeout(alCampo, 0));
       K.iniciar(forma, {
         alFallar: alCampo,
         enviar: async (p, o) => {
           let r;
           forma.querySelector('[type="submit"]').focus(); // con Intro el foco seguía en el campo y, al salir de él, se borraba el rechazo
-          try { r = await servidor('entrar', { [c.cuenta]: cuenta, contrasena: p.datos.contrasena }, o); } catch (e) {
+          try { r = await servidor('entrar', { [c.cuenta]: cuenta || p.datos[c.cuenta], contrasena: p.datos.contrasena }, o); } catch (e) {
             if (o && o.signal && o.signal.aborted) throw e;
             const propio = e && (e.mensaje || ((e.errores || [])[0] || {}).mensaje), n = e && e.respuesta;
             throw n === 401 || n === 422 || (propio && !n) ? rechazo('contrasena', propio || T.noCoincide) : rechazo('', propio || (n === 429 ? T.muchos : T.ocupado));
@@ -110,11 +115,12 @@
         },
         alEnviar: (r) => { if (r.temporal) { ve(deEntrada('')); return; } avisado = false; anotada = ahora(); hasta = ahora() + avisa + 60000; avisos.cierraVentana(); pregunta(); if (c.sesion.alVolver) c.sesion.alVolver(r); }
       });
-      clave.focus();
+      (quien || clave).focus();
     }
 
     function revisa() {
-      if (S.aparte || salio || !hasta) return;
+      if (S.aparte || salio) return;
+      if (!hasta) { if (!preguntando && cual() !== 'sesion-fin' && ahora() - preguntada > S.reintentaSegundos * 1000) pregunta('POST'); return; } // la primera petición falló: se repite hasta saber cuánto queda
       const queda = hasta - ahora(), v = cual();
       if (v === 'sesion-fin') return;
       if (queda > avisa) { if (v === 'sesion-aviso') avisos.cierraVentana(); anotaUso(); return; }

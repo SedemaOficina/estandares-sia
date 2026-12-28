@@ -51,6 +51,10 @@ A.yaLoAtendio({ titulo, texto, hacer });
 A.enviado(); // lo escrito ya se guardó: no queda nada a medias
 ```
 
+Con algo a medias, `cargando()` no falla: espera a que la persona intente de nuevo y entrega los datos cuando lleguen.
+
+`revisaSiLlego()` devuelve `true` si el envío quedó en duda. Lo reconoce por `plazo`, `sinRespuesta`, `respuesta` de 500 en adelante o el error de red del navegador; un envío propio (`enviar`) debe lanzar uno de ellos. `A.enviado(form)` limpia solo ese formulario.
+
 Lo que lance `cargando()` lleva `respuesta` (el código) o `sinRespuesta: true`; `Avisos.pide` ya lo hace.
 
 ## Probar

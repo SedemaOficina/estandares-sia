@@ -36,7 +36,7 @@
       consultaFallo: ['No se pudo hacer la consulta', 'Todavía no se sabe {que}. Intente de nuevo.'], version: ['Hay una versión nueva del sistema', 'Actualizar']
     }
   };
-  const BASE = { nombre: '', clave: '', version: '', trato: 'tu', inicio: './', soporte: {}, ayuda: null, datosParaSoporte: false, mantenimiento: null, urlVersion: '', aparte: false, tardaMs: 10000, textos: {} };
+  const BASE = { nombre: '', clave: '', version: '', trato: 'tu', inicio: './', soporte: {}, ayuda: null, datosParaSoporte: false, mantenimiento: null, urlVersion: '', aparte: false, tardaMs: 10000, revisaMs: 15000, textos: {} };
 
   /* ---------- Piezas ---------- */
   function el(etiqueta, attrs = {}, ...hijos) {
@@ -86,6 +86,7 @@
     if (!c.nombre) mal.push('Falta «nombre»: el del sistema.');
     if (!/^[a-z0-9-]+$/.test(c.clave || '')) mal.push('Falta «clave»: el nombre corto, en minúsculas y sin espacios.');
     if (!TEXTOS[c.trato]) mal.push('«trato» es «tu» o «usted».');
+    if (c.urlVersion && !c.version) mal.push('Falta «version»: con «urlVersion», sin ella no se sabe si hay una nueva.');
     if (!s.correo && !s.telefono && !s.lugar) mal.push('Falta «soporte»: un correo, un teléfono o un lugar a dónde acudir.');
     if (!document.getElementById('contenido')) mal.push('Falta <main id="contenido">: ahí se pintan las páginas.');
     return mal;
@@ -99,7 +100,15 @@
     const T = { ...TEXTOS[c.trato], ...c.textos }, main = document.getElementById('contenido');
     const llena = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '').replace(/^./, (x) => x.toLocaleUpperCase('es-MX'));
     const di = (clave, v = {}) => (Array.isArray(T[clave]) ? T[clave].map((t) => llena(t, v)) : llena(T[clave], v));
-    const reintenta = c.reintenta || (() => global.location.reload());
+    /* «Intentar de nuevo» recarga la página, salvo que haya algo a medias: entonces repite la carga ahí mismo, o quita el
+       aviso si no hay carga que repetir, para no perder lo escrito. */
+    let repite = null, cede = null;
+    const recarga = c.reintenta || (() => global.location.reload());
+    const reintenta = (b) => {
+      if (!hayAlgoAMedias()) { recarga(); return; } if (!repite) { quita(); return; }
+      if (b) { if (b.getAttribute('aria-disabled') === 'true') return; b.setAttribute('aria-disabled', 'true'); }
+      repite();
+    };
 
     function ayuda() {
       const s = c.soporte || {}, vias = [];
@@ -112,9 +121,16 @@
     }
 
     /* ---------- Páginas completas: ocupan <main>; lo que había se esconde sin borrarse ---------- */
-    function quita() { if (!main.dataset.sistema) return; delete main.dataset.sistema; main.querySelectorAll(':scope > .sis').forEach((x) => x.remove()); }
+    let antesDe = null;
+    function quita() {
+      if (!main.dataset.sistema) return;
+      const enfocada = Boolean(document.activeElement.closest('.sis')); delete main.dataset.sistema; main.querySelectorAll(':scope > .sis').forEach((x) => x.remove());
+      if (enfocada && antesDe && antesDe.isConnected) antesDe.focus();
+      antesDe = null;
+    }
     function pon(clave, nodo) {
-      quita(); main.dataset.sistema = clave; main.prepend(nodo);
+      const antes = main.dataset.sistema ? antesDe : document.activeElement;
+      quita(); antesDe = antes; main.dataset.sistema = clave; main.prepend(nodo);
       const titulo = nodo.querySelector('h2'); titulo.tabIndex = -1; titulo.focus({ preventScroll: true }); global.scrollTo(0, 0);
     }
     /* { icono, titulo, texto, dato: [rótulo, valor], hacer: [[texto, a dónde]…] } */
@@ -147,19 +163,26 @@
     function sinInternet() { enLugar('internet', 'aviso-advertencia', 'alerta'); esperaRed = true; }
 
     /* Carga los datos de la pantalla y pinta lo que toque si tardan o no llegan. Devuelve los datos; si fallan, el error ya se
-       avisó (e.avisado). Un 401 no se pinta aquí: lo atiende acceso/sesion.js con el evento avisos:sin-sesion. */
-    let turno = 0;
+       avisó (e.avisado). Con algo a medias no se rinde: espera a que se intente de nuevo y repite sin recargar. Un 401 no se pinta aquí: lo atiende acceso/sesion.js con el evento avisos:sin-sesion. */
+    let turno = 0; const OTRA = {};
     async function cargando(trae) {
-      const este = ++turno; esperaRed = false;
-      const reloj = setTimeout(() => { if (este === turno) enLugar('tarda', '', 'reloj'); }, c.tardaMs);
-      try { const datos = await trae(); if (este === turno) quita(); return datos; } catch (e) {
-        const error = e instanceof Error ? e : new Error(String(e));
-        if (este === turno) {
-          if (error.respuesta === 401) { quita(); document.dispatchEvent(new CustomEvent('avisos:sin-sesion')); }
-          else if (error.respuesta === 503) enMantenimiento(); else if (error.sinRespuesta) sinInternet(); else falla();
-        }
-        error.avisado = true; throw error;
-      } finally { clearTimeout(reloj); }
+      const este = ++turno; if (cede) cede(); // la anterior deja de esperar a que se intente de nuevo
+      for (;;) {
+        esperaRed = false; let otra; const pedida = new Promise((ya) => { otra = () => ya(OTRA); }); repite = otra;
+        const reloj = setTimeout(() => { if (este === turno) enLugar('tarda', '', 'reloj'); }, c.tardaMs);
+        try {
+          const datos = await Promise.race([Promise.resolve().then(trae), pedida]);
+          if (datos !== OTRA) { if (este === turno) { repite = null; quita(); } return datos; }
+        } catch (e) {
+          clearTimeout(reloj); const error = e instanceof Error ? e : new Error(String(e)); let espera = false;
+          if (este === turno) {
+            if (error.respuesta === 401) { quita(); document.dispatchEvent(new CustomEvent('avisos:sin-sesion')); }
+            else { espera = hayAlgoAMedias(); if (error.respuesta === 503) enMantenimiento(); else if (error.sinRespuesta) sinInternet(); else falla(); }
+          }
+          if (espera) { cede = otra; await pedida; if (cede === otra) cede = null; }
+          if (!espera || este !== turno) { if (este === turno) repite = null; error.avisado = true; throw error; }
+        } finally { clearTimeout(reloj); }
+      }
     }
     /* { que: 'ese trámite', folio, hacer }. Se dice igual si no existe que si es de otra persona. El folio solo se repite si tiene
        forma de folio, para que un enlace ajeno no ponga un mensaje en la pantalla. */
@@ -168,19 +191,22 @@
       pagina('registro', { icono: 'archivo', titulo, texto, dato: sirve ? [T.folio, folio] : null, hacer: hacer || [[T.inicio, c.inicio]] });
     }
 
-    /* ---------- Qué está a medias: lo que tocó la persona, sin buscadores ---------- */
+    /* ---------- Qué está a medias: lo que tocó la persona, también en una ventana abierta, sin buscadores ---------- */
+    const LUGARES = 'main, dialog, [role="dialog"], [role="alertdialog"]', AJENOS = '[role="search"], .sis, .sis-ventana, [data-menu-de-pruebas]';
     const tocados = new Set(), conArchivo = new Set();
     function toca(e) {
       const x = e.target;
-      if (!x || !x.matches || !x.matches('input, textarea, select') || x.type === 'search' || !x.closest('main') || x.closest('[role="search"], .sis')) return;
+      if (!x || !x.matches || !x.matches('input, textarea, select') || x.type === 'search' || !x.closest(LUGARES) || x.closest(AJENOS)) return;
       if (x.type === 'file') { if (x.files.length) conArchivo.add(x); return; }
       if (e.isTrusted || document.activeElement === x) tocados.add(x);
     }
     document.addEventListener('input', toca, true); document.addEventListener('change', toca, true);
-    document.addEventListener('drop', (e) => { if (e.target.closest && e.target.closest('main form') && e.dataTransfer && e.dataTransfer.files.length) conArchivo.add(e.target); }, true);
-    const enviado = () => { tocados.clear(); conArchivo.clear(); };
-    document.addEventListener('formkit:enviado', enviado, true);
-    const aLaVista = (x) => { const f = x.closest('form'); return x.isConnected && !(f && f.hidden); };
+    document.addEventListener('drop', (e) => { if (e.target.closest && e.target.closest('form') && e.target.closest(LUGARES) && !e.target.closest(AJENOS) && e.dataTransfer && e.dataTransfer.files.length) conArchivo.add(e.target); }, true);
+    /* Con un formulario, solo lo de ese; sin él, todo. */
+    const enviado = (form) => [tocados, conArchivo].forEach((s) => s.forEach((x) => { if (!form || form.contains(x)) s.delete(x); }));
+    document.addEventListener('formkit:enviado', (e) => enviado(e.target), true);
+    /* Lo de una ventana cerrada ya no cuenta: la persona la descartó o la envió. */
+    const aLaVista = (x) => { const f = x.closest('form'), d = x.closest('dialog'); return x.isConnected && !(f && f.hidden) && !(d && !d.open); };
     const hayAlgoAMedias = () => [...conArchivo].some(aLaVista) || [...tocados].some((x) => aLaVista(x) && (['checkbox', 'radio'].includes(x.type) ? x.checked : x.value));
 
     /* ---------- Avisos que llegan solos: fijos arriba, con su ✕ ---------- */
@@ -214,7 +240,7 @@
     /* Versión nueva: cada 10 minutos con la pantalla a la vista, y solo sin nada a medias */
     let preguntada = Date.now();
     function revisaVersion(ya) {
-      if (!c.urlVersion || c.aparte || document.hidden || (ya !== true && Date.now() - preguntada < 10 * MIN)) return Promise.resolve();
+      if (!c.urlVersion || !c.version || c.aparte || document.hidden || (ya !== true && Date.now() - preguntada < 10 * MIN)) return Promise.resolve();
       preguntada = Date.now();
       return global.fetch(c.urlVersion, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
         if (!/^\d[\d.]*$/.test(v.trim()) || v.trim() === c.version || hayAlgoAMedias() || document.querySelector('[data-franja="version"]')) return;
@@ -223,10 +249,13 @@
     }
 
     /* ---------- Avisos que pide la pantalla ---------- */
-    /* El envío tardó: antes de pedir otro se revisa si llegó, para no duplicarlo. Se llama desde alFallar; devuelve true si se
+    /* No se sabe si llegó: se acabó el tiempo, se cortó la conexión o falló el servidor sin decir por qué. Un rechazo con su
+       mensaje, o un 4xx, sí es una respuesta. */
+    const sinSaber = (e) => Boolean(e) && !Array.isArray(e.errores) && !e.limite && (e.message === 'plazo' || e.sinRespuesta || e.respuesta >= 500 || /^HTTP 5\d\d$/.test(e.message) || e instanceof TypeError || ['AbortError', 'TimeoutError', 'NetworkError'].includes(e.name));
+    /* El envío quedó en duda: antes de pedir otro se revisa si llegó, para no duplicarlo. Se llama desde alFallar; devuelve true si se
        hizo cargo. { que: 'tu solicitud', donde: '«Mis trámites»', comprueba: () => Promise<bool>, llego } */
     function revisaSiLlego(e, form, { que, donde, comprueba, llego }) {
-      if (!e || e.message !== 'plazo') return false;
+      if (!sinSaber(e)) return false;
       const aviso = form.querySelector('[data-estado-envio]'), botones = [...form.querySelectorAll('[data-accion="enviar"], button[type="submit"]')];
       const pinta = (clave, tono) => {
         const [titulo, texto] = di(clave, { que, donde }); aviso.classList.remove('aviso-bloqueo'); aviso.classList.toggle('aviso-advertencia', tono);
@@ -236,8 +265,10 @@
       pinta('reviso', false);
       /* El formulario libera sus botones al terminar de fallar: se vuelven a detener justo después. */
       const espera = new Promise((ya) => setTimeout(() => { botones.forEach((b) => b.setAttribute('aria-disabled', 'true')); ya(); }, 0));
-      Promise.all([espera.then(comprueba), new Promise((ya) => setTimeout(ya, 1200))]).then(([si]) => {
-        if (si) { enviado(); llego(); return; } pinta('no-llego', true); libera();
+      /* Si la revisión tampoco contesta, no se queda esperando. */
+      const limite = new Promise((_, mal) => setTimeout(() => mal(new Error('plazo')), c.revisaMs));
+      Promise.all([espera.then(() => Promise.race([Promise.resolve().then(comprueba), limite])), new Promise((ya) => setTimeout(ya, 1200))]).then(([si]) => {
+        if (si) { enviado(form); llego(); return; } pinta('no-llego', true); libera();
       }).catch(() => { pinta('no-se-sabe', true); libera(); });
       return true;
     }
