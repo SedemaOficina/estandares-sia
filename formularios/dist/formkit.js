@@ -619,7 +619,7 @@
 
   /* ---------- Configuración ---------- */
   const CONFIG = {
-    version: '1.10.3',
+    version: '1.10.4',
     idioma: 'es-MX',
     /* horas24: el reloj de las fechas que se muestran (acuse, borrador, resultado); false, con a.m. y p.m. */
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
@@ -953,7 +953,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
 
 /* ===== codigo/js/formkit.core.js ===== */
 /* =========================================================
-   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.10.3
+   formkit.core.js · Estándar de formularios del SIA (SEDEMA) · v1.10.4
 
    Núcleo obligatorio. Lee la declaración de cada campo de sus ATRIBUTOS
    (required, data-formato, data-si, data-cruzada, data-uso…) y toma
@@ -1124,13 +1124,9 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     e.focus(opciones);
     if (opciones && opciones.preventScroll) return;
     /* Ni midiendo antes va siempre: al enviar desde abajo de una página larga, que se acorta, se queda arriba de lo que se
-       ve. Se comprueba ahora y en el siguiente cuadro, cuando la página ya pintó lo demás. */
-    const trae = () => {
-      const r = e.getBoundingClientRect(), barra = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      if (document.activeElement === e && r.height && (r.bottom <= barra || r.top >= global.innerHeight)) e.scrollIntoView({ block: 'center' });
-    };
-    trae();
-    requestAnimationFrame(trae);
+       ve. Se comprueba en ese momento y no después: para entonces la persona pudo ya desplazar la página. */
+    const r = e.getBoundingClientRect(), barra = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (document.activeElement === e && r.height && (r.bottom <= barra || r.top >= global.innerHeight)) e.scrollIntoView({ block: 'center' });
   }
   function anuncia(texto, opciones = false) {
     const { cortes = false, visible = null } = opciones && typeof opciones === 'object' ? opciones : { cortes: opciones };
