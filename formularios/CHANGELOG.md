@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 1.10.2 · 2026-12-29
+
+**Una lista desplegable ya no se sale de la pantalla en Safari (P257, FRM-61).** Lo encontró la revisión del formulario de denuncia ambiental: en Safari, la caja de la lista crecía con el texto de la opción elegida, arrastraba a los campos vecinos y la página se movía de lado en teléfono. Ahora `.select` tiene límite de ancho. En Chrome y Firefox no cambia nada.
+
+**Para actualizar.** Basta copiar `codigo/css/nucleo.css`.
+
+**Pruebas.** Un caso nuevo en `07-correcciones`, con su mutación. El límite se comprueba en Chromium; que la página no se mueve de lado se midió además en el motor de Safari.
+
 ## 1.10.1 · 2026-12-28
 
 - Un campo de contraseña con `data-sin-mostrar` recibe el mismo trato que los demás cuando el proyecto pone su propia forma de mostrarla. No cambia nada a la vista.

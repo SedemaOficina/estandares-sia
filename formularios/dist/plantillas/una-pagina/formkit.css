@@ -302,7 +302,7 @@ a{color:var(--azul)}
 .control-texto[data-tope]{overflow-y:auto}
 .control-corto{max-width:var(--ancho-tarjeta-min)}
 .control::placeholder{color:var(--gris-cl);opacity:1}
-.select{position:relative}
+.select{position:relative;min-width:0;max-width:100%}
 .select::after{
   content:'';
   position:absolute;
