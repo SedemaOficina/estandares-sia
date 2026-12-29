@@ -1,7 +1,7 @@
 /* GENERADO: núcleo + todos los módulos. Para copiar sólo lo que se usa, toma los archivos de codigo/. */
 /* ===== codigo/css/tokens.css ===== */
 /* =========================================================
-   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.10.1
+   tokens.css · Estándar de formularios del SIA (SEDEMA) · v1.10.2
 
    El ÚNICO lugar donde viven color, tipografía, tamaño, radio, espaciado,
    capa, duración y punto de quiebre. Ninguna otra hoja del paquete escribe
@@ -490,8 +490,10 @@ a{color:var(--azul)}
 .control::placeholder{color:var(--gris-cl);opacity:1}
 
 /* El select se dibuja igual que los demás campos. La flecha es un borde
-   girado, no una imagen (una imagen incrustada es un color fuera de :root). */
-.select{position:relative}
+   girado, no una imagen (una imagen incrustada es un color fuera de :root).
+   El límite de ancho es por Safari: ahí la lista crece con el texto de la
+   opción elegida y sacaba la página de la pantalla del teléfono (P257). */
+.select{position:relative;min-width:0;max-width:100%}
 .select::after{
   content:'';
   position:absolute;

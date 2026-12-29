@@ -2197,3 +2197,20 @@ test('en una lista con detalles largos el nombre se lee completo y nada se sale 
     await p.context().close();
   }
 });
+
+/* 1.10.2 · En Safari la caja de la lista crecía con el texto elegido y sacaba la página de la pantalla (P257).
+   Estas pruebas corren en Chromium, donde no crece: se comprueba el límite que lo impide. */
+test('la lista desplegable tiene límite de ancho y cabe en la pantalla con un nombre largo (P257)', async () => {
+  const p = await abrePlantilla(navegador, servidor.url, { contexto: { viewport: { width: 320, height: 700 } } });
+  const r = await p.evaluate(() => {
+    const caja = document.querySelector('.select'), lista = caja.querySelector('select');
+    for (let e = caja; e; e = e.parentElement) e.hidden = false;
+    lista.add(new Option('Espectáculo público, feria o evento masivo con un nombre muy largo', 'largo'));
+    lista.value = 'largo';
+    const s = getComputedStyle(caja);
+    return { min: s.minWidth, max: s.maxWidth, sobra: caja.getBoundingClientRect().right - innerWidth };
+  });
+  assert.deepEqual([r.min, r.max], ['0px', '100%']);
+  assert.ok(r.sobra <= 0, `la lista no se sale: sobran ${r.sobra} px`);
+  await p.context().close();
+});
