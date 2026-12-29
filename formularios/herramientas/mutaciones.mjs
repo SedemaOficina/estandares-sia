@@ -119,7 +119,7 @@ export const MUTACIONES = [
   { id: '1.10.2 lista', que: 'La lista desplegable vuelve a quedarse sin límite de ancho (P257)', archivo: 'codigo/css/nucleo.css', de: '.select{position:relative;min-width:0;max-width:100%}', a: '.select{position:relative}', prueba: [P07, 'P257'] },
   { id: '1.10.3 foco', que: 'El foco a lo recién mostrado deja de medirlo antes (P258)', archivo: 'codigo/js/formkit.core.js', de: 'if (e) { e.getBoundingClientRect(); e.focus(opciones); }', a: 'if (e) { e.focus(opciones); }', prueba: [P07, 'P258'] },
   { id: '1.10.3 etiqueta', que: 'La etiqueta de estado en tabla puede medir menos que su texto (P259)', archivo: 'codigo/modulos/estado/estado.css', de: 'min-width:max-content;white-space:nowrap', a: 'white-space:nowrap', prueba: [P07, 'P259'] },
-  { id: '1.10.3 consentimiento', que: 'Firefox vuelve a reponer los consentimientos al recargar (P260)', archivo: 'codigo/js/formkit.core.js', de: "if (!c.hasAttribute('autocomplete')) c.autocomplete = 'off';", a: ';', prueba: [P07, 'P260'] }
+  { id: '1.10.3 consentimiento', que: 'Firefox vuelve a reponer los consentimientos al recargar (P260)', archivo: 'codigo/js/formkit.core.js', de: 'c.checked = c.defaultChecked;', a: ';', prueba: [P07, 'P260'] }
 ];
 
 /* Copia sin node_modules (se enlaza): fs.cpSync hace caer a Node en Windows con rutas con acentos. */

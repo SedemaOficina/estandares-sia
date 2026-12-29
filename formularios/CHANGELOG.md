@@ -8,7 +8,7 @@
 
 **Una etiqueta de estado no se sale de su borde en una tabla (P259).** En Firefox y Safari, entre 768 y 1440 px, el texto rebasaba el borde. Ahora la etiqueta mide al menos lo que su texto. Un proyecto que convierte su tabla en tarjetas y deja partir la etiqueta agrega ahí `min-width:0`.
 
-**Los consentimientos no vuelven marcados al recargar en Firefox (P260).** Firefox repone las casillas al recargar la página. Las de un campo con `data-sin-borrador` llevan ahora `autocomplete="off"`, que pone el núcleo: la persona las marca en cada visita, como ya pasaba en Chrome y Safari.
+**Los consentimientos no vuelven marcados al recargar en Firefox (P260).** Firefox repone las casillas al recargar la página. Las de un campo con `data-sin-borrador` regresan, al iniciar el formulario, a como las trae la página: la persona las marca en cada visita, como ya pasaba en Chrome y Safari.
 
 **Para actualizar.** `formkit.core.js` y los módulos anteriores van juntos; aparte, `estado.css`.
 

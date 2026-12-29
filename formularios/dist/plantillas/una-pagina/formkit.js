@@ -1131,7 +1131,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           (fila || el).after(caja);
         }
       }
-      if (el.hasAttribute('data-sin-borrador')) for (const c of $$('input[type="checkbox"],input[type="radio"]', el)) if (!c.hasAttribute('autocomplete')) c.autocomplete = 'off';
+      if (el.hasAttribute('data-sin-borrador')) for (const c of $$('input[type="checkbox"],input[type="radio"]', el)) c.checked = c.defaultChecked;
       const area = t === 'texto' ? $('textarea', el) : null;
       if (area) {
         if (area.maxLength > 0 && !$('.contador', el)) {

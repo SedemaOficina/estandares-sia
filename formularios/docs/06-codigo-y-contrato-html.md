@@ -103,7 +103,7 @@ Toda pregunta es una **envoltura** con `data-campo` que contiene etiqueta, ayuda
 | `data-uso="…"` | Para qué se pide el dato. Obligatorio en todo campo (`auditar-campos.mjs`). |
 | `data-finalidad="…"` | Marca dato personal y dice su finalidad. |
 | `data-sensible` | No entra al borrador local; se pide de nuevo. |
-| `data-sin-borrador` | No entra al borrador: se contesta en cada visita. Lo llevan el consentimiento («Leí el aviso de privacidad», «Acepto…») y «No soy un programa automático»; `auditar-campos` (D7) lo exige. El núcleo pone `autocomplete="off"` en sus casillas, para que Firefox no las reponga al recargar. |
+| `data-sin-borrador` | No entra al borrador: se contesta en cada visita. Lo llevan el consentimiento («Leí el aviso de privacidad», «Acepto…») y «No soy un programa automático»; `auditar-campos` (D7) lo exige. Al iniciar, el núcleo las regresa a como las trae la página, porque Firefox repone las casillas al recargar. |
 | `data-cruzada="clave [clave2]"` + `data-cruzada-campos="rol=campo rol2=campo2"` + `data-cruzada-nivel="advertencia"` | Validación cruzada (ver `docs/05`). |
 | `data-min-opciones` / `data-max-opciones` | En grupos de casillas. |
 | `data-mensaje="…"` | Mensaje propio de obligatorio para este campo (excepcional). |

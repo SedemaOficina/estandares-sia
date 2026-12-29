@@ -2242,9 +2242,12 @@ test('en una tabla de computadora la etiqueta de estado mide al menos lo que su 
   }
 });
 
-test('las casillas que se contestan en cada visita no las repone el navegador al recargar (P260)', async () => {
+/* Chromium no repone las casillas al recargar: se marcan antes de que arranque el formulario, como hace Firefox. */
+test('las casillas que se contestan en cada visita no quedan marcadas al recargar (P260)', async () => {
   const p = await abrePlantilla(navegador, servidor.url);
-  const r = await p.evaluate(() => [...document.querySelectorAll('[data-sin-borrador] input[type="checkbox"]')].map((c) => [c.name, c.getAttribute('autocomplete')]));
-  assert.deepEqual(r, [['aviso', 'off'], ['humano', 'off']]);
+  await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { for (const c of document.querySelectorAll('input[type="checkbox"]')) c.checked = true; window.repuestas = document.querySelectorAll('[data-sin-borrador] input:checked').length; }, true));
+  await p.reload();
+  const r = await p.evaluate(() => [window.repuestas, ...[...document.querySelectorAll('[data-sin-borrador] input[type="checkbox"]')].map((c) => c.checked)]);
+  assert.deepEqual(r, [2, false, false]);
   await p.context().close();
 });
