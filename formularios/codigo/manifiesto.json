@@ -1,6 +1,6 @@
 {
   "_nota": "Fuente única del catálogo de piezas. De aquí se generan docs/04-catalogo-de-componentes.md, el índice de la guía visual y la verificación de dependencias. Los tamaños los escribe herramientas/construir.mjs; no se editan a mano. Niveles: BASE (obligatorio en todo formulario), RECOMENDADO (se aplica salvo justificación escrita), OPCIONAL (sólo si el formulario lo necesita).",
-  "version": "1.10.2",
+  "version": "1.10.3",
   "nucleo": {
     "archivos": [
       "codigo/css/tokens.css",
@@ -95,7 +95,7 @@
       "nucleo.css": 24140,
       "validaciones.config.js": 59370,
       "iconos.js": 6728,
-      "formkit.core.js": 88494
+      "formkit.core.js": 89950
     }
   },
   "modulos": [
@@ -272,7 +272,7 @@
       },
       "tamano": {
         "css": 1102,
-        "js": 9747
+        "js": 9742
       }
     },
     {
@@ -353,7 +353,7 @@
       },
       "tamano": {
         "css": 5094,
-        "js": 14702
+        "js": 14710
       }
     },
     {
@@ -417,7 +417,7 @@
       },
       "tamano": {
         "css": 2249,
-        "js": 7352
+        "js": 7360
       }
     },
     {
@@ -446,7 +446,7 @@
       },
       "tamano": {
         "css": 2545,
-        "js": 6458
+        "js": 6466
       }
     },
     {
@@ -508,7 +508,7 @@
       },
       "tamano": {
         "css": 913,
-        "js": 6409
+        "js": 6417
       }
     },
     {
@@ -720,7 +720,7 @@
       },
       "tamano": {
         "css": 2305,
-        "js": 6171
+        "js": 6155
       }
     },
     {
@@ -807,7 +807,7 @@
       },
       "tamano": {
         "css": 4746,
-        "js": 10897
+        "js": 10898
       }
     },
     {
@@ -835,7 +835,7 @@
         "js": "codigo/modulos/estado/estado.js"
       },
       "tamano": {
-        "css": 2079,
+        "css": 2144,
         "js": 3461
       }
     },
@@ -1095,5 +1095,5 @@
       }
     }
   ],
-  "generado": "2026-12-29T08:38:20.361Z"
+  "generado": "2026-12-29T17:53:11.133Z"
 }

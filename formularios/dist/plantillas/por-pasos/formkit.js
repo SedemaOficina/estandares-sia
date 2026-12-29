@@ -477,7 +477,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.10.2',
+    version: '1.10.3',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -884,6 +884,18 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (r.height && (r.top < 0 || r.bottom > global.innerHeight)) e.scrollIntoView({ block: 'center' });
     });
   }
+  function enfoca(e, opciones) {
+    if (!e) return;
+    e.getBoundingClientRect();
+    e.focus(opciones);
+    if (opciones && opciones.preventScroll) return;
+    const trae = () => {
+      const r = e.getBoundingClientRect(), barra = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (document.activeElement === e && r.height && (r.bottom <= barra || r.top >= global.innerHeight)) e.scrollIntoView({ block: 'center' });
+    };
+    trae();
+    requestAnimationFrame(trae);
+  }
   function anuncia(texto, opciones = false) {
     const { cortes = false, visible = null } = opciones && typeof opciones === 'object' ? opciones : { cortes: opciones };
     if (visible) { ($('.aviso-texto', visible) || visible).textContent = texto; visible.hidden = false; aLaVista(visible); }
@@ -925,7 +937,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     a.replaceChildren(icono(t.icono), cuerpo);
     a.hidden = false;
     if (llega) fijaArriba(a); else if (a.isConnected) aLaVista(a);
-    if (foco) { a.tabIndex = -1; a.focus(); }
+    if (foco) { a.tabIndex = -1; enfoca(a); }
     else if (!t.rol) anuncia([...cuerpo.querySelectorAll(':scope > *, li')].filter((e) => e.tagName !== 'OL').map((e) => e.textContent.trim()).join(' '));
     return a;
   }
@@ -1130,6 +1142,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
           (fila || el).after(caja);
         }
       }
+      if (el.hasAttribute('data-sin-borrador')) for (const c of $$('input[type="checkbox"],input[type="radio"]', el)) c.checked = c.defaultChecked;
       const area = t === 'texto' ? $('textarea', el) : null;
       if (area) {
         if (area.maxLength > 0 && !$('.contador', el)) {
@@ -1370,13 +1383,13 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       r.append(tit, ul);
       const primero = $('[data-campo],.leyenda-oblig', cont);
       if (primero && primero.parentNode === cont) cont.insertBefore(r, primero); else cont.prepend(r);
-      r.focus();
+      enfoca(r);
       return r;
     }
     function enfocaCampo(n) {
       const ctls = controlesDe(n);
       const ctl = ctls.find((x) => x.type !== 'radio' || x.checked) || ctls[0];
-      if (ctl) ctl.focus();
+      enfoca(ctl);
     }
     let pulsando = false, resumenPendiente = false;
     function revisaResumen() {
@@ -1575,7 +1588,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         const confirma = $('[data-borrador-confirma]', franja);
         if (a.dataset.borrador === 'recuperar') { contesta(); restauraBorrador(b, { foco: true }); }
         else if (a.dataset.borrador === 'descartar') {
-          if (confirma) { confirma.hidden = false; const seguro = $('[data-borrador="conservar"]', franja); if (seguro) seguro.focus(); }
+          if (confirma) { confirma.hidden = false; const seguro = $('[data-borrador="conservar"]', franja); enfoca(seguro); }
           else if (FormKit.confirma) FormKit.confirma(a, { titulo: M.borradorDescartarTitulo, texto: M.borradorDescartarTexto, si: M.borradorDescartarSi, peligro: true }).then((ok) => { if (ok) { contesta(); descarta(); } });
           else console.warn('FormKit: la franja del borrador necesita [data-borrador-confirma] o el módulo «modal» para confirmar antes de descartar.');
         }
@@ -1668,7 +1681,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         if (ir) { const a = document.createElement('a'); a.href = ir.href; a.textContent = ir.texto; t.append(' ', a); }
         avisoEnvio.hidden = false;
         form.dispatchEvent(new CustomEvent('formkit:muestra', { detail: { elemento: avisoEnvio } }));
-        avisoEnvio.focus();
+        enfoca(avisoEnvio);
       };
       let respuesta;
       try {
@@ -1876,7 +1889,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
   const FormKit = {
     version: BASE.version,
     config: fusiona(BASE, global.FORMKIT_CONFIG || {}),
-    registra, iniciar, anuncia, aviso, icono, textoBoton, almacen,
+    registra, iniciar, anuncia, aviso, enfoca, icono, textoBoton, almacen,
     marcaError: marcaErrorGlobal,
     formulario: (form) => (iniciados.get(form) || { instancia: null }).instancia,
     utilidades: { $, $$, plantilla, pesoTxt, normalizaBusqueda, idUnico, fusiona, fechaHora, relojDe, avisaFicticio },
@@ -2395,7 +2408,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         pintaBarra();
         if (foco) {
           const h = $('.titulo-paso', pasos[i]);
-          if (h) { h.tabIndex = -1; h.focus(); }
+          if (h) { h.tabIndex = -1; FormKit.enfoca(h); }
           anuncia(plantilla(M.pasoAnuncio, { n: i + 1, total: pasos.length, titulo: pasos[i].dataset.titulo }));
         }
         programaBorrador();
@@ -3099,7 +3112,7 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
         else for (const el of acompana) { if (!estabaOculto.has(el)) estabaOculto.set(el, el.hidden); el.hidden = true; }
         for (const s of [form, sec, limite]) if (s) s.hidden = s !== destino;
         const h = tituloVisible(destino);
-        if (h) { h.tabIndex = -1; h.focus(); anuncia(h.textContent); }
+        if (h) { h.tabIndex = -1; FormKit.enfoca(h); anuncia(h.textContent); }
       }
       function pinta(respuesta, { recuperado = false } = {}) {
         const r = respuesta && typeof respuesta === 'object' ? respuesta : {};

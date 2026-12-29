@@ -2214,3 +2214,55 @@ test('la lista desplegable tiene límite de ancho y cabe en la pantalla con un n
   assert.ok(r.sobra <= 0, `la lista no se sale: sobran ${r.sobra} px`);
   await p.context().close();
 });
+
+/* 1.10.3 · Safari no va hasta lo recién mostrado si no se mide antes de enfocarlo (P258). En Chromium no falla: se
+   comprueba que el título del paso y el resumen de errores se midan justo antes de recibir el foco. */
+test('lo recién mostrado se mide antes de recibir el foco: resumen de errores y título del paso (P258)', async () => {
+  const p = await abrePlantilla(navegador, servidor.url);
+  const r = await p.evaluate(() => {
+    const medidos = new Set(), enfocados = [];
+    const mide = Element.prototype.getBoundingClientRect, foco = HTMLElement.prototype.focus;
+    Element.prototype.getBoundingClientRect = function () { medidos.add(this); return mide.call(this); };
+    HTMLElement.prototype.focus = function (o) { enfocados.push([this.classList[0], medidos.has(this)]); return foco.call(this, o); };
+    document.querySelector('section[data-paso]:not([hidden]) [data-accion="siguiente"]').click();
+    for (const c of document.querySelectorAll('section[data-paso]:not([hidden]) [data-campo]')) c.remove(); // sin campos, el paso avanza
+    FormKit.pasos.ir(1);
+    return enfocados;
+  });
+  assert.deepEqual(r, [['resumen-errores', true], ['titulo-paso', true]]);
+  await p.context().close();
+});
+
+/* Como Safari al enviar desde abajo de una página larga: el foco no mueve la página. */
+test('si el foco no lleva la página hasta lo recién mostrado, FormKit.enfoca lo trae; con preventScroll, no (P258)', async () => {
+  const p = await abrePlantilla(navegador, servidor.url);
+  const r = await p.evaluate(async () => {
+    const foco = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function () { return foco.call(this, { preventScroll: true }); };
+    const t = document.createElement('h2'); t.tabIndex = -1; t.textContent = 'Recibimos tu solicitud'; document.body.prepend(t);
+    document.body.style.minHeight = '4000px';
+    const seVe = async (o) => { t.blur(); scrollTo(0, 3000); FormKit.enfoca(t, o); await new Promise((l) => requestAnimationFrame(() => requestAnimationFrame(l))); const c = t.getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight; };
+    return [await seVe(), await seVe({ preventScroll: true })];
+  });
+  assert.deepEqual(r, [true, false]);
+  await p.context().close();
+});
+
+test('en una tabla de computadora la etiqueta de estado mide al menos lo que su texto (P259)', async () => {
+  for (const [perfil, minimo] of [[PERFILES.escritorio, 'max-content'], [PERFILES.movil, 'auto']]) {
+    const p = await abreGuia(perfil);
+    const m = await p.evaluate(() => { const t = document.createElement('table'); t.className = 'tabla'; t.innerHTML = '<tr><td><span class="estado">Emitida · por entregar</span></td></tr>'; document.body.append(t); return getComputedStyle(t.querySelector('.estado')).minWidth; });
+    assert.equal(m, minimo, perfil.nombre);
+    await p.context().close();
+  }
+});
+
+/* Chromium no repone las casillas al recargar: se marcan antes de que arranque el formulario, como hace Firefox. */
+test('las casillas que se contestan en cada visita no quedan marcadas al recargar (P260)', async () => {
+  const p = await abrePlantilla(navegador, servidor.url);
+  await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { for (const c of document.querySelectorAll('input[type="checkbox"]')) c.checked = true; window.repuestas = document.querySelectorAll('[data-sin-borrador] input:checked').length; }, true));
+  await p.reload();
+  const r = await p.evaluate(() => [window.repuestas, ...[...document.querySelectorAll('[data-sin-borrador] input[type="checkbox"]')].map((c) => c.checked)]);
+  assert.deepEqual(r, [2, false, false]);
+  await p.context().close();
+});

@@ -95,7 +95,7 @@
           /* Los módulos que preparan campos (mayúsculas de la CURP, ayudas «?») atienden la fila nueva. */
           form.dispatchEvent(new CustomEvent('formkit:fila', { detail: { fila } }));
           if (silencio) return fila;
-          if (foco) { const primero = $('input,select,textarea', fila); if (primero) primero.focus(); }
+          if (foco) { const primero = $('input,select,textarea', fila); FormKit.enfoca(primero); }
           anuncia(plantilla(M.repetibleAgregado, { etiqueta: rep.dataset.etiqueta || rep.dataset.repetible, n: filas().indexOf(fila) + 1 }));
           programaBorrador();
           return fila;
