@@ -2233,6 +2233,21 @@ test('lo recién mostrado se mide antes de recibir el foco: resumen de errores y
   await p.context().close();
 });
 
+/* Como Safari al enviar desde abajo de una página larga: el foco no mueve la página. */
+test('si el foco no lleva la página hasta lo recién mostrado, FormKit.enfoca lo trae; con preventScroll, no (P258)', async () => {
+  const p = await abrePlantilla(navegador, servidor.url);
+  const r = await p.evaluate(async () => {
+    const foco = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function () { return foco.call(this, { preventScroll: true }); };
+    const t = document.createElement('h2'); t.tabIndex = -1; t.textContent = 'Recibimos tu solicitud'; document.body.prepend(t);
+    document.body.style.minHeight = '4000px';
+    const seVe = async (o) => { t.blur(); scrollTo(0, 3000); FormKit.enfoca(t, o); await new Promise((l) => requestAnimationFrame(() => requestAnimationFrame(l))); const c = t.getBoundingClientRect(); return c.top >= 0 && c.bottom <= innerHeight; };
+    return [await seVe(), await seVe({ preventScroll: true })];
+  });
+  assert.deepEqual(r, [true, false]);
+  await p.context().close();
+});
+
 test('en una tabla de computadora la etiqueta de estado mide al menos lo que su texto (P259)', async () => {
   for (const [perfil, minimo] of [[PERFILES.escritorio, 'max-content'], [PERFILES.movil, 'auto']]) {
     const p = await abreGuia(perfil);

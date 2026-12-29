@@ -4,7 +4,7 @@
 
 **En Safari la página va hasta el paso nuevo, los errores y la confirmación (P258, FRM-40).** Lo encontró la prueba de Acreditaciones en el motor de Safari: al oprimir «Siguiente» o «Enviar», la persona se quedaba a media página, sin ver el título, el resumen de errores ni «Recibimos tu solicitud». Safari usa el acomodo anterior cuando recibe el foco algo que acaba de aparecer. En Chrome y Firefox no cambia nada.
 
-- **`FormKit.enfoca(elemento, opciones)`, nuevo:** lleva el foco a algo recién mostrado y la página va hasta ahí en todos los navegadores. Lo usan ya el núcleo y los módulos `pasos`, `acuse`, `resultado`, `tabla`, `cambios`, `repetibles` y `paginacion`. Un proyecto lo usa en lugar de `elemento.focus()` cuando muestra algo y lo enfoca en el mismo momento.
+- **`FormKit.enfoca(elemento, opciones)`, nuevo:** lleva el foco a algo recién mostrado y la página va hasta ahí en todos los navegadores. Lo usan ya el núcleo y los módulos `pasos`, `acuse`, `resultado`, `tabla`, `cambios`, `repetibles` y `paginacion`. Si aun así quedó fuera de la vista (pasa al enviar desde abajo de una página larga, que se acorta), lo trae. Un proyecto lo usa en lugar de `elemento.focus()` cuando muestra algo y lo enfoca en el mismo momento.
 
 **Una etiqueta de estado no se sale de su borde en una tabla (P259).** En Firefox y Safari, entre 768 y 1440 px, el texto rebasaba el borde. Ahora la etiqueta mide al menos lo que su texto. Un proyecto que convierte su tabla en tarjetas y deja partir la etiqueta agrega ahí `min-width:0`.
 

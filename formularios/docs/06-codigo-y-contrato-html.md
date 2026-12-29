@@ -174,7 +174,7 @@ Eventos: `formkit:enviado` (en el form, si no hay `alEnviar`), `formkit:paso` ({
 
 **Todo anuncio también se ve.** `FormKit.anuncia(texto, { visible: elemento })` escribe el texto en ese elemento (en su `.aviso-texto`, si es un aviso), lo muestra y lo anuncia; `{ cortes: true }` lo hace asertivo (también vale `anuncia(texto, true)`, como antes). Sin `visible`, lo anunciado ya debe estar en pantalla. Los módulos del estándar lo cumplen: «Agregar» con el máximo de filas dice el límite junto al botón (`.repetible-limite`), el campo de archivos lleno lo dice bajo la lista (`.arch-lleno`) y la descarga que falla deja un aviso junto a su botón (`[data-descarga-aviso]`).
 
-**Foco a lo recién mostrado.** `FormKit.enfoca(elemento, opciones)` en lugar de `elemento.focus()` cuando el elemento acaba de aparecer: Safari no lleva la página hasta él si no se mide antes. El elemento debe poder recibir el foco (`tabindex="-1"` en un título).
+**Foco a lo recién mostrado.** `FormKit.enfoca(elemento, opciones)` en lugar de `elemento.focus()` cuando el elemento acaba de aparecer: Safari no siempre lleva la página hasta él; la función lo mide antes, comprueba que se vea y, si no, lo trae. Con `{ preventScroll: true }` no mueve la página. El elemento debe poder recibir el foco (`tabindex="-1"` en un título).
 
 **Resumen con contexto.** `data-contexto="Identificación oficial"` en un `[data-campo]` o en un elemento que lo rodea (una `<section>` por documento) pone ese nombre antes del mensaje en el resumen de errores («Identificación oficial: Completa «Observación».»). Los títulos del resumen (`resumenUno`, `resumenVarios`) hablan de respuestas; los del rechazo del servidor son `resumenServidorUno` y `resumenServidorVarios`.
 

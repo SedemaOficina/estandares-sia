@@ -884,7 +884,18 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
       if (r.height && (r.top < 0 || r.bottom > global.innerHeight)) e.scrollIntoView({ block: 'center' });
     });
   }
-  function enfoca(e, opciones) { if (e) { e.getBoundingClientRect(); e.focus(opciones); } }
+  function enfoca(e, opciones) {
+    if (!e) return;
+    e.getBoundingClientRect();
+    e.focus(opciones);
+    if (opciones && opciones.preventScroll) return;
+    const trae = () => {
+      const r = e.getBoundingClientRect(), barra = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (document.activeElement === e && r.height && (r.bottom <= barra || r.top >= global.innerHeight)) e.scrollIntoView({ block: 'center' });
+    };
+    trae();
+    requestAnimationFrame(trae);
+  }
   function anuncia(texto, opciones = false) {
     const { cortes = false, visible = null } = opciones && typeof opciones === 'object' ? opciones : { cortes: opciones };
     if (visible) { ($('.aviso-texto', visible) || visible).textContent = texto; visible.hidden = false; aLaVista(visible); }
