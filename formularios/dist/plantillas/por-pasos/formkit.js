@@ -477,7 +477,7 @@
     nombreMax: 120
   };
   const CONFIG = {
-    version: '1.10.3',
+    version: '1.10.4',
     idioma: 'es-MX',
     fechas: { zonaHoraria: 'America/Mexico_City', horas24: true },
     ambito: {
@@ -889,12 +889,8 @@ window.FORMKIT_ICONOS = "<svg xmlns=\"http://www.w3.org/2000/svg\" hidden> <symb
     e.getBoundingClientRect();
     e.focus(opciones);
     if (opciones && opciones.preventScroll) return;
-    const trae = () => {
-      const r = e.getBoundingClientRect(), barra = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      if (document.activeElement === e && r.height && (r.bottom <= barra || r.top >= global.innerHeight)) e.scrollIntoView({ block: 'center' });
-    };
-    trae();
-    requestAnimationFrame(trae);
+    const r = e.getBoundingClientRect(), barra = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (document.activeElement === e && r.height && (r.bottom <= barra || r.top >= global.innerHeight)) e.scrollIntoView({ block: 'center' });
   }
   function anuncia(texto, opciones = false) {
     const { cortes = false, visible = null } = opciones && typeof opciones === 'object' ? opciones : { cortes: opciones };

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.10.4 · 2026-12-29
+
+**`FormKit.enfoca` no mueve la página después de haber enfocado (P258).** La 1.10.3 comprobaba una segunda vez, en el siguiente cuadro, si lo enfocado quedaba a la vista. Si entretanto la persona ya se había desplazado, la regresaba; en un equipo lento, un clic podía caer fuera de lugar. Lo encontraron las pruebas de Acreditaciones. Ahora se comprueba una sola vez, en el momento, y en Safari la confirmación sigue quedando a la vista.
+
+**Para actualizar.** Sólo `formkit.core.js`. La 1.10.3 no se usa: pasar directo a la 1.10.4.
+
 ## 1.10.3 · 2026-12-29
 
 **En Safari la página va hasta el paso nuevo, los errores y la confirmación (P258, FRM-40).** Lo encontró la prueba de Acreditaciones en el motor de Safari: al oprimir «Siguiente» o «Enviar», la persona se quedaba a media página, sin ver el título, el resumen de errores ni «Recibimos tu solicitud». Safari usa el acomodo anterior cuando recibe el foco algo que acaba de aparecer. En Chrome y Firefox no cambia nada.
