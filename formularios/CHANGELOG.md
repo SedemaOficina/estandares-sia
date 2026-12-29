@@ -1,5 +1,19 @@
 # Historial de cambios
 
+## 1.10.3 · 2026-12-29
+
+**En Safari la página va hasta el paso nuevo, los errores y la confirmación (P258, FRM-40).** Lo encontró la prueba de Acreditaciones en el motor de Safari: al oprimir «Siguiente» o «Enviar», la persona se quedaba a media página, sin ver el título, el resumen de errores ni «Recibimos tu solicitud». Safari usa el acomodo anterior cuando recibe el foco algo que acaba de aparecer. En Chrome y Firefox no cambia nada.
+
+- **`FormKit.enfoca(elemento, opciones)`, nuevo:** lleva el foco a algo recién mostrado y la página va hasta ahí en todos los navegadores. Lo usan ya el núcleo y los módulos `pasos`, `acuse`, `resultado`, `tabla`, `cambios`, `repetibles` y `paginacion`. Un proyecto lo usa en lugar de `elemento.focus()` cuando muestra algo y lo enfoca en el mismo momento.
+
+**Una etiqueta de estado no se sale de su borde en una tabla (P259).** En Firefox y Safari, entre 768 y 1440 px, el texto rebasaba el borde. Ahora la etiqueta mide al menos lo que su texto. Un proyecto que convierte su tabla en tarjetas y deja partir la etiqueta agrega ahí `min-width:0`.
+
+**Los consentimientos no vuelven marcados al recargar en Firefox (P260).** Firefox repone las casillas al recargar la página. Las de un campo con `data-sin-borrador` llevan ahora `autocomplete="off"`, que pone el núcleo: la persona las marca en cada visita, como ya pasaba en Chrome y Safari.
+
+**Para actualizar.** `formkit.core.js` y los módulos anteriores van juntos; aparte, `estado.css`.
+
+**Pruebas.** Tres casos nuevos en `07-correcciones`, con sus mutaciones. Las pruebas corren en Chromium, donde la falla no se ve: comprueban lo que la evita. El resultado se midió además en los motores de Safari y Firefox.
+
 ## 1.10.2 · 2026-12-29
 
 **Una lista desplegable ya no se sale de la pantalla en Safari (P257, FRM-61).** Lo encontró la revisión del formulario de denuncia ambiental: en Safari, la caja de la lista crecía con el texto de la opción elegida, arrastraba a los campos vecinos y la página se movía de lado en teléfono. Ahora `.select` tiene límite de ancho. En Chrome y Firefox no cambia nada.

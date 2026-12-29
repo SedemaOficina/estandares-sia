@@ -59,7 +59,7 @@ Archivos, en este orden: `codigo/css/tokens.css`, `codigo/css/base.css`, `codigo
 | `version` | Distintivo de versión | OPCIONAL | navegacion | — | 2.2 KB | — |
 | `tooltip` | Ayuda desplegable | OPCIONAL | pregunta | — | 1.5 KB | 2.9 KB |
 | `tabla` | Tabla de consulta y de captura | OPCIONAL | consulta | — | 4.6 KB | 10.6 KB |
-| `estado` | Etiquetas de estado | OPCIONAL | retroalimentacion | — | 2.0 KB | 3.4 KB |
+| `estado` | Etiquetas de estado | OPCIONAL | retroalimentacion | — | 2.1 KB | 3.4 KB |
 | `archivos` | Carga de archivos y fotografías | RECOMENDADO | archivos | — | 3.1 KB | 29.6 KB |
 | `visor` | Visor de documentos | OPCIONAL | archivos | — | 5.1 KB | 16.1 KB |
 | `ocr` | Copiar texto de un PDF escaneado | OPCIONAL | archivos | visor | 1.6 KB | 12.5 KB |
